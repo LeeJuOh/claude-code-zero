@@ -29,6 +29,7 @@
 - 20%는 summarize-pr의 노출 코드 줄 상한이지 중요도 비율이 아니다. 자료는 비율이 아니라 변경 종류로 사람 몫을 정한다.
 - summarize-pr는 리뷰를 "해 주는" 스킬이 아니라 리뷰를 "돕는" 스킬이다. 주로 작성자가 실행하고 리뷰어가 읽는다.
 - 답은 짧게. 첫 문장에 결론.
+- (2026-11-26) 목표는 리뷰어 병목 자체를 푸는 스킬이다. summarize-pr는 영감일 뿐이다. summarize-pr가 결정을 PR 본문 "Decisions" 섹션에서만 가져오는 것은 제한사항이다. "결정은 본문이 채우고 이 스킬은 읽기만 한다"는 구도는 기각됐다.
 
 ## 지금까지 찾은 것 (하위 에이전트 보고 2건, 핵심 인용은 직접 대조함)
 
@@ -48,7 +49,12 @@
 
 - 별도 페이지 vs 본문 확장. 대부분 PR은 본문(결정 섹션 추가)으로 충분하고, 페이지는 결정 하나가 여러 파일에 걸친 큰 PR에서만 제값을 할 수 있다는 의견을 냈다. 사용자 판단 전.
 
-## 재개 시 다음 단계
+## 2026-11-26 재개: 바뀐 조사 질문
+
+1. 리뷰어 병목이 위키 전반에 공통인가? 하위 페인으로 쪼개고, 위키 페이지가 아니라 독립 원 출처를 센다. 반대 증거(리뷰를 줄이거나 없애는 쪽)도 찾는다.
+2. 각 자료는 어떻게 푸는가? 해법 계열마다 결정·의도를 어디서 가져오는지, 추론과 작성자 말을 어떻게 구분하는지, 한계를 적는다.
+
+## 재개 시 다음 단계 (2026-11-25 기준)
 
 1. 위 네 질문의 답을 llm-wiki 근거로 한 문서에 정리한다. 일반 조사라서 결과는 llm-wiki 쪽에 두는 것이 `docs/INDEX.md` 규칙과 맞다. 이 레포의 `docs/research/`는 채택한 설계의 근거만 둔다. 어디에 둘지 사용자에게 먼저 묻는다.
 2. 빠진 자료를 채운다. Thariq 예시 페이지, GitHub PR overview 원문(`raw-articles/New pull request overview page in public preview.md`), wiki의 `comparisons/code-understanding-tools.md`.
@@ -56,3 +62,35 @@
 4. 사용자가 만들기로 정하면 그릴링을 거쳐 `docs/specs/019-*`와 `docs/issues/019-*`를 쓴다.
 
 이 노트는 스펙이나 리서치 문서에 흡수되면 삭제한다.
+
+## 2026-11-26 조사 결과
+
+- 통증 조사: `docs/handoff/019-research-pain.md`
+- 해법 조사: `docs/handoff/019-research-solutions.md`
+- 핵심 인용은 원문과 대조함(Bleasel:24, Hugo:11·23, Imprint:29, Ars:30-32, Whiteboard local-data.ts:2241, visual-explainer plans.md:101·110, SDLC:250·252, Warp:41).
+
+## 2026-11-26 방향 (사용자와 합의 중, 그릴링 전)
+
+- 코드가 "무엇"의 기준이다. 코드 밖 출처(ADR·스펙, 이슈, PR 본문, 커밋, 리뷰 댓글, 계획·세션)는 "왜"의 출처이고 모두 선택이다. 있는 것만 쓴다.
+- 어느 출처에도 없는 결정은 이유를 지어내지 않고 작성자에게 묻는 질문으로 보여 준다.
+- 사람이 볼 분야 후보 8개는 `wiki/concepts/risk-based-review-depth.md` 기준.
+- diff-visual은 참고에서 뺀다(사용자).
+- 새로 찾은 참고: compound-engineering `ce-explain` (MIT). `references/compound-engineering-plugin/.agy/skills/ce-explain/references/orchestration.md:44-46`이 "코드는 동작을 보여 주지 의도를 보여 주지 않는다. 문서화된 이유와 추론을 따로 인용하고 모순과 모름을 보고한다"를 규칙으로 둔다.
+- Thariq 예시 두 페이지를 읽음: `03-code-review-pr.html`(리뷰 판정형, 여백 메모와 Blocking·Nit), `17-pr-writeup.html`(작성자형, TL;DR·Why 전후·읽기 순서 파일 투어·Where to focus·하지 않은 것·테스트·롤아웃). 둘 다 데모용 가상 PR.
+- 추가 발견: jevgrep `audit-choices` (MIT). `../llm-wiki/raw/repos/jevgrep/.agents/skills/audit-choices/SKILL.md`. 스펙·프롬프트에 없던 결정을 세션·커밋·diff에서 되짚어 목록으로 만들고, 그 목록이 코드 읽기를 대신하는 리뷰 화면이 된다고 쓴다. 찾을 범주(데이터 모양, 저장 위치·이름, API 계약과 오류 동작, 새 의존성, 성능 트레이드오프, 범위 해석, 따라 할 패턴)가 있다. 다만 sound·unsound 판정을 하고 세션에 기댄다.
+- 부분 참고 후보: ECC `code-tour`(PR 투어, 파일·줄 앵커), oh-my-ag `oma-explanation`(diff를 HTML로 설명).
+
+## 2026-11-26 일시 정지: 재개 지점
+
+상태: 리서치 끝. 그릴링 시작 전. 사용자 승인 대기 없음(사용자가 정지 요청).
+
+핵심 참고 (그릴링 근거):
+1. jevgrep `audit-choices` — `../llm-wiki/raw/repos/jevgrep/.agents/skills/audit-choices/SKILL.md`
+2. compound-engineering `ce-explain` — `../references/compound-engineering-plugin/.agy/skills/ce-explain/references/orchestration.md:44-46`
+3. Thariq PR 예시 — `raw-articles/The unreasonable effectiveness of HTML.md:49-61`, 페이지 `https://thariqs.github.io/html-effectiveness/17-pr-writeup.html`
+4. summarize-pr — `../llm-wiki/raw/repos/mellamopablo-skills/skills/summarize-pr/SKILL.md:114-133` (라이선스 없음, 아이디어만)
+5. 사람 리뷰 분야 — `wiki/concepts/risk-based-review-depth.md`, `raw-articles/How the Claude Code team does code review.md:104-112`
+6. 문서와 코드 대조 — `raw-articles/Addressing the code review bottleneck.md:41`(Warp), `raw-articles/The AI-Native SDLC playbook  Claude by Anthropic.md:250,252`
+7. 추측 표시 — `../llm-wiki/raw/repos/visual-explainer/plugins/visual-explainer/references/plans.md:101,110`
+
+재개 첫 행동: 사용자에게 그릴링 시작을 묻는다. 첫 질문은 "결과물을 HTML 페이지로 낼지, PR 댓글로 낼지". 그릴링 결과는 `docs/specs/019-*`, `docs/issues/019-*`로 옮기고 이 노트와 두 조사 파일을 지운다.
