@@ -360,7 +360,7 @@ pstack, Matt Pocock, Addy Osmani 스킬 모음도 확인했다. 세 곳 모두 �
 
 남은 질문 (에이전트 안, 순서는 사용자 확인 전. 하나씩 묻는다):
 1. 작성자 계정으로 올린 에이전트 글("🤖 The AI agent says", `Agenta-AI/agenta` #8611)을 Q11의 "사람이 쓴 댓글"로 볼지, Q5의 기록으로는 쓸지. 이 세션에서 찾은 참고: `summarize-pr` `SKILL.md:139`는 AI 리뷰어를 "GitHub App(로그인이 `[bot]`으로 끝남), 또는 댓글에 AI 도구가 썼다고 적힌 사용자 계정"으로 정의한다. 계정 종류만으로는 못 거르고 글 내용을 봐야 한다.
-2. `open-pr`라는 이름을 명시로 확인받는다.
+2. (확정, 2026-11-28 사용자: "이름은 문제없음") 스킬 이름 `open-pr`. Q14의 "반대하지 않았다"를 명시 확인으로 바꾼다.
 3. 구현 아키텍처. 순서 안은 위 "여섯 번째 세션: 범위 변경" 절의 마지막 줄에 있다. 실행 환경 범위 → 중간 산출물 → 자료 수집 → 검사 스크립트 → 하위 에이전트 → 출력 위치 → 큰 PR → `open-pr`와 공유할 코드. 근거 자료는 `docs/handoff/019-research-architecture.md`. 이 파일의 줄 번호는 하위 에이전트가 읽은 것이라, 질문에 쓰기 전에 해당 줄을 직접 연다. 첫 질문 전에 `docs/reference/gotchas.md`와 `docs/specs/017-pr-body-skill.md`(one-minute-pr가 Codex·Antigravity에서도 동작한다는 약속이 플러그인 전체에 걸리는지)를 읽는다. 플러그인 변수나 `claude -p` 동작이 걸리면 공식 문서를 가져온다(AGENTS.md).
 
 이 세션에서 받은 지적 (다음 세션에서 지킨다):
