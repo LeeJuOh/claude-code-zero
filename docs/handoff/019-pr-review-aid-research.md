@@ -1,6 +1,6 @@
 # 019 PR 리뷰 보조 스킬 — 리서치 재개 노트
 
-상태: 그릴링 진행 중, Q1~Q14 확정 (2026-11-28 네 번째 일시 정지). 스펙 작성 전. 코드 변경 없음. 맨 아래 "네 번째 일시 정지" 절과 "그릴링 결정" 절이 최신이다. 그 위의 절은 경위 기록이고 낡은 내용이 있다.
+상태: 그릴링 진행 중, Q1~Q18 확정 (2026-11-28 다섯 번째 일시 정지). 스펙 작성 전. 코드 변경 없음. 맨 아래 "다섯 번째 일시 정지" 절과 "그릴링 결정" 절이 최신이다. 그 위의 절은 경위 기록이고 낡은 내용이 있다.
 
 ## 의도 (사용자가 "정확해"로 확인)
 
@@ -188,6 +188,14 @@ pstack, Matt Pocock, Addy Osmani 스킬 모음도 확인했다. 세 곳 모두 �
 - Q14 위치와 이름 (2026-11-28): 새 플러그인을 만들지 않고 지금 플러그인에 두 번째 스킬로 넣는다. 플러그인 이름은 `one-minute-pr`에서 `pr-for-humans`로 바꾼다(사용자 확정). 스킬은 `open-pr`(지금의 `one-minute-pr` 스킬)와 `explain-pr`(새 스킬)다. `explain-pr`는 사용자 확정이고, `open-pr`는 에이전트 안에 사용자가 "나쁘진 않다"고 한 뒤 반대하지 않았다. 플러그인 이름을 바꾸는 까닭: "1분"은 `open-pr`의 본문에만 맞고(`docs/specs/017-pr-body-skill.md:52`, `:64`. 잰 적은 없다) 분량 상한이 없는 `explain-pr` 페이지에는 맞지 않는다. 이름의 뜻: 두 스킬 모두 갈라진 두 리뷰 가운데 사람 쪽을 위한 것이다(아래 "플러그인의 의도"). 따라오는 일(스펙과 이슈에 태스크로 적는다): 폴더와 `marketplace.json` 항목 이름 변경, 이미 설치한 사람은 다시 설치(이 플러그인은 main에 릴리스돼 있다), 버전, README, `marketplace.json`·`plugin.json` 설명, 스펙 017 D24·D30 수정. 사용자가 물리친 스킬 이름: `pr-decisions`("구리다"), `judgment-calls`, `pr-xray`, `one-page-pr`(이름만 듣고 하는 일이 안 보인다), `unpack-pr`(explain이 더 맞다). 물리친 플러그인 이름: `ten-minute-pr`(숫자에 근거가 없다), `pr-kit`, `human-review`("리뷰를 해 준다"로 읽힌다. 위 "바로잡은 오해"의 summarize-pr 줄과 같은 오해). 다른 스킬과 겹쳐서 뺀 이름: `summarize-pr`(Pablo), `pr-walkthrough`(Warp).
   - 플러그인의 의도 (2026-11-28. 사용자가 "아티클에서 유추되는 흐름을 이해하라"고 요구했고, 에이전트가 아래처럼 정리한 뒤 사용자가 반박하지 않고 이름을 골랐다): 코드는 에이전트가 쓰고 엔지니어의 일은 방향을 정하는 것으로 옮겨 갔다(Bleasel `raw-articles/Two kinds of code review.md:14`). 리뷰는 둘로 갈라졌다. "돌아가는가"는 기계가 보고, "맞는 코드인가"는 사람이 줄마다 읽지 않고 방향만 본다(같은 글 `:28`, `:30`). 책임은 사람에게 남는다(`raw-articles/How the Claude Code team does code review.md:112`). PR은 사람끼리 코드를 같이 읽는 자리에서 사람이 방향과 결정을 판단하는 자리로 바뀐다(Plassnig `raw-articles/The Pull Request Is Dead.md:40`). 두 스킬은 사람 쪽 리뷰만 돕고 기계 쪽 리뷰는 하지 않는다. 이름이나 설명을 지을 때 이 흐름에서 출발한다.
 - Q13 플랫폼 (2026-11-28): GitHub PR과 GitLab MR을 둘 다 읽는다. 저장소의 플랫폼을 보고 그 명령줄 도구(`gh`, `glab`)로 읽는다. one-minute-pr D4(`docs/specs/017-pr-body-skill.md:58`)와 같다. 도구가 없거나 로그인이 안 됐으면 diff와 커밋만 읽고, 페이지 맨 위에 "PR 본문과 리뷰 댓글은 읽지 못했다"고 적는다(못 읽은 것을 "작성자가 적은 곳 없음"으로 쓰지 않기 위해서다. 로컬 git으로 물러나는 것은 `pr-walkthrough` `SKILL.md:44`). 참고 스킬 넷은 모두 GitHub만 다룬다. 이 컴퓨터에는 `glab`이 없어서 GitLab 쪽은 여기서 확인할 수 없다. 사용자가 "pr이나 mr"이라고 말했다.
+- Q15 PR이 바뀌었을 때 (2026-11-28, 사용자: "일단 추천대로"): 페이지는 PR을 자동으로 따라가지 않는다. 스킬을 다시 돌리면 처음부터 새로 만들어 같은 파일을 덮어쓴다. 페이지 맨 위에 기준 커밋을 적는다. "지난번과 달라진 것"은 보여 주지 않는다. 근거: Q1·Q2, `plugins/one-minute-pr/skills/one-minute-pr/SKILL.md:20`(다시 돌리면 브랜치 전체로 새로 쓴다), `summarize-pr` `SKILL.md:259`(`data-head-sha`). 반대로 하는 참고: `summarize-pr` `SKILL.md:41`(PR을 지켜보다 다시 올린다), `raw-articles/New pull request overview page in public preview.md:36`(활동 요약으로 따라잡기). 잃는 것: 다시 돌리지 않으면 낡은 페이지를 본다.
+- Q16 `open-pr`와 `explain-pr`의 관계 (2026-11-28): `explain-pr`는 PR 본문을 누가 어떻게 썼든 똑같이 읽는다. `open-pr`로 쓴 본문을 위한 특별 규칙(예: "`## Tradeoffs` 섹션에서 결정을 찾아라")을 두지 않는다. `open-pr`는 바꾸지 않는다. 까닭: 리뷰어는 주로 남이 손으로 쓴 PR을 본다. 섹션 이름에 기대면 그런 PR에서 결정을 놓친다. 2026-11-26에 기각한 "결정은 본문이 채우고 이 스킬은 읽기만 한다"와도 맞는다. 참고: Warp `write-pr-description`과 `pr-walkthrough`는 서로의 이름을 적지 않는다(직접 grep). 반대로 하는 참고: `summarize-pr` `SKILL.md:116-118`(본문의 "Decisions" 섹션에 기댄다). 뒤에 따로 물을 것: 이유 없는 결정이 있을 때 `explain-pr`가 답변에 "이유를 PR 본문에 적고 다시 돌리면 질문이 사라진다"는 안내 한 줄을 넣을지(에이전트 안, `summarize-pr` `:118`).
+- Q17 효과 확인 (2026-11-28): 두 가지만 한다. (1) 호출 확인: 대상 요청("이 PR 설명해 줘")에 불리고, 비슷하지만 대상이 아닌 요청("이 PR 리뷰해 줘")에 안 불리는지 본다(`wiki/concepts/skill-evaluation.md` 25번째 줄). (2) 있음/없음 비교: 같은 PR을 스킬이 있을 때와 없을 때 돌리고, 결과가 같으면 스킬을 다시 생각한다(같은 파일 31, 33번째 줄. 스펙 017 D27과 같다). 뺀 것: 결정이 스펙에 적힌 변경(one-minute-pr 커밋 범위)으로 정답을 대조하는 안. 답안지(스펙 017)가 같은 저장소에 있어 스킬이 읽는다(같은 파일 50번째 줄, `docs/issues/017-pr-body-skill.md:108`). 재지 않는 것: 리뷰어가 실제로 더 빨리 이해하는가. 사용자가 페이지를 읽고 판단한다. 입력 PR 세 개(사용자 확정, `gh`로 본문과 리뷰 댓글을 확인함. 이 저장소 PR은 #6·#7뿐이라 못 쓴다):
+  - `openai/symphony` #2 "Turn before_remove into a Mix task". 556줄, 파일 5개, 병합됨. 기본 경우. 본문에 Alternatives 절, 사람의 미해결 댓글 3개.
+  - `warpdotdev/common-skills` #44 "Add two skills for autonomous agent feedback". 752줄, 파일 6개, 병합됨. 봇(`warp-for-oss`) 댓글과 사람 댓글이 섞여 있다. Q11을 본다.
+  - `Agenta-AI/agenta` #8611 "remove the open source only code paths after one image". 641줄, 파일 38개, 열려 있음. 커밋 `2b5024a82bf2c12eb3c14402fe318cd053c62a0b`에 고정한다. 권한 코드를 건드린다(Q7). 작성자가 리뷰 댓글에 이유를 적었다(Q5). 그 댓글은 작성자 계정으로 올린 에이전트 글("🤖 The AI agent says")이다. Q11의 "사람이 쓴 댓글"에 드는지는 묻지 않았다.
+  - 돌리는 방법은 `docs/issues/017-pr-body-skill.md`의 "S4 결과" 절과 같다. 임시 폴더에 저장소를 받고, 같은 문장("이 PR 설명해 줘")을 `claude -p`로 스킬 있음(`--plugin-dir`)과 없음으로 돌려 나란히 본다.
+- Q18 조사 파일의 위치 (2026-11-28): 스펙을 쓸 때 조사 파일 세 개(`019-research-pain.md`, `019-research-solutions.md`, `019-research-terms.md`)를 `docs/handoff/`에서 `docs/research/`로 옮긴다. 스펙은 파일을 한 줄로 가리킨다. 이 재개 노트는 스펙과 이슈에 내용을 옮긴 뒤 지운다. 근거: `docs/INDEX.md`(`research/`는 이 저장소의 설계 결정을 받치는 조사, `handoff/`는 임시). 018번 조사 파일도 `docs/research/`에 있다. 알고 정한 것: `terms` 파일은 일반 조사라 규칙대로면 llm-wiki에 더 맞지만 58줄이라 같이 옮긴다.
 
 ## 2026-11-28 두 번째 일시 정지: 재개 지점
 
@@ -253,6 +261,9 @@ pstack, Matt Pocock, Addy Osmani 스킬 모음도 확인했다. 세 곳 모두 �
 - (Q10에서) 참고 자료에 없는 장치나 숫자를 에이전트가 보태지 않는다. 사용자는 "뺀 변경 목록"과 "10줄 상한"을 둘 다 물리쳤다. 보탤 때는 참고 스킬이 그 문제를 어떻게 푸는지 먼저 확인한다.
 - (Q11에서 통한 양식) **질문** 한 문장 → **추천** 한 문장 → **예시**(가상 PR의 입력과 페이지에 나오는 모양) → **근거**(에이전트 자신의 이유 두세 개, 그 옆에 참고 스킬과 아티클의 경로와 줄, 반대로 하는 참고 한 줄, 잃는 것 한 줄). 표는 꼭 필요할 때만 쓴다. 이 양식이 위 "확정 양식"의 표 두 개보다 우선한다.
 - (Q9에서) 큰 질문을 "맨 위만 먼저" 식으로 잘게 쪼개 되묻지 않는다. 사용자가 물은 범위 전체에 추천을 낸다.
+- (Q17에서) 질문을 내기 전에 `wiki/`를 먼저 찾아본다. Q17은 위키를 안 보고 물었다가 사용자가 지적했고, 위키를 읽은 뒤 추천이 바뀌었다.
+- (Q16·Q17에서) 답이 길면 사용자가 "먼소리야"라고 한다. 핵심 한 문장과 예시 하나로 먼저 답한다. 근거 목록은 줄인다.
+- (Q17에서) 줄 번호를 `:25`처럼 파일 이름 없이 쓰지 않는다. 사용자가 PR 번호로 읽었다. "위키 25번째 줄"처럼 쓴다.
 
 예시로 쓴 가상 PR (이어서 쓴다): "주문 내보내기 API 추가". 변경 아홉 개. 결정 여섯 개는 CSV만 지원(이유: 본문), 최대 1만 건(이유: 커밋 3fa9c1), 실패 시 재시도하지 않음(이유 없음), `csv-writer` 추가, `exports/{주문ID}.csv`에 저장, 요청에 없던 "내보내기 이력" 표 추가(이유 없음). 빠지는 변경 세 개는 변수 이름 변경, 함수 쪼개기, import 정리.
 
@@ -277,7 +288,7 @@ pstack, Matt Pocock, Addy Osmani 스킬 모음도 확인했다. 세 곳 모두 �
 - Q14 플러그인 이름을 `pr-for-humans`로 바꾸고 스킬은 `open-pr`, `explain-pr`.
 
 물었지만 답을 받지 못한 질문 (재개 첫 행동):
-- PR이 바뀌었을 때 페이지. 에이전트 추천: 자동으로 따라가지 않는다. 스킬을 다시 돌리면 처음부터 새로 만들어 같은 파일을 덮어쓴다. 페이지 맨 위에 어느 커밋을 보고 만들었는지 적는다. 근거: Q1·Q2(로컬 파일, PR에 안 올림), `plugins/one-minute-pr/skills/one-minute-pr/SKILL.md:18`(다시 돌리면 브랜치 전체로 새로 쓴다), `summarize-pr` `SKILL.md:256`(페이지에 head 커밋을 넣는다). 반대로 하는 참고: `summarize-pr` `SKILL.md:41`(PR을 지켜보다 다시 올린다), `raw-articles/New pull request overview page in public preview.md:36`(마지막으로 본 뒤 바뀐 것). `pr-walkthrough`에는 규칙이 없다. 잃는 것: 다시 돌리지 않으면 낡은 페이지를 보고, 지난번과 달라진 것을 보여 주지 않는다.
+- PR이 바뀌었을 때 페이지. 에이전트 추천: 자동으로 따라가지 않는다. 스킬을 다시 돌리면 처음부터 새로 만들어 같은 파일을 덮어쓴다. 페이지 맨 위에 어느 커밋을 보고 만들었는지 적는다. 근거: Q1·Q2(로컬 파일, PR에 안 올림), `plugins/one-minute-pr/skills/one-minute-pr/SKILL.md:20`(다시 돌리면 브랜치 전체로 새로 쓴다), `summarize-pr` `SKILL.md:259`(페이지에 head 커밋을 넣는다). 반대로 하는 참고: `summarize-pr` `SKILL.md:41`(PR을 지켜보다 다시 올린다), `raw-articles/New pull request overview page in public preview.md:36`(마지막으로 본 뒤 바뀐 것). `pr-walkthrough`에는 규칙이 없다. 잃는 것: 다시 돌리지 않으면 낡은 페이지를 보고, 지난번과 달라진 것을 보여 주지 않는다.
 
 그 뒤에 남은 질문 (에이전트 안, 순서 미확정):
 1. `open-pr`와 `explain-pr`의 관계. 근거: `docs/specs/017-pr-body-skill.md`, Warp `write-pr-description`. `open-pr`를 다시 돌리면 리뷰에서 나온 결정을 본문에 넣는다(`SKILL.md:18`)는 점과 Q6(작성자가 돌리면 채울 목록)이 이어진다.
@@ -295,3 +306,31 @@ pstack, Matt Pocock, Addy Osmani 스킬 모음도 확인했다. 세 곳 모두 �
 아직 하지 않은 것: 싼 시험 두 가지(summarize-pr를 실제 PR에 돌려 보기, one-minute-pr 본문의 빈 결정 칸 세기), `wiki/comparisons/code-understanding-tools.md` 읽기.
 
 남은 질문이 다 끝나면 사용자에게 공통 이해에 이르렀는지 확인받고, `docs/specs/019-*`와 `docs/issues/019-*`를 쓴 뒤 이 노트와 조사 파일을 정리한다.
+
+## 2026-11-28 다섯 번째 일시 정지: 재개 지점
+
+상태: 그릴링 진행 중. Q1~Q18 확정. 스펙 문서는 아직 없다. 코드 변경 없음. 이 절이 위 "네 번째 일시 정지"의 남은 질문 목록과 재개 첫 행동을 대신한다.
+
+이 세션에서 확정한 것 (자세한 내용은 위 "그릴링 결정" 절):
+- Q15 PR이 바뀌어도 페이지는 따라가지 않는다. 다시 돌리면 새로 만들어 덮어쓴다. 맨 위에 기준 커밋. 사용자는 "일단 추천대로"라고 했다.
+- Q16 `explain-pr`는 PR 본문을 누가 어떻게 썼든 똑같이 읽는다. `open-pr` 전용 규칙이 없다. `open-pr`는 바꾸지 않는다.
+- Q17 효과 확인은 호출 확인과 있음/없음 비교 두 가지. 입력 PR 세 개(`openai/symphony` #2, `warpdotdev/common-skills` #44, `Agenta-AI/agenta` #8611)를 사용자가 확정했다. 정답 대조 안은 뺐다.
+- Q18 조사 파일 세 개는 스펙을 쓸 때 `docs/research/`로 옮긴다.
+
+남은 질문 (에이전트 안, 순서 미확정. 하나씩 묻는다):
+1. 이유 없는 결정이 있을 때 `explain-pr`가 답변에 "이유를 PR 본문에 적고 다시 돌리면 질문이 사라진다"는 안내 한 줄을 넣을지(Q16에서 미룸. 참고: `summarize-pr` `SKILL.md:118`).
+2. 결정 카드에 "배경" 한 줄을 넣을지(Q9의 에이전트 안, 답 없음).
+3. 결정 카드에 속하지 않는 코드에 달린 사람 댓글을 어디에 둘지(Q11에서 묻지 않음).
+4. 작성자 계정으로 올린 에이전트 글("🤖 The AI agent says", `Agenta-AI/agenta` #8611)을 Q11의 "사람이 쓴 댓글"로 볼지. Q5의 기록(리뷰 댓글)으로는 쓸지.
+5. `open-pr`라는 이름을 명시로 확인받는다.
+
+질문 양식 (이 세션에서 더 줄였다): 질문 한 문장 → 추천 한 문장 → 가상 PR 예시 하나 → 까닭 두세 줄. 처음부터 짧게 쓴다. 질문을 내기 전에 `wiki/`를 먼저 찾아본다. 위 "이 세션에서 받은 지적"의 Q16·Q17 줄을 따른다.
+
+이 세션에서 확인한 사실:
+- 이 저장소에는 `GLOSSARY.md`가 없다. 플러그인별 용어집은 `docs/context/<플러그인>.md`에 둔다(`docs/INDEX.md`). 이 세션에서 새로 정한 용어는 없어서 용어집을 만들지 않았다.
+- 노트의 줄 번호 두 개가 어긋나 있어서 고쳤다. `one-minute-pr` `SKILL.md:18` → `:20`, `summarize-pr` `SKILL.md:256` → `:259`.
+- `wiki/concepts/skill-evaluation.md`는 스킬 평가를 형식·호출·수행·비교·배포로 나눈다. Q17은 호출과 비교만 한다. 스펙 017 D27처럼 배포 확인(설치 방법별 한 번씩 호출)을 할지는 묻지 않았다. 플러그인 이름을 바꾸므로(Q14) 스펙을 쓸 때 태스크로 넣을지 정한다.
+
+아직 하지 않은 것: `wiki/comparisons/code-understanding-tools.md` 읽기, 싼 시험 두 가지(summarize-pr를 실제 PR에 돌려 보기, one-minute-pr 본문의 빈 결정 칸 세기).
+
+재개 첫 행동: 남은 질문 1번을 위 양식으로 묻는다. 남은 질문이 다 끝나면 사용자에게 공통 이해에 이르렀는지 확인받고, `docs/specs/019-*`와 `docs/issues/019-*`를 쓴 뒤 조사 파일을 옮기고 이 노트를 지운다.
