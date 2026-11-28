@@ -45,6 +45,8 @@
 
 질문 1. 잠정 판단은 "가치 있음". 다만 이런 페이지가 리뷰를 빠르게 한다는 측정은 어느 자료에도 없다(Pablo의 "다섯 배"도 측정 방법 없음).
 
+(2026-11-28 정정) "결정을 쓰는 작성 스킬이 없다"는 틀렸다. Warp `write-pr-description`이 결정과 기각한 대안을 본문에 쓰게 한다. 남은 빈틈은 작성자가 결정을 적지 않았을 때 리뷰어 쪽에서 그 결정을 되찾아 보여 주는 스킬이 없다는 것이다. 아래 "2026-11-28 추가 참고"를 본다.
+
 ## 열린 논점
 
 - 별도 페이지 vs 본문 확장. 대부분 PR은 본문(결정 섹션 추가)으로 충분하고, 페이지는 결정 하나가 여러 파일에 걸친 큰 PR에서만 제값을 할 수 있다는 의견을 냈다. 사용자 판단 전.
@@ -92,5 +94,59 @@
 5. 사람 리뷰 분야 — `wiki/concepts/risk-based-review-depth.md`, `raw-articles/How the Claude Code team does code review.md:104-112`
 6. 문서와 코드 대조 — `raw-articles/Addressing the code review bottleneck.md:41`(Warp), `raw-articles/The AI-Native SDLC playbook  Claude by Anthropic.md:250,252`
 7. 추측 표시 — `../llm-wiki/raw/repos/visual-explainer/plugins/visual-explainer/references/plans.md:101,110`
+8. Warp `pr-walkthrough` — `../references/common-skills/.agents/skills/pr-walkthrough/SKILL.md` (2026-11-28 추가. 아래 절)
 
-재개 첫 행동: 사용자에게 그릴링 시작을 묻는다. 첫 질문은 "결과물을 HTML 페이지로 낼지, PR 댓글로 낼지". 그릴링 결과는 `docs/specs/019-*`, `docs/issues/019-*`로 옮기고 이 노트와 두 조사 파일을 지운다.
+## 2026-11-28 추가 참고
+
+사용자가 llm-wiki에 Warp `common-skills` 저장소(MIT, 기준 커밋 8792394)와 아티클 12편을 추가했다. 관련 있는 것만 적는다. 줄 번호는 원문에서 확인했다.
+
+스킬 (`../references/common-skills/.agents/skills/` 아래):
+- `pr-walkthrough` — 우리 의도와 가장 가깝다. 리뷰 판정 없이 리뷰어가 PR을 이해하게 돕는 HTML을 만든다(`SKILL.md:12`). 입력은 본문, diff, PR이 바꾼 스펙, 사람과 에이전트의 리뷰 댓글이다. 가져올 것: PR 크기별 분량 상한(`:55`), 읽는 순서를 정한 투어(`:112`), 파일마다 PR diff 줄로 가는 링크, 스펙과 코드가 다르면 숨기지 않고 표시(`:293`). 한계: 구조와 흐름만 그리고 결정은 찾지 않는다.
+- `write-pr-description` — 작성자 쪽. 결정과 기각한 대안을 본문에 쓰게 한다(`SKILL.md:54`, `:115-117`). 대안이 없었으면 지어내지 않고 결정만 적는다. 읽는 순서와 집중할 곳을 적는 리뷰 가이드가 있다(`:161-178`).
+- `merge-risk` — 부분 참고. 낮음·중간·높음 등급을 매기는 판정형이라 "판정하지 않는다"와 어긋난다. 다섯 기준 가운데 "문서에 없는 가정과 끼워 넣은 변경"(`SKILL.md:23`)과 "되돌릴 수 없는 변경"(`:30`)만 사람이 볼 분야의 근거로 쓴다. Matt Pocock `/pr`에서 나왔다.
+
+아티클 (`raw-articles/` 아래):
+- `Shipping 100+ PRs to production in a week.md` (Larson) — 통증 근거, 자기보고. 승인이 느린 원인은 무엇을 검증했는지 불명확한 PR이었다(`:47`). 지금은 검증 파일을 먼저 읽고 코드를 더 볼지 정한다(`:51`).
+- `Merge Risk assess risk before you merge.md` (Warp) — `merge-risk` 소개 페이지.
+- `The Pull Request Is Dead.md` (Plassnig) — 반대 증거. 사람의 협업이 PR에서 명세 검토로 옮겨 간다는 예측이고 측정은 없다.
+
+위키 요약: `wiki/summaries/warp-common-skills.md`, `warp-merge-risk.md`, `shipping-100-prs-larson.md`, `the-pull-request-is-dead-plassnig.md`.
+
+pstack, Matt Pocock, Addy Osmani 스킬 모음도 확인했다. 세 곳 모두 리뷰어 쪽에서 PR을 이해시키는 스킬은 없다. 부품으로 쓸 것만 적는다.
+- pstack `why` — 핵심. 코드가 아니라 기록(커밋, PR 논의)에서 이유를 찾는다. 작성자가 쓴 말을 인용하고, 추론은 추론으로 표시하고, 기록이 답하지 못하는 것을 말한다. `~/.claude/plugins/cache/cursor-plugins/pstack/0.15.48/skills/why/SKILL.md:9`. `../references/pstack/skills/why/`는 더 오래된 100줄 판이다.
+- pstack `show-me-your-work` — 결정의 출처. 에이전트가 결정마다 한 줄씩 남기는 표이고 칸은 결정, 이유, 증거, 결과다. `../references/pstack/skills/show-me-your-work/SKILL.md:15`.
+- pstack `ketchup` — 출력 분량과 그림 규칙만 참고. 그림 하나에 상자 여섯 개 이하.
+- Matt Pocock `code-review` — 판정형. 스펙이 요청하지 않은 동작을 찾는 부분만 숨은 결정 찾기에 참고한다. `../references/mattpocock-skills/skills/engineering/code-review/SKILL.md:72`.
+- Addy Osmani `git-workflow-and-versioning` — 작성자 쪽. 변경 요약에 "일부러 안 건드린 것"과 확인이 필요한 것을 쓴다. `../references/agent-skills/skills/git-workflow-and-versioning/SKILL.md:191-209`.
+
+## 2026-11-28 일시 정지: 재개 지점
+
+상태: 리서치 끝. 그릴링 시작 전. 이 절이 위 "2026-11-26 일시 정지"의 재개 첫 행동을 대신한다.
+
+사용자가 정한 그릴링 방식:
+- 스킬 스펙을 결정 하나씩 묻는다. 한 번에 질문 하나, 추천 답을 붙인다.
+- 질문마다 세 가지를 보여 준다. 참고 스킬이나 아티클이 어떻게 하는지(경로와 줄 번호), 그래서 우리는 어떻게 할지, 그 이유.
+- 질문마다 구현 예시를 보여 준다. 예시는 스킬 지침 발췌나 출력 견본이다.
+
+에이전트가 제안한 보완 (사용자 답 전):
+- 예시는 가상 PR이 아니라 이 저장소의 실제 PR 하나로 만든다. Thariq 예시 두 페이지가 가상 PR이라 실제 PR에서 통하는지 알 수 없었다.
+- 출력 형태처럼 만들어 보면 가려지는 질문은 말로 정하지 않고 두 안을 작게 만들어 비교한다.
+- 예시는 20줄 안쪽으로 둔다. 그릴링 중에는 스펙만 고치고 구현은 그릴링 뒤에 한다(AGENTS.md).
+
+제안하는 질문 순서 (에이전트 안, 사용자 확인 전):
+1. 출력 형태. HTML 페이지, PR 댓글, 본문 확장. 근거: `pr-walkthrough`, `summarize-pr`, Thariq 예시.
+2. 누가 실행하고 무엇을 읽는가. 근거: `pr-walkthrough`의 입력 목록, `show-me-your-work`.
+3. 결정을 무엇으로 정의하고 어떻게 찾는가. 근거: `audit-choices` 범주, Matt `code-review`, Osmani 변경 요약.
+4. 이유를 어디서 가져오고 어떻게 표시하는가. 근거: pstack `why`, `ce-explain`, visual-explainer 표시.
+5. 출처 없는 결정을 작성자 질문으로 보여 주는 형식. 방향은 2026-11-26에 합의했다.
+6. 사람이 볼 분야를 판정 없이 보여 주는 방법. 근거: `risk-based-review-depth.md`, `merge-risk` 두 항목.
+7. PR 크기에 따른 분량. 근거: `pr-walkthrough` `:55`, `summarize-pr`의 노출 줄 상한.
+8. one-minute-pr와의 관계. 근거: `write-pr-description`, `docs/specs/017-pr-body-skill.md`.
+9. 효과를 어떻게 확인하는가. 측정한 자료가 없다. 싼 시험(2026-11-25 다음 단계 3번)은 아직 하지 않았다.
+
+아직 하지 않은 것:
+- 싼 시험. summarize-pr를 실제 PR에 돌려 보기, one-minute-pr 본문의 빈 결정 칸 세기.
+- `wiki/comparisons/code-understanding-tools.md` 읽기.
+- 두 조사 파일을 llm-wiki로 옮길지 정하기. 위 "다음 단계" 1번은 사용자에게 묻는다고 했고, 아래 줄은 지운다고 한다.
+
+재개 첫 행동: 그릴링에 쓸 이 저장소의 실제 PR 하나를 고르고, 질문 1(출력 형태)을 위 방식으로 묻는다. 그릴링 결과는 `docs/specs/019-*`, `docs/issues/019-*`로 옮기고 이 노트와 두 조사 파일을 지운다.
