@@ -51,3 +51,50 @@
 - 위키 `wiki/concepts/agent-skill-design.md:36`: 파일을 나누는 것과 필요한 파일을 실제로 읽는 것은 다른 사실이다.
 - 위키 `wiki/concepts/html-as-agent-artifact.md:92`: PR마다 HTML을 만드는 사례. 요약을 읽는 것은 diff를 검증하는 것이 아니고 효과는 측정되지 않았다.
 - `docs/reference/gotchas.md`: 설치된 플러그인은 자기 폴더 밖 파일을 참조할 수 없다(`:13`). 출력과 임시 파일은 `${CLAUDE_PLUGIN_DATA}`(`:55`). 플러그인 변수는 Bash 환경에 없으니 스크립트에 경로를 인자로 넘긴다(`:57`). `allowed-tools`의 `Write(path)`는 동작하지 않는다(`:31`). 플러그인 폴더에는 실행 때 쓰는 것만 넣는다(`:17`).
+
+## 2026-11-29 추가: 스킬 문서를 쓰는 규칙
+
+상태: 열한 번째 세션. "주 대화가 열었다"고 적은 줄은 주 대화에서 직접 열었다. 나머지 아티클 줄은 하위 에이전트가 읽고 `grep -nF`로 다시 확인했다고 보고한 것이다. 쓰기 전에 직접 연다. 이 조사로 정한 것은 스펙 019의 D40, D41이다.
+
+### 세 실행 환경의 공식 안내 (주 대화가 열었다)
+
+| 곳 | 무엇 | 위치 |
+| --- | --- | --- |
+| Anthropic | `skill-creator` 스킬, 485줄. 작성, 평가, 설명문 다듬기 | `references/anthropics-skills/skills/skill-creator/SKILL.md` (62~141번째 줄만 열었다) |
+| Codex | 기본 `skill-creator` 스킬, 229줄. 뼈대 만들기와 형식 검사 | `~/.codex/skills/.system/skill-creator/SKILL.md`. `references/openai-skills/skills/.system/skill-creator/SKILL.md`(368줄)와 내용이 다르다 |
+| Antigravity | 기본 스킬 `agy-customizations`의 스킬 안내 문서, 70줄. 스킬을 만들어 주는 스킬은 없다 | `~/.gemini/antigravity-cli/builtin/skills/agy-customizations/docs/skills.md` |
+| 공통 명세 | Agent Skills 명세 | `references/agentskills-spec/docs/specification.mdx` (`:15`, `:209`, `:221-224`, `:237`만 grep으로 봤다) |
+
+같이 말하는 것: `SKILL.md` 하나가 필수이고 `scripts/`, `references/`는 필요할 때만 둔다. 본문은 짧게 쓰고 일부 경우에만 필요한 내용은 `references/`로 뺀다(명세 `:224`, `:237`, Anthropic `:96`, Codex `:28`, `:60`, Antigravity `:58-61`). 반복하는 정확한 일은 `scripts/`에 둔다(Anthropic `:81`, Codex `:64`, Antigravity `:62-64`). 모델이 이미 아는 것은 쓰지 않는다(Codex `:14`, Antigravity `:68-70`).
+
+다른 것: 결과물에 들어가는 파일의 폴더 이름. 명세, Anthropic, Codex는 `assets/`(명세 `:15`, Anthropic `:83`, Codex `:43`), Antigravity는 `resources/`와 `examples/`(`:16-17`). Codex는 정해진 구조나 단계 수를 강요하지 말라고 한다(`:201`). Anthropic은 규칙의 이유를 설명하라고 한다(`:139`).
+
+### 작성 규칙 세 가지 (주 대화가 끝까지 읽었다)
+
+- Pocock `references/mattpocock-skills/skills/productivity/writing-for-agents/SKILL.md`(81줄)와 `SKILL-MECHANICS.md`(22줄). 스킬을 만들어 주는 스킬이 아니라 규칙집이다. 본문을 단계와 참고 규칙으로 나눈다(`:31-35`). 모든 분기에 필요한 것은 본문, 일부 분기만 필요한 것은 포인터 뒤(`:39`). 단계마다 끝나는 조건(`:47-52`). 금지보다 할 일을 말한다(`:74`). 기본 동작과 같은 문장은 지운다(`:81`). Pocock 스킬 38개의 중간 길이는 74줄이다(직접 셈).
+- Osmani `references/agent-skills/docs/skill-anatomy.md`(203줄). 권장 섹션 여섯 개(`:44-80`, "rigid template"은 아니라고 `:46`에 적는다). 스킬 25개 중 24개에 "Common Rationalizations"가 있다(직접 셈). 500줄 아래(`:132`), 참조는 한 단계(`:136`), 스크립트는 bash(`:142`), 공용 체크리스트는 저장소 맨 위 `references/`(`:120`), 특정 모델의 실수를 막는 단계는 넣지 않는다(`:159-163`).
+- pstack `~/.claude/plugins/cache/cursor-plugins/pstack/0.15.49/skills/poteto-mode/playbooks/authoring-a-skill.md`(12줄). 작성은 Cursor의 create-skill에 넘긴다(`:5`). 검사는 이름과 설명, 가리킨 파일, 스킬 사이 링크(`:6`). 구조에 관한 것은 테스트(`:7`). 지우는 규칙 한 문단(`:10`). pstack 스킬 59개의 중간 길이는 19줄이고 34개에 `##` 소제목이 없다(직접 셈). 긴 스킬에는 소제목이 있다(`statechart` 138줄, 12개).
+
+### 아티클 (`raw-articles/` 아래)
+
+주 대화가 연 줄:
+- `Lessons from building Claude Code How we use skills.md:147`(Gotchas 섹션은 Claude가 실제로 걸린 실패에서 쌓는다), `:171`(너무 구체적으로 쓰지 않는다), `:177`(목표와 제약을 쓰고 모든 단계를 쓰지 않는다), `:265`(좋은 스킬은 몇 줄과 gotcha 하나로 시작했다). Anthropic(Thariq)의 의견과 자기 보고.
+- `Rethinking skills and prompts for GPT-6 Astra.md:43`(지나치게 구체적인 지침은 이제 결과를 해칠 수 있다). OpenAI의 의견.
+- `Chapter 13 Write Skills and evaluate them.md:91`, `:97`(pstack 규칙 해설. 애매하면 지운다, 이유는 뺀다).
+- `How Uber Evals 1 Million Agent Skill Invocations a Month.md:132-134`(린터 항목. 번호 붙은 단계, 단계마다 명령과 확인, 실패와 해결책 표).
+- `The new rules of context engineering for Claude 5 models.md:104`(스킬을 지나치게 묶지 않는다).
+
+하위 에이전트만 읽은 줄:
+- 길이. Uber `:27`(본문 500줄 아래, 운영 규약), `:156`(스킬에서 단어를 지우는 시험을 한다. 수치 없음), `:166`, `:170`(스킬 있음과 없음을 blind로 비교한 측정. 길이 비교가 아니다). Nisi `:12`, `:16`, `:59`(77%에서 97%. 글 안에서 "1만 줄을 553줄로"와 "스킬 로드 있음과 없음" 두 가지로 설명한다. 무엇을 쟀는지 정할 수 없다). `wiki/concepts/progressive-disclosure.md` 47번째 줄은 뒤쪽으로 읽는다.
+- 파일 나누기. Lessons `:161`, `:163`, Astra `:41`(워크플로가 여러 개면 본문을 얇은 라우터로), New rules `:106`, Uber `:28`. 반대쪽 관찰: Nisi `:63`(에이전트가 관계없는 스킬 파일을 여러 개 읽었다). 별도 파일을 실제로 여는 비율을 잰 글은 없다.
+- 스크립트. Lessons `:213`, Uber `:184`, `:186`(검색 스킬 하나가 네 턴에서 세 턴, 평균 비용 32% 감소. 전후 비교), `:191`, GitHub `Build once, run on any agent A practical guide to agent skills.md:78`(지침은 안내, 검사는 확인).
+- 여러 에이전트. Astra `:45`, GitHub `:68`, `:72`, Uber `:144`(일부 스킬이 특정 경로와 도구를 전제했다).
+- 템플릿. Lessons `:165`(결과물이 마크다운이면 `assets/`에 템플릿을 둔다). 스킬 폴더에 HTML이나 CSS 템플릿을 두는 방식을 다룬 글은 없다.
+- 고정 섹션 틀을 `SKILL.md`에 쓰라고 한 글은 없다.
+
+글끼리 어긋나는 곳: Uber `:132-133`(단계마다 구체적 명령) 대 Lessons `:177`, Astra `:43`(목표와 제약만). Lessons `:265`(덧붙이며 좋아졌다) 대 Chapter 13 `:91`, Nisi `:12`(지운다).
+
+### 이 저장소와 부딪히는 것
+
+- `plugins/skill-creator-pro/skills/skill-creator-pro/SKILL.md:88`은 `${CLAUDE_SKILL_DIR}`을 쓰라고 한다. 스펙 019 D24와 부딪힌다. `:143`, `:312`는 이유를 설명하라고 한다. D41과 부딪힌다.
+- `docs/reference/gotchas.md`를 주 대화가 끝까지 읽었다. 위 표의 `gotchas.md` 줄 번호(`:13`, `:17`, `:31`, `:55`, `:57`)는 맞다. 이름을 바꾸면 기존 설치가 깨진다는 줄은 `:23`이다.
