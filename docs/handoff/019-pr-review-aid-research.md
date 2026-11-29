@@ -443,8 +443,20 @@ pstack, Matt Pocock, Addy Osmani 스킬 모음도 확인했다. 세 곳 모두 �
 
 아직 하지 않은 것: `wiki/comparisons/code-understanding-tools.md`를 끝까지 읽기, 싼 시험 두 가지, `019-research-architecture.md`의 줄 번호 대조(이번 세션에 일부만 직접 열었다).
 
-사용자가 따로 할 일: `~/.claude/rules/pstack-models.md`가 예전 형식(`# defaults: 2`)이라 `/pstack:setup-pstack`을 다시 돌린다.
+사용자가 따로 할 일: 없음. `/pstack:setup-pstack`은 2026-11-29에 다시 돌렸다(아래 "여덟 번째 일시 정지").
 
 커밋: 이 세션의 변경은 `wip:` 커밋 하나로 `develop`에 있다. 푸시하지 않았다.
 
 재개 첫 행동: Q28을 처음부터 다시 묻는다. 묻기 전에 사용자가 앞의 안에서 무엇이 마음에 들지 않았는지 한 줄로 확인한다. 남은 질문이 다 끝나면 사용자에게 공통 이해에 이르렀는지 확인받고, `docs/specs/019-*`와 `docs/issues/019-*`를 쓴 뒤 조사 파일을 옮기고 이 노트를 지운다.
+
+## 2026-11-29 여덟 번째 일시 정지: 재개 지점
+
+상태: 위 "일곱 번째 일시 정지"와 같다. Q1~Q27 확정, Q28 미확정. 이 세션에서 그릴링은 나아가지 않았다. 스펙 문서 없음. 코드 변경 없음. 남은 질문 목록과 재개 첫 행동은 위 절이 그대로 유효하다.
+
+이 세션에서 한 것:
+- 상황 보고를 네 줄로 했다.
+- Q28 앞의 확인 질문을 한 번 물었다. "지난 안에서 마음에 들지 않은 점이 검사를 스크립트로 일곱 가지나 고정하는 것이었나"(에이전트 추측: 예. Q25·Q27에서 스크립트로 고정하는 안을 물리쳤다). 사용자는 답하지 않고 정지를 요청했다. 추측을 사실로 쓰지 않는다. 재개하면 이 질문을 다시 묻는다.
+- `/pstack:setup-pstack`을 돌렸다. `~/.claude/rules/pstack-models.md`가 `# defaults: 3`, `# budget: large (xhigh)`가 됐다. 코드와 글 역할은 `opus xhigh`, 패널(arena, interrogate)과 swarm 작업자는 `fable high, opus high`와 `opus high`다. 없어진 역할 네 줄을 지웠고 사용자의 교차 심사 한국어 주석은 남겼다. 이 파일은 저장소 밖에 있어 커밋에 들지 않는다.
+- setup-pstack이 권하는 검증 스킬 두 가지(`create-verification-skill`, `create-formal-verification-skill`)는 "만들지 않는다"를 추천했고 사용자가 답하지 않았다. 다시 묻지 않는다.
+
+확인한 사실: `develop`은 `origin/develop`보다 앞서 있고 푸시하지 않았다. `docs/specs/`와 `docs/issues/`에 019 파일이 없다. 플러그인 폴더는 아직 `plugins/one-minute-pr`다.
