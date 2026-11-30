@@ -42,6 +42,7 @@ body {
   max-width: 44rem;
   margin: 0 auto;
   padding: 32px 16px 80px;
+  overflow-wrap: anywhere;
 }
 
 a {
