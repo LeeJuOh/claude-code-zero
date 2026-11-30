@@ -1,6 +1,6 @@
 # 이슈 019 — `explain-pr` 스킬 구현 (슬라이스 S0~S5)
 
-> 상태: **S0~S2 완료, S3부터 남음** (S3는 사용자가 스타일을 고르기를 기다린다) · 생성: 2026-11-30
+> 상태: **S0~S2 완료, S3부터 남음** (S3의 스타일 후보를 참고 스킬을 보고 다시 만들기로 했다. 시작 승인을 기다린다) · 생성: 2026-11-30
 > 스펙: `docs/specs/019-explain-pr-skill.md`. 결정 D1~D46, 제약 C1~C4, 에이전트 기본값 E1~E4는 모두 스펙에 있다. 스펙과 이 문서가 다르면 스펙이 맞다.
 > 대상 플러그인: `plugins/one-minute-pr/`를 `plugins/pr-for-humans/`로 이름을 바꾸고 `explain-pr`를 두 번째 스킬로 넣는다 (D14, D46)
 > 승인: 사용자 2026-11-30 "오케이 다음세션에서 구현하게"
@@ -129,6 +129,13 @@ S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
 
 **후보 (2026-11-30, 사용자가 고르기 전)**: 후보 세 개를 만들어 사용자에게 보였다. A "차분한 문서"(중립 색, 테두리 카드, 알약 모양 등급), B "읽는 글"(종이 색 바탕, 명조 제목, 카드 상자 없이 등급 색 세로줄), C "옆 목록"(넓은 화면에서 결정 목록이 왼쪽에 고정, 글자가 한 단계 작다). 본문은 `openai/symphony` #2를 손으로 쓴 것 하나다. 파일은 `plugins/pr-for-humans/.evals/s3-style/`에 있다(git이 추적하지 않는다). `a.css`, `b.css`, `c.css`가 후보이고, `sh build.sh <openai/symphony 클론>`이 세 페이지와 `compare.html`을 다시 만든다. 세 후보 모두 견본의 `class`마다 규칙이 있다. `assets/page.css`는 아직 S2의 최소 스타일이다.
 
+**후보를 다시 만든다 (2026-11-30, 다음 세션)**: 후보 A, B, C는 참고 스킬의 스타일을 하나도 열어 보지 않고 만들었다. 스펙 "Resume"의 규칙("묻기 전에 참고 스킬, 위키, 아티클을 다 찾아본다")을 어겼다. 사용자가 "디자인은 어디서 참고함?"이라고 물어 드러났다. 에이전트의 A 추천은 거뒀다. 후보는 참고 스킬의 스타일을 본 뒤 새 파일 이름으로 다시 만든다. `a.css`, `b.css`, `c.css`는 지우지 않는다.
+
+- 사용자 2026-11-30 "비졈 파워스는 빼". 우리 `vision-powers` 디자인 시스템은 후보의 출처로 쓰지 않는다.
+- 사용자 2026-11-30 "이거말고 다른 스킬들은??? … 리스트업". 에이전트가 관련 스킬 목록을 냈다. 어느 것을 볼지는 사용자가 아직 정하지 않았다.
+- 확인한 사실. 페이지의 `Content-Security-Policy`는 `default-src 'none'`이라 웹 글꼴을 받지 못한다. 참고 스킬은 Geist 같은 글꼴을 Google Fonts에서 받는다. 그래서 글꼴 이름은 옮겨 오지 못하고 색, 글자 크기, 본문 폭, 간격만 옮겨 올 수 있다.
+- 본 것: `summarize-pr`의 `template.html` 색과 글꼴 값, `visual-explainer`의 `kit/kit.css`·`references/style-guide.md`·`references/themes.md`. 목차만 본 것: `plannotator-visual-explainer`의 `references/design-system.md`·`pr-components.md`. 나머지는 이름과 설명만 봤다.
+
 **Acceptance criteria**:
 - [ ] 사용자가 하나를 골랐고 그 말이 이 이슈에 적혀 있다
 - [ ] 고른 스타일로 S2의 테스트가 통과한다
@@ -175,20 +182,67 @@ S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
 - [ ] `SKILL.md`가 900단어에 못 들어가 뺀 규칙이 있으면 그 목록이 있다 (D42)
 - [ ] 시험 설치를 지웠다
 
-## 재개 (2026-11-30 일시 정지)
+## 재개 (2026-11-30 두 번째 일시 정지)
 
-사용자가 "pause safely"로 멈췄다. 진행 중이던 작업은 없다. 작업 폴더는 깨끗하고 `tests/pr-for-humans/`의 76개가 통과한다. `develop`은 푸시하지 않았다.
+사용자가 "pause safely"로 두 번 멈췄다. 진행 중이던 작업은 없다. `tests/pr-for-humans/`의 76개가 통과한다(두 번째 세션에서 다시 돌렸다). `develop`은 푸시하지 않았다.
+
+두 번째 세션(열네 번째 세션)에서 한 일은 조사뿐이다. 코드와 `assets/page.css`는 바꾸지 않았다. 새 후보 CSS는 한 줄도 쓰지 않았다. `.evals/s3-style/`의 `a.css`, `b.css`, `c.css`, `compare.html`은 그대로 있다.
 
 **사용자 답을 기다리는 것**
 
-1. 스타일 후보 A, B, C 가운데 하나. 에이전트 추천은 A다. A는 좁은 화면과 넓은 화면에서 같은 모양이고 시스템 글꼴만 쓴다. B의 명조 제목은 Windows와 Linux에서 다른 글꼴로 바뀐다. C는 결정이 많은 PR에서 옆 목록이 편하지만 글자가 한 단계 작다. 사용자는 아직 답하지 않았다. 추천을 답으로 쓰지 않는다.
-2. `<script>`나 `<iframe>`이 본문에 있으면 실패시키는 여덟째 검사를 넣을지. 지금은 넣지 않았다. 페이지의 `Content-Security-Policy` 줄이 실행을 막는다. D37의 일곱 곳을 넘는 일이라 사용자가 정한다.
+1. "가 묶음(아래 목록 1~9번)의 스타일을 열어 보고 후보 2~3개를 새로 만든다"를 시작해도 되는지. 사용자가 "가 묶음보고 후보 만들자 이말이지?"라고 물었고 에이전트가 "네"라고 답했다. 사용자는 "예"라고 하지 않고 멈췄다. 승인으로 치지 않는다.
+2. `<script>`나 `<iframe>`이 본문에 있으면 실패시키는 여덟째 검사를 넣을지. 지금은 넣지 않았다. 페이지의 `Content-Security-Policy` 줄이 실행을 막는다. D37의 일곱 곳을 넘는 일이라 사용자가 정한다. 1번이 끝난 뒤에 묻는다.
 
-**재개 첫 행동**: 1번을 한 문장으로 다시 묻는다. 후보 화면은 `plugins/pr-for-humans/.evals/s3-style/compare.html`을 다시 보인다.
+예전 후보 A, B, C에 대한 기록. A는 GitHub 색이고 좁은 화면과 넓은 화면에서 같은 모양이다. B는 종이 색 바탕과 명조 제목이다. C는 넓은 화면에서 결정 목록이 왼쪽에 고정되고 글자가 한 단계 작다. 에이전트의 A 추천은 거뒀다.
 
-**사용자가 고른 뒤 S3를 끝내는 순서**
+**재개 첫 행동**: 1번을 한 문장으로 묻는다. "가 묶음 1~9번의 스타일을 보고 후보를 다시 만들까요? 추천은 예입니다." 목록을 다시 내지 않는다.
 
-1. 고른 파일(`.evals/s3-style/a.css` 등)을 `plugins/pr-for-humans/skills/explain-pr/assets/page.css`에 덮어쓴다.
+**사용자가 "예"라고 한 뒤의 순서**
+
+1. 가 묶음에서 아직 안 연 스타일 파일을 읽는다(아래 목록의 "안 봄").
+2. 후보 2~3개를 새 파일 이름으로 쓴다(예: `d.css`, `e.css`, `f.css`). `a.css`, `b.css`, `c.css`는 지우지 않는다. git이 추적하지 않아 되살릴 수 없다.
+3. 후보마다 출처를 적는다. 색 값은 라이선스가 있는 출처에서만 가져온다. `summarize-pr`는 라이선스가 없어 아이디어만 쓴다(스펙 S1). 참고 자료에 없는 값을 보탤 때는 첫 줄에서 밝힌다(D10).
+4. `build.sh`와 `compare.py`가 새 파일을 읽게 고치고 페이지를 만든다. 후보마다 `--classes` 목록의 `class`에 규칙이 있는지 본다.
+5. 에이전트가 조합한 색 쌍은 명암비를 계산한다. 참고 스킬이 보장하는 것은 자기 글자 색뿐이다.
+6. 사용자가 폰으로 본다. 후보마다 너비 390px 그림을 밝은 화면과 어두운 화면으로 보인다(`html_preview`의 `width: 390`). 그림은 위에서 4000px까지만 담긴다.
+
+**관련 스킬 목록 (두 번째 세션에서 사용자에게 낸 것)**
+
+`repo/`는 `../llm-wiki/raw/repos/`다.
+
+가. PR이나 diff를 HTML 페이지로 설명하는 스킬. 후보의 근거로 쓴다.
+
+| # | 스킬 | 스타일이 있는 곳 | 라이선스 | 본 정도 |
+| --- | --- | --- | --- | --- |
+| 1 | `summarize-pr` (스펙 S1) | `repo/mellamopablo-skills/skills/summarize-pr/template.html` | 없음 | 색과 글꼴 값을 봤다 |
+| 2 | Warp `pr-walkthrough` (S2) | `references/common-skills/.agents/skills/pr-walkthrough/scripts/d3_canvas_runtime.py` (`--css`) | MIT | `SKILL.md`의 색 줄만 봤다 |
+| 3 | `plannotator-visual-explainer` (S7) | `references/plannotator/apps/skills/extra/plannotator-visual-explainer/references/design-system.md`, `pr-components.md`, `theme-override.md` | Apache-2.0 | 목차만 봤다 |
+| 4 | `visual-explainer`의 `diff-review` (S8) | `repo/visual-explainer/plugins/visual-explainer/kit/kit.css`, `references/style-guide.md`, `references/themes.md` | MIT | 세 파일을 읽었다 |
+| 5 | `ce-explain` (S6) | `references/compound-engineering-plugin/.agy/skills/ce-explain/references/explainer-html.md` | MIT | 안 봄 |
+| 6 | `pr-lens` | `repo/pr-lens/` | 파일 있음, 종류 안 봄 | 안 봄 |
+| 7 | HumanLayer `visual-pr` | `repo/humanlayer-skills/` | 파일 있음, 종류 안 봄 | 안 봄 |
+| 8 | `understand-diff` | `references/Understand-Anything/understand-anything-plugin/skills/understand-diff/SKILL.md` | 안 봄 | 스타일 파일이 없다 |
+| 9 | paperclip `pr-report` | `references/paperclip/.agents/skills/pr-report/` (`assets/`, `references/`) | 안 봄 | 안 봄. 스펙과 조사 파일에 없던 것이다 |
+
+우리 `vision-powers`의 `diff-visual`은 사용자가 뺐다.
+
+나. 무엇이든 HTML 한 페이지로 설명하는 스킬. 에이전트가 뺐다(가 묶음으로 충분하다고 사용자에게 말했다). 사용자가 원하면 본다. `repo/answer-me-with-html`, `repo/effective-html`(스킬 8개), `references/common-skills/.agents/skills/readout`, `references/claude-plugins-community/html-plan/skills/html-plan`, `references/anthropics-claude-plugins-official/plugins/project-artifact`와 `session-report`.
+
+다. 디자인 원칙 스킬. 색 값의 출처로 쓰지 않고, 만든 후보를 점검하는 기준으로만 쓴다고 사용자에게 말했다. `repo/impeccable`, `repo/taste-skill`, `repo/ui-skills`, `repo/emilkowalski-skills`(`break-ui`), `repo/huashu-design`, `repo/open-design`, `repo/awesome-design-md`.
+
+위키와 아티클은 검색만 했고 읽지 않았다. 걸린 것 가운데 볼 만한 것: `wiki/concepts/claude-design.md`, `wiki/concepts/reader-centered-technical-writing.md`, `wiki/summaries/claude-design-system-setup.md`, `wiki/summaries/awesome-claude-design.md`.
+
+**읽은 스타일에서 알아낸 것 (다시 읽지 않게 적는다)**
+
+- `visual-explainer`는 화면 종류(register)가 넷이다. 스타일 안내서는 "diff와 계획 리뷰"에 Instrument를 쓰라고 한다. Instrument 밝은 화면: 바탕 `#f4f5f3`, 카드 `#ffffff`, 테두리 `#dfe3e0`, 글자 `#121614`, 흐린 글자 `#545e59`, 강조 `#955700`, 위험 `#b0341e`, 경고 `#7a5e00`, 정상 `#1c7443`. 어두운 화면: 바탕 `#0b0d0c`, 카드 `#121614`, 글자 `#e6ebe8`, 흐린 글자 `#919d97`, 강조 `#f2a93b`, 위험 `#ef6f5c`, 경고 `#e8c547`. 나머지 셋(Blueprint, Paper, Editorial)의 값은 `kit.css:34-88`에 있다.
+- `visual-explainer`의 치수. 기본 글자 17px, 본문 폭 65자, 글자 단계 `.75`, `.875`, `1`, `1.25`, `1.625rem`, 간격 단계 `.25`~`4.5rem`, 모서리 4px와 10px.
+- `visual-explainer`의 규칙. 화면의 90%는 중립 색이고 강조색은 10% 이하다. 상태 색(`ok`, `warn`, `risk`, `info`)은 상태만 뜻한다. 흐린 글자는 불투명도가 아니라 `--text-dim`으로 쓴다. 구조는 여백이 먼저, 가는 줄이 다음, 상자가 마지막이다. 카드 안에 카드를 넣지 않는다. 알림 상자에 색 세로줄을 쓰지 않는다. 코드 블록은 작은 고정폭 글자, 카드 색 바탕, 옆으로 스크롤이다.
+- `summarize-pr`의 방식(값은 베끼지 않는다). 옅은 회색 바탕에 흰 카드, 호박색 강조 하나. 글자는 모두 16px이고 작은 이름표만 고정폭 글꼴이다. 본문 폭 1040px, 옆 목록, 860px에서 한 단으로 바뀐다. 상태를 색만으로 보이지 않고 낱말이나 기호를 함께 쓴다.
+- 예전 후보와의 비교. 본 두 출처는 흰색이 아닌 바탕과 따뜻한 강조색 하나를 쓴다. A(GitHub 색)와 C(남보라 강조)는 이것과 다르다.
+
+**사용자가 후보를 고른 뒤 S3를 끝내는 순서**
+
+1. 고른 후보 파일을 `plugins/pr-for-humans/skills/explain-pr/assets/page.css`에 덮어쓴다.
 2. `node --test tests/pr-for-humans/*.test.mjs`를 돌린다. 폴더를 넘기면 Node 24가 거짓 실패를 낸다.
 3. 사용자의 말을 S3의 Acceptance criteria 아래에 그대로 적고 체크한다.
 4. 커밋한다. 버전은 `0.3.0` 그대로 둔다. `0.4.0`은 S4에서 올린다(D46).
@@ -206,6 +260,9 @@ S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
 
 - 후보 파일이 든 `plugins/pr-for-humans/.evals/`는 git이 추적하지 않는다. 지우면 되살릴 수 없다. `build.sh`는 `openai/symphony` 클론을 인자로 받는다. 이 세션의 클론은 세션 임시 폴더에 있어 사라진다. 다시 받는 방법: `git clone --filter=blob:none https://github.com/openai/symphony` 뒤에 `git fetch origin pull/2/head:pr-2`.
 - 후보 C의 `page.css`는 `100vh`를 쓴다. 브라우저에서는 문제가 없다. T3의 `html_preview`와 `html_render`는 `vh` 단위를 거절해서 `compare.py`가 보여 줄 때만 `820px`로 바꾼다.
+- 스타일 페이지를 만들 때 `openai/symphony` 클론이 꼭 필요하지는 않다. S2 결과에 따르면 git 저장소 밖에서 돌리면 `note, N code lines not compared`를 내고 0으로 끝난다. 두 번째 세션에서 이 동작을 다시 돌려 확인하지는 않았다. 첫 실행에서 확인한다.
+- 사용자는 폰으로 본다. 비교 화면(`compare.html`)의 단추보다 후보별 그림이 보기 쉽다. C의 옆 목록은 폰 너비에서 나타나지 않는다. 넓은 화면 그림을 따로 보여야 한다.
+- 두 번째 세션에서 사용자가 답답해한 곳. 디자인의 출처를 물었을 때 에이전트가 세션에 딸린 디자인 스킬만 말하고 스펙의 참고 스킬을 빼먹었다. 관련 스킬을 두 개만 보이고 나머지를 말하지 않았다. 같은 확인을 두 번 물었다. 답은 한두 문장으로 먼저 하고, 관련 자료는 처음부터 전부 찾아 놓는다.
 - 평가용 본문 `.evals/s3-style/body.html`은 에이전트가 손으로 썼다. 스킬(S4)이 만든 것이 아니다. D17의 있음/없음 비교에 쓰지 않는다.
 - 커밋 뒤에 보안 검토 훅이 돈다. S2에서 XSS 지적이 나와 `458cc3d`로 고쳤다.
 - 이 세션은 이슈의 "한 에이전트"를 따라 구현을 위임하지 않았다. 읽기 전용 하위 에이전트는 재개 노트 대조에 한 번 썼다.
