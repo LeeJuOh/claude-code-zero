@@ -13,7 +13,7 @@ https://github.com/user-attachments/assets/abb70886-6f82-474c-a956-3c89b77c4ae5
 
 ### [pr-for-humans](plugins/pr-for-humans/README.md)
 
-에이전트가 만든 PR과 MR은 길어서 무엇을 검토해야 할지 한눈에 들어오지 않습니다. `open-pr`은 변경 이유, 영향 범위, 되돌리는 방법, 검증 결과를 짧은 본문으로 정리합니다. `explain-pr`은 변경에 담긴 주요 결정을 해당 코드 옆에 모아 로컬 페이지 한 장으로 보여 줍니다.
+에이전트가 코드를 많이 쓰면서 PR이 커지고, 사람이 직접 검토하는 단계가 병목이 됩니다. `open-pr`은 변경 이유, 영향 범위, 되돌리는 방법, 검증 결과를 짧은 본문으로 정리합니다. `explain-pr`은 기계적 검토 대신 사람이 판단해야 할 주요 결정을 해당 코드 옆에 모아 로컬 페이지 한 장으로 보여 줍니다.
 
 스킬 · `open-pr` · `explain-pr` (Claude Code, Codex, Antigravity 지원)
 
@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/abb70886-6f82-474c-a956-3c89b77c4ae5
 
 ### [worktree-plus](plugins/worktree-plus/README.md)
 
-새 worktree에는 브랜치 코드만 들어 있고, 앱 실행에 필요한 `.env` 같은 로컬 파일은 빠집니다. `/worktree-setup`으로 복사할 설정 파일과 여러 worktree가 공유할 캐시 디렉터리를 정해 두면 생성 시 자동으로 연결합니다. worktree를 지울 때는 훅이 커밋하지 않았거나 푸시하지 않은 작업을 확인해 삭제를 막습니다.
+git worktree는 `.env`처럼 gitignore된 파일을 복사해 주지 않아 새 worktree를 만들 때마다 직접 옮겨야 합니다. `/worktree-setup`으로 복사할 파일을 정해 두고, 용량이 큰 디렉터리는 복사 대신 심볼릭 링크로 가볍게 공유할 수 있습니다. worktree를 지울 때는 훅이 미커밋 변경이나 미푸시 커밋을 확인해 삭제를 막습니다.
 
 스킬 · `worktree-setup`
 
@@ -55,7 +55,9 @@ Claude Code를 벗어나지 않고 NotebookLM 노트북에 바로 질문합니�
 
 스킬 · `notebooklm-manager`
 
-## 실험용 플러그인
+## Deprecated 플러그인
+
+설치는 가능하지만 현재 적극적으로 관리하지 않습니다.
 
 | 플러그인 | 하는 일 |
 | --- | --- |

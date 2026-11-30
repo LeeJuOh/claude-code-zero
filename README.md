@@ -13,7 +13,7 @@ https://github.com/user-attachments/assets/ed8ac080-06c1-41f3-a70d-1800d3fa5713
 
 ### [pr-for-humans](plugins/pr-for-humans/README.md)
 
-Long agent-written pull requests and merge requests hide what needs human judgment. `open-pr` writes a short description covering why the change exists, what it affects, how to undo it, and what was checked. `explain-pr` collects the decisions made in the change beside the code that shows them, on one local page.
+When agents write more code, PRs grow and human review becomes the bottleneck. `open-pr` writes a short PR or MR description covering why the change exists, what it affects, how to undo it, and what was checked. `explain-pr` collects the decisions a human still needs to judge beside the code that shows them, on one local page.
 
 Skills · `open-pr` · `explain-pr` (Claude Code, Codex, and Antigravity)
 
@@ -25,7 +25,7 @@ Skills · `codex-review` · `codex-adversarial` · `codex-rescue` · `codex-veri
 
 ### [worktree-plus](plugins/worktree-plus/README.md)
 
-A new worktree has your branch's code, but local files such as `.env` are missing until you copy them. Use `/worktree-setup` to choose which ignored files to copy and which large caches to share across worktrees. When you remove a worktree, a hook blocks cleanup if uncommitted changes or unpushed commits remain.
+Git worktrees skip gitignored files such as `.env`, so every new worktree starts missing local config. Use `/worktree-setup` to copy those files automatically and symlink large ignored directories instead of duplicating them. When you remove a worktree, a hook blocks cleanup if uncommitted changes or unpushed commits remain.
 
 Skills · `worktree-setup`
 
@@ -55,7 +55,9 @@ Query a NotebookLM notebook without leaving Claude Code. The connector sends you
 
 Skills · `notebooklm-manager`
 
-## Experimental plugins
+## Deprecated plugins
+
+Still installable, but no longer actively maintained.
 
 | Plugin | What it does |
 | --- | --- |
