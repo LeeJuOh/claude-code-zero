@@ -2,9 +2,9 @@
 
 > 생성: 2026-11-29 · 출처: grill-with-docs 세션 열 번 (2026-11-25 ~ 2026-11-29)
 > 대상 플러그인: `plugins/one-minute-pr/`를 `plugins/pr-for-humans/`로 이름을 바꾸고 두 번째 스킬로 넣는다 (D14)
-> 구현 이슈: `docs/issues/019-explain-pr-skill.md` (아직 쓰지 않았다)
+> 구현 이슈: `docs/issues/019-explain-pr-skill.md` (슬라이스 S0~S5, 구현 전)
 > 조사: `docs/handoff/019-research-pain.md`, `019-research-solutions.md`, `019-research-terms.md`, `019-research-architecture.md`. 이 스펙이 끝나면 `docs/research/`로 옮긴다 (D18, D35)
-> **상태**: 초안(2026-11-29). 스킬의 동작은 정했다(D1~D39). 스킬을 어떻게 짓는지는 그릴링 중이다. 작성 규칙은 정했다(D40, D41). `SKILL.md` 분량, 별도 파일, 스크립트 개수, 이름표 목록의 자리, 이름 바꾸는 순서는 아직 묻지 않았다("Open"). 이슈 문서는 아직 없다. 코드 변경 없음.
+> **상태**: 결정 끝(2026-11-30). 스킬의 동작(D1~D39), 작성 규칙(D40, D41), 구현 구조(D42~D46)를 정했다. 남은 질문은 없다. 이슈 문서를 썼다. 사용자가 다음 세션에서 구현하라고 했다(2026-11-30). 코드 변경 없음.
 
 결정 번호 D1~D39는 그릴링의 질문 번호 Q1~Q39와 같다. 뒤의 결정이 앞의 결정을 고친 곳은 그 자리에 적었다.
 
@@ -291,6 +291,27 @@
   - 측정 근거는 없다. 어느 방식이 더 낫다고 잰 자료가 없다. 글 모양이라 평가 뒤에 바꾸기 쉽다.
   - 경위: 에이전트는 "Pocock 방식, pstack은 안 쓴다"로 시작했고 사용자가 "pstack은 왜 안 써?", "`authoring-a-skill.md`에서 가져올 게 없어?"를 물은 뒤 고쳤다. 에이전트가 과장한 말 둘: "pstack은 구조가 없다"(pstack 스킬 59개의 중간 길이는 19줄이고 34개에 소제목이 없지만, 긴 스킬에는 소제목이 있다. 직접 셈), "`open-pr`가 이미 Pocock 방식"(`open-pr`는 내용과 검사 방식을 pstack에서 가져왔고 Pocock에서는 별도 파일 기준만 가져왔다. `docs/specs/017-pr-body-skill.md:64`, `:102`).
 
+- **D42 `SKILL.md`는 900단어 이하다.** `open-pr`와 같은 상한이다. 넘치면 규칙 문장을 줄인다. 별도 파일과 스크립트는 세지 않는다. (사용자 2026-11-30 "오케이 다음세션에서 구현하게". D42~D46은 에이전트가 한 번에 보고했고 사용자가 이 한마디로 받았다. 하나씩 묻지 않았다.)
+  - 참고: `docs/specs/017-pr-body-skill.md:88`(D19). `one-minute-pr`의 `SKILL.md`는 896단어다(직접 셈). 공통 명세의 권고는 500줄 아래와 5000토큰 아래다(`../references/agentskills-spec/docs/specification.mdx`의 "Progressive disclosure" 절).
+  - 잃는 것: `explain-pr`는 담을 규칙이 더 많다. 900단어에 다 들어가는지는 써 봐야 안다.
+- **D43 `references/` 폴더는 만들지 않는다.** 일부 경우에만 필요한 내용이 지금은 없다. PR이 없는 경우(D39)와 플랫폼 도구가 없는 경우(D34)는 각각 한두 줄이라 본문에 둔다. (사용자 2026-11-30, D42와 같은 말)
+  - 기준은 D41이다. 평가(D17)에서 일부 경우에만 필요한 내용이 생기면 그때 뺀다.
+- **D44 스크립트는 하나다.** `scripts/build-page.mjs`(이름은 제안)가 모델이 쓴 본문 HTML을 검사하고, 통과하면 스타일을 넣어 페이지 파일을 쓴다. 실패하면 종료 코드 1로 끝나고 페이지를 쓰지 않는다. (사용자 2026-11-30, D42와 같은 말)
+  - 까닭: 둘로 나누면 모델이 고칠 때마다 명령을 두 번 돌린다. 하나면 한 번 돌리고 종료 코드 하나만 본다(D28).
+  - 따라오는 것: 모델은 본문만 쓴다. D37 일곱째("모델이 색과 글꼴을 직접 바꾸지 않았다")는 "본문에 `<style>`과 `style` 속성이 없다"로 검사한다. D37 여섯째(코드 줄 대조)는 스크립트가 로컬 git을 불러서 한다. Node 내장 모듈만 쓴다(D24).
+  - 참고: `plugins/one-minute-pr/skills/one-minute-pr/SKILL.md`의 4단계(검사 명령 하나, 0으로 끝날 때까지).
+- **D45 HTML 이름표(`class`) 목록은 `assets/skeleton.html` 한 곳에 둔다.** 부품마다 하나씩 든 견본 페이지다. 모델은 본문을 쓰기 전에 이 파일을 읽는다. 스타일은 `assets/page.css`에 둔다. (사용자 2026-11-30, D42와 같은 말)
+  - 단위 테스트 셋이 어긋남을 잡는다. 견본이 검사를 통과한다. 견본의 `class`마다 `page.css`에 규칙이 있다. 검사가 찾는 `class`가 견본에 다 있다.
+  - 폴더 이름은 공통 명세의 `assets/`다(`../references/agentskills-spec/docs/specification.mdx:15`). Antigravity 안내문은 `resources/`라고 부른다. 스크립트가 자기 파일 위치를 기준으로 두 파일을 찾으므로 실행 환경이 폴더 이름을 알 필요가 없다(추론). 스킬 폴더 안의 스크립트는 네 가지 설치 모두에서 돌았다(`docs/issues/017-pr-body-skill.md:117-120`). `assets/`가 같이 복사되는지는 D36에서 확인한다.
+  - D41과 어긋나는 곳: Pocock 규칙은 모든 경우에 필요한 것을 본문에 두라고 한다. 견본은 매번 읽는데 별도 파일이다. 목록을 한 곳에 두고 테스트로 묶으려고 이렇게 했다.
+  - 잃는 것: 모델이 견본의 문장이나 배치를 베낄 수 있다. 평가(D17)에서 본다.
+- **D46 이름만 바꾸는 커밋을 먼저 한다.** 새 스킬은 그 뒤에 넣는다. 테스트 폴더는 `tests/pr-for-humans/`다. 버전은 이름 변경에서 `0.3.0`, 새 스킬에서 `0.4.0`이다(지금 `0.2.0`). (사용자 2026-11-30, D42와 같은 말)
+  - 바꾸는 것: 플러그인 폴더, 스킬 폴더(`one-minute-pr` → `open-pr`), 스킬 `name`, `plugin.json`과 `marketplace.json`의 `name`과 `source`, 테스트 폴더. `marketplace.json` 맨 위에 `"renames": {"one-minute-pr": "pr-for-humans"}`를 넣는다(`docs/reference/gotchas.md:23`).
+  - 공식 문서(`https://code.claude.com/docs/en/plugins/host-marketplace.md`, 2026-11-30 받음): `renames`는 Claude Code가 기존 사용자를 옮기게 한다. git 저장소로 추가한 마켓플레이스의 사용자는 `/plugin install <새 이름>@<마켓플레이스>`를 한 번 돌려야 한다. `renames`는 지우지 않고 쌓는다. 고친 뒤 `claude plugin validate .`를 돌린다.
+  - Codex, Antigravity, `npx skills` 사용자는 다시 설치해야 한다(추론. 공식 문서는 Claude Code만 말한다). README에 한 줄로 적는다.
+  - `plugins/one-minute-pr/.evals/`는 git이 추적하지 않는다(`.gitignore:56`). `git mv`를 따라오지 않으니 손으로 옮긴다.
+  - 이 결정만 되돌리기 어렵다.
+
 ## 에이전트 기본값
 
 사용자에게 묻지 않았다. 구현 전에 바꿀 수 있다.
@@ -323,17 +344,9 @@
 
 ## Open
 
-스킬을 어떻게 짓는지는 정하지 않았다. 사용자가 2026-11-29에 바로잡았다. D24~D33은 스킬의 동작이지 구현 구조가 아니다. 사용자가 말한 구현 구조는 "스킬 어떤 길이로 어떤 구조로, 디렉터리"다. 다음 세션에서 하나씩 그릴링한다.
+남은 질문은 없다. 구현 구조 질문 다섯 개는 2026-11-30에 D42~D46으로 정했다.
 
-정한 것(2026-11-29 열한 번째 세션): 작성 규칙(D40, D41). 폴더의 큰 모양(`SKILL.md`와 필요할 때만 `scripts/`, `references/`, `assets/`)과 `SKILL.md`의 구조(번호 붙은 단계, 단계마다 끝나는 조건, 아래에 규칙)는 이 두 결정에서 따라온다.
-
-남은 질문(에이전트 안, 순서는 사용자 확인 전. 하나씩 묻는다):
-
-1. `SKILL.md`의 분량 상한. `open-pr`는 900단어 이하다(`docs/specs/017-pr-body-skill.md:88`). `explain-pr`는 담을 결정이 더 많다.
-2. 무엇을 별도 파일로 뺄지. 기준은 D41(일부 경우에만 필요한 것)이다.
-3. 스크립트 개수. 스타일을 묶는 일(D25)과 검사하는 일(D37)을 하나로 할지 둘로 할지.
-4. HTML 이름표(`class`) 목록을 어느 한곳에 둘지(D41), 스타일 파일을 어느 폴더에 둘지. 세 곳 공통 명세는 `assets/`다(`../references/agentskills-spec/docs/specification.mdx:15`). Antigravity 안내문은 `resources/`라고 부른다(`~/.gemini/antigravity-cli/builtin/skills/agy-customizations/docs/skills.md:17`). Antigravity가 `assets/`를 문제없이 읽는지는 확인하지 않았다.
-5. 플러그인 이름을 바꾸는 순서(D14), 테스트 폴더 이름, 버전 번호. 이름을 바꾸면 기존 설치가 깨진다(`docs/reference/gotchas.md:23`).
+구현하면서 정하는 것(이슈에 있다): 스크립트 이름과 인자, `class` 이름, 색과 글꼴 값(D25, 이슈 S3).
 
 조사해 둔 것: 참고 스킬 8개의 파일 구성과 분량, 스킬 구조에 대한 규칙 원문이 `docs/handoff/019-research-architecture.md`에 있다. `SKILL.md` 분량을 2026-11-29에 직접 셌다(줄, 단어). `one-minute-pr` 71줄 896단어, S1 423줄 10,894단어, S2 304줄 4,258단어, S6 81줄 1,244단어, S5 166줄 1,646단어, S7 122줄 979단어, S8 92줄 1,380단어. 전례: `docs/specs/017-pr-body-skill.md:88`(D19, `SKILL.md` 900단어 이하), `:102`(D26, 일부 경우에만 필요한 내용은 별도 파일).
 
@@ -341,7 +354,12 @@
 
 ## Resume
 
-그릴 열한 번째 세션 2026-11-29. 스킬의 동작 질문은 끝났다(D1~D39). 구현 구조는 작성 규칙까지 정했다(D40, D41). 다음은 위 "Open"의 남은 질문 1번(`SKILL.md` 분량 상한)을 묻는 것이다. 남은 질문이 끝나면 이슈 문서를 쓰고, 조사 파일을 옮기고, 재개 노트(`docs/handoff/019-pr-review-aid-research.md`)를 지운다. 구현은 사용자 승인을 받고 시작한다(AGENTS.md).
+열두 번째 세션 2026-11-30. 결정은 끝났다(D1~D46). 사용자가 다음 세션에서 구현하라고 했다("오케이 다음세션에서 구현하게"). 다음은 `docs/issues/019-explain-pr-skill.md`의 S0부터 차례로 하는 것이다. 구현 전에 `docs/reference/gotchas.md`를 읽는다(AGENTS.md).
+
+열두 번째 세션에서 받은 지적 (다음 세션에서 지킨다):
+
+- 사용자는 이 단계를 "구현 방향"이라고 부른다. 에이전트가 "설계 단계"라고 보고했더니 사용자가 다른 세션의 일인지 물었다. 사용자의 말을 그대로 쓴다.
+- 참고 자료를 한 표에 나란히 놓으면 사용자가 Pocock 규칙집을 스킬 생성 스킬로 읽는다(두 세션 연속으로 물었다). 표를 역할로 나눈다. 만드는 도구(`/skill-creator-pro`), 폴더 이름과 분량의 근거(공통 명세, Anthropic과 Codex의 `skill-creator`), 본문을 쓰는 규칙(pstack 플레이북, Pocock 규칙집), 일부만 가져오는 규칙집(Osmani, Antigravity 안내문).
 
 열한 번째 세션에 조사한 것은 `docs/handoff/019-research-architecture.md`의 "2026-11-29 추가" 절에 있다. 세 실행 환경의 공식 스킬 작성 안내, 작성 규칙 세 가지, 스킬 작성 아티클 10편의 인용이다.
 

@@ -1,0 +1,146 @@
+# 이슈 019 — `explain-pr` 스킬 구현 (슬라이스 S0~S5)
+
+> 상태: **구현 전** · 생성: 2026-11-30
+> 스펙: `docs/specs/019-explain-pr-skill.md`. 결정 D1~D46, 제약 C1~C4, 에이전트 기본값 E1~E4는 모두 스펙에 있다. 스펙과 이 문서가 다르면 스펙이 맞다.
+> 대상 플러그인: `plugins/one-minute-pr/`를 `plugins/pr-for-humans/`로 이름을 바꾸고 `explain-pr`를 두 번째 스킬로 넣는다 (D14, D46)
+> 승인: 사용자 2026-11-30 "오케이 다음세션에서 구현하게"
+> 원칙: 검사할 수 있는 것은 스크립트로(AGENTS.md "Deterministic first"). `SKILL.md`에는 규칙만 넣고 근거와 기각 이유는 넣지 않는다(D41).
+
+구현 전에 `docs/reference/gotchas.md`를 읽는다(AGENTS.md).
+
+## 목표 모양
+
+```
+plugins/pr-for-humans/
+├── .claude-plugin/plugin.json
+├── README.md
+└── skills/
+    ├── open-pr/                       지금의 one-minute-pr 스킬. 내용은 그대로다 (D16)
+    │   ├── SKILL.md
+    │   ├── references/diagrams.md, overflow.md
+    │   └── scripts/check-body.mjs
+    └── explain-pr/
+        ├── SKILL.md                   900단어 이하 (D42)
+        ├── scripts/build-page.mjs     검사하고, 통과하면 스타일을 넣어 페이지를 쓴다 (D44)
+        └── assets/
+            ├── page.css               고정 스타일 (D25)
+            └── skeleton.html          견본 페이지. class 목록의 유일한 원본 (D45)
+tests/pr-for-humans/
+├── check-body.test.mjs                옮긴다
+└── build-page.test.mjs                새로 쓴다
+```
+
+## Slices
+
+의존 순서: S0 → S1 → S2 → S3 → S4 → S5. 전부 순차, 한 에이전트. 슬라이스마다 끝나는 검사가 있고, 통과한 뒤 다음으로 간다.
+
+```
+S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
+```
+
+### S0 — 문서 정리 (결정 D18, D35)
+
+**What to do**: 조사 파일 네 개(`docs/handoff/019-research-pain.md`, `019-research-solutions.md`, `019-research-terms.md`, `019-research-architecture.md`)를 `docs/research/`로 옮긴다. 스펙의 "조사" 줄과 본문에서 이 파일을 가리키는 경로를 고친다. 재개 노트 `docs/handoff/019-pr-review-aid-research.md`를 지운다. 지우기 전에 스펙에 없는 내용이 노트에 남아 있는지 확인한다.
+
+**Acceptance criteria**:
+- [ ] `docs/handoff/`에 `019-*` 파일이 없다
+- [ ] `git grep "handoff/019"` 결과가 없다
+- [ ] `019-research-architecture.md` 맨 위의 "줄 번호 미대조" 표시가 그대로 있다 (D35)
+
+### S1 — 플러그인 이름 변경 (결정 D14, D46)
+
+**What to do**: 이름만 바꾼다. 스킬의 동작은 바꾸지 않는다. 커밋 하나로 한다.
+
+1. `git mv plugins/one-minute-pr plugins/pr-for-humans`, `git mv plugins/pr-for-humans/skills/one-minute-pr plugins/pr-for-humans/skills/open-pr`, `git mv tests/one-minute-pr tests/pr-for-humans`.
+2. `open-pr/SKILL.md`의 `name`을 `open-pr`로 바꾼다. 제목과 `references/overflow.md` 안의 옛 이름도 고친다.
+3. `plugin.json`의 `name`을 `pr-for-humans`로 바꾼다.
+4. `.claude-plugin/marketplace.json`: 항목의 `name`과 `source`를 바꾸고, 버전을 `0.3.0`으로 올리고, 맨 위에 `"renames": {"one-minute-pr": "pr-for-humans"}`를 넣는다.
+5. 테스트 파일 안의 스크립트 경로를 고친다.
+6. 플러그인 `README.md`, 루트 `README.md`, `README.ko.md`의 이름과 설치 명령 네 가지를 고친다. README에 "이전 이름으로 설치한 사람은 다시 설치한다"를 한 줄로 적는다. Claude Code 사용자는 `/plugin install pr-for-humans@claude-code-zero`를 한 번 돌린다.
+7. 스펙 017의 D24, D28, D30을 새 이름에 맞게 고친다 (D14).
+8. `plugins/one-minute-pr/.evals/`는 git이 추적하지 않는다(`.gitignore:56`). 손으로 `plugins/pr-for-humans/.evals/`로 옮긴다.
+
+2026-11-30에 옛 이름이 나온 파일(문서 밖): `.claude-plugin/marketplace.json`, `README.md`, `README.ko.md`, 플러그인의 `plugin.json`·`README.md`·`SKILL.md`·`references/overflow.md`, `tests/one-minute-pr/check-body.test.mjs`. `docs/` 아래의 지난 기록(이슈 017, 조사 018, 스펙 018)은 고치지 않는다.
+
+**Acceptance criteria**:
+- [ ] `node --test tests/pr-for-humans/`가 통과한다 (기존 테스트 그대로)
+- [ ] `claude plugin validate .`가 통과한다. `renames` 오류가 없다
+- [ ] `git grep "one-minute-pr" -- . ':!docs'` 결과는 `renames` 줄과 README의 다시 설치 안내뿐이다
+- [ ] 이 커밋에 `explain-pr` 파일이 없다
+
+### S2 — 견본, 스크립트, 단위 테스트 (결정 D25, D26, D28, D37, D44, D45, E3)
+
+**데이터 모양**: 모델이 쓰는 것은 본문 HTML 조각 하나다. `<style>`과 `style` 속성이 없다. 스크립트가 읽는 것은 이 조각과 `assets/page.css`이고, 쓰는 것은 스타일이 들어간 HTML 파일 하나다.
+
+**What to build**:
+
+- `assets/skeleton.html`. 부품마다 하나씩 든 견본 본문이다. 맨 위 알림 줄(D15, D34, D38, D39), "전에는 / 이제는"(D9), 결정 목록(D9), 구역(D9), 결정 카드(제목, 등급과 근거, 출처 줄, 바뀐 동작, 이유 인용, "기록에 없음", 질문. D5~D8), 코드 블록(D10), 접힌 카드(D10). `class` 이름은 영어로 여기서 정한다. 내용은 스펙 "Resume" 끝의 가상 PR("주문 내보내기 API 추가")을 쓴다.
+- `assets/page.css`. 이 슬라이스에서는 읽을 수 있는 최소 스타일만 쓴다. 값은 S3에서 고른다.
+- `scripts/build-page.mjs <본문.html> <출력.html>` (이름과 인자는 제안). Node 내장 모듈만 쓴다(D24). `page.css`는 자기 파일 위치를 기준으로 찾는다. D37의 일곱 곳을 검사한다. 문제를 한 줄에 하나씩 출력하고 종료 코드 1로 끝난다. 문제가 없으면 페이지를 쓰고 0으로 끝난다.
+  - 여섯째(코드 줄 대조)는 로컬 git을 불러 기준 커밋의 그 파일 그 줄과 비교한다. 그 커밋이 로컬에 없으면 실패가 아니라 "대조하지 못했다"를 출력한다.
+  - 일곱째는 "본문에 `<style>`과 `style` 속성이 없다"로 검사한다(D44).
+- `tests/pr-for-humans/build-page.test.mjs`. 스크립트를 명령줄로 돌려 종료 코드와 출력을 본다(E3). 실패하는 테스트를 먼저 쓴다.
+
+**Acceptance criteria**:
+- [ ] D37의 일곱 곳마다 "있으면 통과"와 "없으면 실패" 테스트가 있다
+- [ ] 견본이 검사를 통과한다
+- [ ] 견본의 `class`마다 `page.css`에 규칙이 있다 (테스트)
+- [ ] 검사가 찾는 `class`가 견본에 다 있다 (테스트)
+- [ ] 스크립트가 내용을 판단하지 않는다. 무엇이 결정인지, 등급이 맞는지는 보지 않는다 (D28)
+- [ ] `node --test tests/pr-for-humans/`가 통과한다
+
+### S3 — 스타일 고르기 (결정 D25)
+
+**What to do**: 평가용 PR 하나의 같은 본문 HTML에 `page.css`만 2~3개 바꿔서 페이지를 만든다. 사용자에게 나란히 보여 주고, 고른 하나를 `assets/page.css`로 고정한다. 밝은 화면과 어두운 화면을 둘 다 보인다. 긴 코드 줄은 가로 스크롤로 막는다(D30).
+
+**Acceptance criteria**:
+- [ ] 사용자가 하나를 골랐고 그 말이 이 이슈에 적혀 있다
+- [ ] 고른 스타일로 S2의 테스트가 통과한다
+
+### S4 — `SKILL.md`, 용어 문서, 등록 (결정 D1~D23, D27, D29~D34, D38~D43)
+
+**What to build**: `/skill-creator-pro`로 `skills/explain-pr/SKILL.md`를 쓴다(AGENTS.md). 영어로 쓴다. 본문에 `${CLAUDE_*}` 변수와 도구 이름을 쓰지 않는다(D24). 규칙의 이유는 쓰지 않는다(D41).
+
+단계와 끝나는 조건:
+
+| 단계 | 끝나는 조건 | 결정 |
+| --- | --- | --- |
+| 1. 설명할 변경을 찾는다 | 기준 커밋과 head 커밋을 안다. PR이 없으면 그 사실을 적었다 | D39, E1 |
+| 2. 기록과 코드를 읽는다 | 바뀐 파일을 다 읽었거나, 안 읽은 파일 이름을 적었다 | D5, D20, D23, D27, D34, D38 |
+| 3. 결정을 고르고 등급, 출처, 이유를 붙인다 | 결정마다 등급과 출처가 있고, 이유 또는 질문이 있다 | D3~D8, D12 |
+| 4. 본문 HTML을 쓴다 | `assets/skeleton.html`의 `class`만 썼다 | D9, D10, D22, D25, D26, D32 |
+| 5. `build-page.mjs`를 돌린다 | 종료 코드 0이고 페이지 파일이 생겼다 | D28, D31, D37, D44 |
+| 6. 페이지를 열고 답한다 | 채팅에 파일 경로와, 이유 없는 결정의 이름을 적었다 | D19, D30, D31 |
+
+단계 아래에 규칙을 모은다(결정, 등급, 이유와 출처, 페이지). 그 밖에 할 일:
+
+- `docs/context/pr-for-humans.md`에 용어를 영어 이름과 함께 옮긴다(스펙 "Terms").
+- 플러그인 `README.md`(`docs/reference/readme-style.md`), `plugin.json`과 `marketplace.json`의 `description`에 `explain-pr`를 넣는다. 둘 다 지금 기능만 적는다. 버전을 `0.4.0`으로 올린다. 루트 `README.md`와 `README.ko.md`도 고친다.
+
+**Acceptance criteria**:
+- [ ] `wc -w`로 `SKILL.md`가 900단어 이하다 (D42)
+- [ ] frontmatter에 `name`과 `description`이 있고, 본문이 가리킨 파일이 실제로 있다 (D41)
+- [ ] 스펙의 결정마다 그것을 동작하게 하는 문장이나 스크립트 검사가 있다. 이 이슈에 표로 적는다 (이슈 017의 S2 표와 같은 모양)
+- [ ] `claude plugin validate .`가 통과한다
+
+### S5 — 평가와 설치 확인 (결정 D17, D36)
+
+**What to do**:
+
+- 호출 확인. 대상 요청("이 PR 설명해 줘")에 불리고, 대상이 아닌 요청("이 PR 리뷰해 줘")에 안 불리는지 본다.
+- 있음/없음 비교. 스펙 D17의 PR 세 개를 스킬이 있을 때와 없을 때 돌린다. 돌리는 방법은 `docs/issues/017-pr-body-skill.md`의 "S4 결과" 절과 같다.
+- 설치 확인. Claude Code marketplace, Codex marketplace, Antigravity 하위 폴더 URL, `npx skills`로 설치하고 `open-pr`와 `explain-pr`를 한 번씩 부른다. `develop`을 푸시해야 한다. 푸시 전에 사용자에게 알린다. 끝나면 시험 설치를 지운다.
+
+**Acceptance criteria**:
+- [ ] 호출 요청별 결과(불림, 안 불림)가 이 이슈에 있다
+- [ ] PR 세 개의 있음/없음 결과가 이 이슈에 있다. 결과가 같으면 스킬을 다시 생각한다 (D17)
+- [ ] 네 가지 설치에서 `build-page.mjs`가 `assets/page.css`를 찾아 페이지를 썼다 (D45의 추론 확인)
+- [ ] 모델이 견본의 문장이나 배치를 베꼈는지 본 결과가 있다 (D45)
+- [ ] `SKILL.md`가 900단어에 못 들어가 뺀 규칙이 있으면 그 목록이 있다 (D42)
+- [ ] 시험 설치를 지웠다
+
+## 알아 둘 것
+
+- 이름 변경(S1)만 되돌리기 어렵다. `renames`는 Claude Code 사용자만 옮겨 준다(공식 `plugins/host-marketplace.md`, 2026-11-30 받음). 다른 세 곳의 사용자가 다시 설치해야 한다는 것은 추론이다.
+- `/skill-creator-pro`는 `${CLAUDE_SKILL_DIR}`을 쓰라고 하고 규칙마다 이유를 설명하라고 한다. D24와 D41이 우선한다(스펙 D41).
+- 릴리스와 태그는 이 이슈의 범위가 아니다. 사용자가 요청하면 `docs/release-workflow.md`를 따른다.
