@@ -3,7 +3,7 @@
 > 생성: 2026-11-29 · 출처: grill-with-docs 세션 열 번 (2026-11-25 ~ 2026-11-29)
 > 대상 플러그인: `plugins/one-minute-pr/`를 `plugins/pr-for-humans/`로 이름을 바꾸고 두 번째 스킬로 넣는다 (D14)
 > 구현 이슈: `docs/issues/019-explain-pr-skill.md` (슬라이스 S0~S5, 구현 전)
-> 조사: `docs/handoff/019-research-pain.md`, `019-research-solutions.md`, `019-research-terms.md`, `019-research-architecture.md`. 이 스펙이 끝나면 `docs/research/`로 옮긴다 (D18, D35)
+> 조사: `docs/research/019-research-pain.md`, `019-research-solutions.md`, `019-research-terms.md`, `019-research-architecture.md`. 2026-11-30에 `docs/handoff/`에서 옮겼다 (D18, D35, 이슈 S0)
 > **상태**: 결정 끝(2026-11-30). 스킬의 동작(D1~D39), 작성 규칙(D40, D41), 구현 구조(D42~D46)를 정했다. 남은 질문은 없다. 이슈 문서를 썼다. 사용자가 다음 세션에서 구현하라고 했다(2026-11-30). 코드 변경 없음.
 
 결정 번호 D1~D39는 그릴링의 질문 번호 Q1~Q39와 같다. 뒤의 결정이 앞의 결정을 고친 곳은 그 자리에 적었다.
@@ -348,7 +348,7 @@
 
 구현하면서 정하는 것(이슈에 있다): 스크립트 이름과 인자, `class` 이름, 색과 글꼴 값(D25, 이슈 S3).
 
-조사해 둔 것: 참고 스킬 8개의 파일 구성과 분량, 스킬 구조에 대한 규칙 원문이 `docs/handoff/019-research-architecture.md`에 있다. `SKILL.md` 분량을 2026-11-29에 직접 셌다(줄, 단어). `one-minute-pr` 71줄 896단어, S1 423줄 10,894단어, S2 304줄 4,258단어, S6 81줄 1,244단어, S5 166줄 1,646단어, S7 122줄 979단어, S8 92줄 1,380단어. 전례: `docs/specs/017-pr-body-skill.md:88`(D19, `SKILL.md` 900단어 이하), `:102`(D26, 일부 경우에만 필요한 내용은 별도 파일).
+조사해 둔 것: 참고 스킬 8개의 파일 구성과 분량, 스킬 구조에 대한 규칙 원문이 `docs/research/019-research-architecture.md`에 있다. `SKILL.md` 분량을 2026-11-29에 직접 셌다(줄, 단어). `one-minute-pr` 71줄 896단어, S1 423줄 10,894단어, S2 304줄 4,258단어, S6 81줄 1,244단어, S5 166줄 1,646단어, S7 122줄 979단어, S8 92줄 1,380단어. 전례: `docs/specs/017-pr-body-skill.md:88`(D19, `SKILL.md` 900단어 이하), `:102`(D26, 일부 경우에만 필요한 내용은 별도 파일).
 
 아직 하지 않은 것: `wiki/comparisons/code-understanding-tools.md`를 끝까지 읽기. `019-research-architecture.md`의 줄 번호 대조(일부만 직접 열었다). 2026-11-25에 적은 싼 시험 두 가지(S1을 실제 PR에 돌려 보기, `one-minute-pr` 본문의 빈 결정 칸 세기)는 D17의 있음/없음 비교가 대신한다.
 
@@ -361,7 +361,7 @@
 - 사용자는 이 단계를 "구현 방향"이라고 부른다. 에이전트가 "설계 단계"라고 보고했더니 사용자가 다른 세션의 일인지 물었다. 사용자의 말을 그대로 쓴다.
 - 참고 자료를 한 표에 나란히 놓으면 사용자가 Pocock 규칙집을 스킬 생성 스킬로 읽는다(두 세션 연속으로 물었다). 표를 역할로 나눈다. 만드는 도구(`/skill-creator-pro`), 폴더 이름과 분량의 근거(공통 명세, Anthropic과 Codex의 `skill-creator`), 본문을 쓰는 규칙(pstack 플레이북, Pocock 규칙집), 일부만 가져오는 규칙집(Osmani, Antigravity 안내문).
 
-열한 번째 세션에 조사한 것은 `docs/handoff/019-research-architecture.md`의 "2026-11-29 추가" 절에 있다. 세 실행 환경의 공식 스킬 작성 안내, 작성 규칙 세 가지, 스킬 작성 아티클 10편의 인용이다.
+열한 번째 세션에 조사한 것은 `docs/research/019-research-architecture.md`의 "2026-11-29 추가" 절에 있다. 세 실행 환경의 공식 스킬 작성 안내, 작성 규칙 세 가지, 스킬 작성 아티클 10편의 인용이다.
 
 열한 번째 세션에서 받은 지적 (다음 세션에서 지킨다):
 
@@ -398,5 +398,30 @@
 - 상황 보고는 서너 줄로 쓴다.
 - "구현 아키텍처"는 사용자에게 스킬의 길이, 구조, 디렉터리를 뜻한다. 스킬의 동작(어디서 도는지, 검사가 무엇을 보는지)을 정한 것을 "구현 아키텍처 그릴이 끝났다"고 말하지 않는다.
 - 다른 플러그인을 고치자는 질문을 내지 않는다(C4).
+
+재개 노트에서 옮긴 것 (2026-11-30, 이슈 S0). 재개 노트 `019-pr-review-aid-research.md`를 지우면서 이 스펙에 없던 것만 옮겼다. 노트 전체는 커밋 `ee0d321`의 `docs/handoff/`에 있다.
+
+질문하고 보고하는 방법에 더하는 것:
+
+- 규칙 두 개를 함께 추천할 때는 어느 쪽이 이기는지 같이 말한다(D4에서 빠뜨렸다).
+- 큰 질문을 "맨 위만 먼저" 식으로 잘게 나눠 되묻지 않는다. 사용자가 물은 범위 전체에 추천을 낸다(D9).
+- 사용자의 걱정은 설계를 바꿀 근거다. 흘려듣지 않는다(D20).
+- 추천이 참고 자료보다 엄격하거나 다르면 첫 줄에서 밝힌다. 참고 자료에 없는 것만이 아니다(D5, D7).
+- 인용에는 맥락을 붙인다. 누가 쓴 어떤 글인지, 무엇에 대한 말인지 적는다. 다른 주제에 대한 말이면 간접 근거라고 밝힌다.
+- 묻기 전에 찾아볼 곳에 Anthropic 공식 스킬(`../references/anthropics-skills/skills/`)과 Pocock, pstack, Osmani 스킬 모음도 넣는다.
+- 뜻이 여러 가지인 말("공유 페이지", "작성자 계정")은 풀어 쓴다. 누가 스킬을 돌리는 상황인지 실제 PR로 먼저 말한다.
+- "숫자 제한" 같은 말은 숫자를 넣은 예로 푼다. 참고 스킬을 설명할 때는 그 스킬이 만드는 화면을 위에서 아래로 그려 보인다.
+- 사용자는 "이슈 문서"가 무엇인지 몰랐다. 스펙은 무엇을 왜 정했는지, 이슈는 구현할 일을 단계로 나눈 목록이라고 먼저 말한다.
+- `/pstack:setup-pstack`이 권하는 검증 스킬 두 가지(`create-verification-skill`, `create-formal-verification-skill`)는 다시 묻지 않는다. 에이전트가 "만들지 않는다"를 추천했고 사용자가 답하지 않았다.
+
+사실과 참고 자료:
+
+- 사용자가 `vision-powers`의 `diff-visual`을 참고에서 뺐다(2026-11-26). `docs/research/019-research-solutions.md`에는 그 줄이 남아 있다.
+- 이 스펙의 인용 줄 번호는 열 번째 세션에 스크립트로 원문을 열어 대조했고 틀린 여덟 곳을 고쳤다. 조사 파일의 줄 번호와 다르면 스펙이 맞다. 스크립트는 남아 있지 않다. 다시 필요하면 `S1:116`, `` `docs/…:58` `` 꼴 인용을 뽑아 그 줄을 출력하는 스크립트를 새로 쓴다.
+- Thariq의 예시 페이지 두 개를 읽었다. `03-code-review-pr.html`은 리뷰 판정형이고 `17-pr-writeup.html`(`https://thariqs.github.io/html-effectiveness/17-pr-writeup.html`)은 작성자형이다. 둘 다 가상 PR이다. `019-research-solutions.md`의 "열어 보지 않았다"는 낡았다.
+- pstack, Pocock, Osmani 스킬 모음에는 리뷰어 쪽에서 PR을 이해시키는 스킬이 없다. 부품으로 본 것: pstack `show-me-your-work`(결정마다 한 줄씩 남기는 표), pstack `ketchup`(그림 하나에 상자 여섯 개 이하), Pocock `code-review`의 `SKILL.md:72`(스펙이 요청하지 않은 동작 찾기), Osmani `git-workflow-and-versioning`의 `SKILL.md:191-209`("일부러 안 건드린 것"). 부분 참고 후보로 적어 둔 것: ECC `code-tour`, oh-my-ag `oma-explanation`.
+- S5(`audit-choices`)는 sound·unsound 판정을 하고 세션 기록에 기댄다. S2~S4를 읽은 Warp `common-skills`의 커밋은 `8792394`다.
+- `Agenta-AI/agenta` #8611은 작성자 아이디로 올린 리뷰 댓글에 결정의 이유가 적혀 있다. D23뿐 아니라 D5(이유 인용)도 이 PR로 본다.
+- D18의 용어 조사 파일은 `docs/INDEX.md` 규칙대로면 llm-wiki에 더 맞는다. 58줄이라 같이 옮긴다고 알고 정했다.
 
 예시로 쓴 가상 PR (이어서 쓴다): "주문 내보내기 API 추가". 변경 아홉 개. 결정 여섯 개는 CSV만 지원(이유: 본문), 최대 1만 건(이유: 커밋 3fa9c1), 실패 시 재시도하지 않음(이유 없음), `csv-writer` 추가, `exports/{주문ID}.csv`에 저장, 요청에 없던 "내보내기 이력" 표 추가(이유 없음). 빠지는 변경 세 개는 변수 이름 변경, 함수 쪼개기, import 정리. 구역은 "주문을 읽어 온다"(최대 1만 건), "파일로 쓴다"(CSV만, `csv-writer`, 저장 위치, 재시도 안 함), "이력을 남긴다"(내보내기 이력 표). 등급 예: 이력 표 높음, 재시도·의존성·1만 건 중간, CSV·저장 위치 낮음.

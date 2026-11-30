@@ -1,6 +1,6 @@
 # 이슈 019 — `explain-pr` 스킬 구현 (슬라이스 S0~S5)
 
-> 상태: **구현 전** · 생성: 2026-11-30
+> 상태: **S0 완료, S1부터 남음** · 생성: 2026-11-30
 > 스펙: `docs/specs/019-explain-pr-skill.md`. 결정 D1~D46, 제약 C1~C4, 에이전트 기본값 E1~E4는 모두 스펙에 있다. 스펙과 이 문서가 다르면 스펙이 맞다.
 > 대상 플러그인: `plugins/one-minute-pr/`를 `plugins/pr-for-humans/`로 이름을 바꾸고 `explain-pr`를 두 번째 스킬로 넣는다 (D14, D46)
 > 승인: 사용자 2026-11-30 "오케이 다음세션에서 구현하게"
@@ -43,9 +43,11 @@ S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
 **What to do**: 조사 파일 네 개(`docs/handoff/019-research-pain.md`, `019-research-solutions.md`, `019-research-terms.md`, `019-research-architecture.md`)를 `docs/research/`로 옮긴다. 스펙의 "조사" 줄과 본문에서 이 파일을 가리키는 경로를 고친다. 재개 노트 `docs/handoff/019-pr-review-aid-research.md`를 지운다. 지우기 전에 스펙에 없는 내용이 노트에 남아 있는지 확인한다.
 
 **Acceptance criteria**:
-- [ ] `docs/handoff/`에 `019-*` 파일이 없다
-- [ ] `git grep "handoff/019"` 결과가 없다
-- [ ] `019-research-architecture.md` 맨 위의 "줄 번호 미대조" 표시가 그대로 있다 (D35)
+- [x] `docs/handoff/`에 `019-*` 파일이 없다
+- [x] `git grep "handoff/019"` 결과가 없다. 이 이슈의 S0 설명 두 줄만 남는다
+- [x] `019-research-architecture.md` 맨 위의 "줄 번호 미대조" 표시가 그대로 있다 (D35)
+
+**S0 결과 (2026-11-30)**: 조사 파일 네 개를 옮겼다. 재개 노트는 하위 에이전트가 스펙, 이슈, 조사 파일과 대조했고 스펙에 없는 항목 19개를 찾았다. 주 대화가 노트의 그 줄을 열어 확인한 뒤 스펙 "Resume" 절의 "재개 노트에서 옮긴 것"에 옮기고 노트를 지웠다. `019-research-solutions.md`가 노트를 출처로 가리키던 한 곳은 커밋 `ee0d321`을 가리키게 고쳤다.
 
 ### S1 — 플러그인 이름 변경 (결정 D14, D46)
 
