@@ -49,11 +49,11 @@ npx skills add LeeJuOh/claude-code-zero
 
 스킬 · `codex-review` · `codex-adversarial` · `codex-rescue` · `codex-verify` · `codex-research` · `codex-transfer` · `codex-status` · `codex-result` · `codex-cancel` · `codex-setup`
 
-### [one-minute-pr](plugins/one-minute-pr/README.md)
+### [pr-for-humans](plugins/pr-for-humans/README.md)
 
-에이전트가 쓴 PR·MR 본문은 너무 길어서 정작 뭘 봐야 할지 찾기 어려웠습니다. 그래서 `one-minute-pr`을 만들었습니다. 왜 바꿨는지, 어디에 영향을 주는지, 무엇을 실행해 확인했는지 짧게 정리합니다.
+에이전트가 쓴 PR·MR 본문은 너무 길어서 정작 뭘 봐야 할지 찾기 어려웠습니다. 그래서 `open-pr` 스킬을 만들었습니다. 왜 바꿨는지, 어디에 영향을 주는지, 무엇을 실행해 확인했는지 짧게 정리합니다.
 
-스킬 · `one-minute-pr`
+스킬 · `open-pr`
 
 ### [worktree-plus](plugins/worktree-plus/README.md)
 

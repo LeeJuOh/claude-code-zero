@@ -1,10 +1,10 @@
 ---
-name: one-minute-pr
+name: open-pr
 description: "Open a pull request whose body a human reviewer can judge in one minute, with seen evidence and a rollback note. Use when the user asks to open, create, or make a pull request or merge request."
 compatibility: "Needs git and Node.js 18 or later. Posts with the forge CLI (such as gh or glab) when signed in, else prints the body."
 ---
 
-# One-minute PR
+# Open PR
 
 Write for a reviewer who has the diff. When rules conflict, favor readability.
 

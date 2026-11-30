@@ -1,6 +1,6 @@
 # 이슈 019 — `explain-pr` 스킬 구현 (슬라이스 S0~S5)
 
-> 상태: **S0 완료, S1부터 남음** · 생성: 2026-11-30
+> 상태: **S0~S1 완료, S2부터 남음** · 생성: 2026-11-30
 > 스펙: `docs/specs/019-explain-pr-skill.md`. 결정 D1~D46, 제약 C1~C4, 에이전트 기본값 E1~E4는 모두 스펙에 있다. 스펙과 이 문서가 다르면 스펙이 맞다.
 > 대상 플러그인: `plugins/one-minute-pr/`를 `plugins/pr-for-humans/`로 이름을 바꾸고 `explain-pr`를 두 번째 스킬로 넣는다 (D14, D46)
 > 승인: 사용자 2026-11-30 "오케이 다음세션에서 구현하게"
@@ -65,10 +65,12 @@ S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
 2026-11-30에 옛 이름이 나온 파일(문서 밖): `.claude-plugin/marketplace.json`, `README.md`, `README.ko.md`, 플러그인의 `plugin.json`·`README.md`·`SKILL.md`·`references/overflow.md`, `tests/one-minute-pr/check-body.test.mjs`. `docs/` 아래의 지난 기록(이슈 017, 조사 018, 스펙 018)은 고치지 않는다.
 
 **Acceptance criteria**:
-- [ ] `node --test tests/pr-for-humans/`가 통과한다 (기존 테스트 그대로)
-- [ ] `claude plugin validate .`가 통과한다. `renames` 오류가 없다
-- [ ] `git grep "one-minute-pr" -- . ':!docs'` 결과는 `renames` 줄과 README의 다시 설치 안내뿐이다
-- [ ] 이 커밋에 `explain-pr` 파일이 없다
+- [x] `node --test tests/pr-for-humans/`가 통과한다 (기존 테스트 그대로). 폴더를 넘기면 Node 24가 거짓 실패를 낸다(`docs/reference/gotchas.md`의 "`node --test` takes files"). `node --test tests/pr-for-humans/*.test.mjs`로 돌렸고 29개가 통과했다
+- [x] `claude plugin validate .`가 통과한다. `renames` 오류가 없다
+- [x] `git grep "one-minute-pr" -- . ':!docs'` 결과는 `renames` 줄과 README의 다시 설치 안내뿐이다
+- [x] 이 커밋에 `explain-pr` 파일이 없다
+
+**S1 결과 (2026-11-30)**: 동작이 바뀐 곳이 하나 있다. `references/overflow.md`의 댓글 표시 줄이 `More details (one-minute-pr)`에서 `More details (open-pr)`로 바뀌었다. 0.2.0이 남긴 넘침 댓글은 0.3.0이 찾지 못하고, 같은 PR에 다시 돌리면 새 댓글을 하나 더 단다. 위 grep 기준을 지키려면 옛 표시 줄을 함께 찾게 둘 수 없다.
 
 ### S2 — 견본, 스크립트, 단위 테스트 (결정 D25, D26, D28, D37, D44, D45, E3)
 

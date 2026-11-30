@@ -49,11 +49,11 @@ When an agent reviews its own patch, it already knows what the author meant. Ask
 
 Skills · `codex-review` · `codex-adversarial` · `codex-rescue` · `codex-verify` · `codex-research` · `codex-transfer` · `codex-status` · `codex-result` · `codex-cancel` · `codex-setup`
 
-### [one-minute-pr](plugins/one-minute-pr/README.md)
+### [pr-for-humans](plugins/pr-for-humans/README.md)
 
-Agent-written pull requests and merge requests were so long that I struggled to find what I needed to review. I built `one-minute-pr` to keep the description short and show why the change matters, what it affects, and how it was checked.
+Agent-written pull requests and merge requests were so long that I struggled to find what I needed to review. I built the `open-pr` skill to keep the description short and show why the change matters, what it affects, and how it was checked.
 
-Skills · `one-minute-pr`
+Skills · `open-pr`
 
 ### [worktree-plus](plugins/worktree-plus/README.md)
 

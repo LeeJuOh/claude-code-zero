@@ -1,5 +1,8 @@
 {
   "name": "claude-code-zero",
+  "renames": {
+    "one-minute-pr": "pr-for-humans"
+  },
   "metadata": {
     "description": "Claude Code plugins, curated and shareable"
   },
@@ -70,9 +73,9 @@
       "tags": ["cmux", "terminal", "browser-automation", "terminal-io"]
     },
     {
-      "name": "one-minute-pr",
-      "source": "./plugins/one-minute-pr",
-      "version": "0.2.0",
+      "name": "pr-for-humans",
+      "source": "./plugins/pr-for-humans",
+      "version": "0.3.0",
       "description": "Pushes the branch and opens a pull request whose body a human reviewer can judge in one minute. The body uses fixed sections (Why, What changed, Scope, Tradeoffs, Blast Radius, Rollback, Verification) and only evidence the agent has seen. It selects visuals for the change, including language-tagged code examples, flow diagrams, and UI captures. A bundled script fails the body on a wrong section order, a missing Scope or Rollback, an HTML comment, long dashes, curly quotes, or mid-sentence colons outside code. Works in Claude Code, Codex, and Antigravity."
     }
   ]

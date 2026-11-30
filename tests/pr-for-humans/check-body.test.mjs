@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(
-	new URL("../../plugins/one-minute-pr/skills/one-minute-pr/scripts/check-body.mjs", import.meta.url),
+	new URL("../../plugins/pr-for-humans/skills/open-pr/scripts/check-body.mjs", import.meta.url),
 );
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "check-body-"));
 let count = 0;
