@@ -1,110 +1,116 @@
 # worktree-plus
 
-> Set up local files in each Claude Code worktree and check for unfinished work before cleanup.
+> Set up gitignored local files in each Claude Code worktree and block cleanup when unfinished work remains.
 
-## Why
+## Why you need it
 
-A separate worktree lets another session edit a branch while you keep working. If the app needs a gitignored `.env`, the new checkout alone is not enough to start it. List files to copy in `.worktreeinclude` and large directories to share in `.worktreelink`.
+A separate git worktree lets another session edit a branch while you keep working. Because git only checks out tracked files, local files such as `.env` are missing until you copy them.
 
-When you remove the worktree, the hook checks for uncommitted changes and untracked files. For a branch with an upstream, it also checks for commits you have yet to push. If the branch has no upstream, cleanup keeps the branch.
+Cleaning up a worktree carries the opposite risk. Without a pre-removal check, deleting a worktree can discard uncommitted edits, untracked files, or commits you have not pushed yet. `worktree-plus` automates file setup on create and checks for unfinished work on remove.
 
-## Features
+## Quick start
 
-| Feature | Behavior |
-|---------|----------|
-| Branch base | HEAD (configurable via `worktreeplus.baseBranch`) |
-| Worktree path | Configurable via `worktreeplus.dirBase` |
-| Remote tracking | `--guess-remote` support (respects `worktree.guessRemote`) |
-| Branch prefix | Configurable via `worktreeplus.branchPrefix` |
-| Gitignored files | `.worktreeinclude` copy / `.worktreelink` symlink |
-| Re-entry behavior | Reuses existing worktree (idempotent) |
-| Audit trail | Per-worktree `.worktree.log` with the create event, base branch, include/link outcomes, and BLOCKED reasons |
-| Cleanup protection | Blocks removal if uncommitted changes, untracked files, or unpushed commits; only deletes branches with upstream |
-| Setup help | Bundled `/worktree-setup` skill: view/set/reset settings, and scan your gitignored files to build `.worktreeinclude` / `.worktreelink` |
+Requires `jq` (`brew install jq`).
 
-## Prerequisites
-
-- **jq** (`brew install jq`)
-
-## Install
+Install the plugin in Claude Code.
 
 ```shell
 /plugin install worktree-plus@claude-code-zero
 ```
 
-Start a new Claude Code session after install. On first session start, hooks are auto-configured in your `settings.json` (local or global — chosen based on where the plugin is enabled) and the SessionStart message summarizes what was injected. No manual setup needed.
+Start a new Claude Code session after install. On first session start, the plugin registers its worktree hooks in your `settings.json` (local or global, matching where you enabled the plugin) and prints a short summary.
 
-## Usage
+Use any Claude Code worktree entry point.
 
-All worktree entry points are enhanced:
-
-```bash
-claude -w                            # startup with worktree
-claude -w my-feature                 # named worktree
+```shell
+claude -w                # start in a new worktree
+claude -w my-feature     # start in a named worktree
 ```
 
-Mid-session, ask Claude to "create a worktree" — it uses `EnterWorktree` which triggers the same hooks. Subagents with `isolation: "worktree"` also benefit.
+You can also ask Claude mid-session to create a worktree (`EnterWorktree`), or run subagents with `isolation: "worktree"`. Every entry point uses the same hooks.
 
-### Removal safety
+## What it adds
 
-When a worktree is removed through the hook, worktree-plus blocks removal if the worktree has staged or unstaged changes, untracked files, or commits not pushed to upstream. Branches without an upstream are preserved on removal — only the worktree directory is cleaned up. If `git worktree remove` fails, the directory is left untouched.
+| Capability | Behavior |
+| --- | --- |
+| Branch base | Starts from `HEAD` by default, configurable with `worktreeplus.baseBranch`. |
+| Worktree path | Configurable with `worktreeplus.dirBase` (default `.claude/worktrees`). |
+| Remote tracking | Supports `--guess-remote` and respects `worktree.guessRemote`. |
+| Branch prefix | Configurable with `worktreeplus.branchPrefix` (default `worktree-`). |
+| Gitignored files | Copies paths listed in `.worktreeinclude` and symlinks paths listed in `.worktreelink`. |
+| Re-entry | Reuses an existing worktree when you reopen the same branch. |
+| Audit log | Writes `.worktree.log` inside each worktree with creation details, copy or link results, and block reasons. |
+| Cleanup guard | Blocks removal if uncommitted changes, untracked files, or unpushed commits exist. |
+| Setup skill | `/worktree-setup` (slash only) views or updates settings and builds `.worktreeinclude` and `.worktreelink`. |
 
-### Gitignored files
+## Gitignored files
 
-Don't hand-write these from scratch — run `/worktree-setup` and it scans what your repo actually ignores, proposes a copy/link split with the reasoning for each call, and writes the files once you approve. It merges into existing files rather than overwriting them, so your own entries and comments survive.
+Run `/worktree-setup` instead of writing config files by hand. It scans what your repository ignores, suggests which paths to copy and which to symlink, and merges approved entries into existing files without overwriting your comments.
 
-Both files take one **literal path per line**, relative to the repo root. They look like `.gitignore` but aren't pattern files: `.env*` is read as a filename, not a glob, and `#` only starts a comment at the beginning of a line.
+Do not add `node_modules/`, `.venv/`, or any per-branch dependency directory to `.worktreelink`. A symlink shares one directory across every worktree, so installing a package in one branch mutates every other branch. Copy those directories with `.worktreeinclude` or reinstall per worktree. Do not list git-tracked directories in either file, because git already checks them out.
 
-**`.worktreeinclude`** — files to copy (independent per worktree):
-```
+Both files take one literal path per line, relative to the repository root. Glob patterns such as `.env*` are read as literal filenames, and `#` starts a comment only at the start of a line.
+
+List files to copy independently per worktree in `.worktreeinclude`.
+
+```text
 .env
 config/secrets.yaml
 notes/local-todo.md
 ```
 
-**`.worktreelink`** — directories to symlink (shared across worktrees, zero disk overhead):
-```
+List large, branch-independent directories to share via symlink in `.worktreelink`, such as downloaded models, media assets, content-addressed caches, or read-only reference repositories.
+
+```text
 models/
 assets/media/
 references/
 ```
 
-Good `.worktreelink` candidates are large, **branch-invariant** gitignored directories that are safe to share: downloaded assets and datasets, content-addressed caches, read-only vendored repos.
+## Removal safety
 
-**Don't link `node_modules/`, `.venv/`, or any per-branch dependency state.** A symlink makes every worktree share one copy, so an install in one worktree silently mutates the others when two branches need different dependencies. Those belong in `.worktreeinclude` (copy) — or just reinstall them per worktree, since the git-tracked manifest (`package.json`, `requirements.txt`) is already checked out. Git-tracked directories are checked out into each worktree automatically — don't link them either.
+When Claude Code removes a worktree through the hook, `worktree-plus` blocks removal if any of these conditions hold:
 
-### Configuration
+- Staged or unstaged changes exist.
+- Untracked files exist.
+- Commits have not been pushed to the branch's upstream.
 
-All settings live in git config. Use `--local` for this repo only (default) or `--global` for all your repos.
+For a branch with no upstream, cleanup removes only the worktree directory and keeps the branch. If `git worktree remove` fails, the directory stays untouched.
 
-**Plugin extensions** (worktree-plus adds these):
+## Configuration
+
+All settings live in git config. Use `--local` for one repository (default) or `--global` for all repositories.
+
+### Plugin settings
 
 | Key | Default | Example |
-|---|---|---|
+| --- | --- | --- |
 | `worktreeplus.baseBranch` | `HEAD` | `git config worktreeplus.baseBranch develop` |
-| `worktreeplus.branchPrefix` | `worktree-` | `git config worktreeplus.branchPrefix "feat-"` (literal — include your own separator) |
-| `worktreeplus.dirBase` | `.claude/worktrees` | `git config worktreeplus.dirBase ".worktrees"` (relative to repo root, or absolute) |
+| `worktreeplus.branchPrefix` | `worktree-` | `git config worktreeplus.branchPrefix "feat-"` |
+| `worktreeplus.dirBase` | `.claude/worktrees` | `git config worktreeplus.dirBase ".worktrees"` |
 
-**Git native** (standard [git-worktree config](https://git-scm.com/docs/git-worktree#_configuration)):
+### Git native setting
 
-| Key | worktree-plus default | Git default |
-|---|---|---|
-| `worktree.guessRemote` | `true` (auto-track matching remote branches) | `false` |
+| Key | `worktree-plus` default | Git default |
+| --- | --- | --- |
+| [`worktree.guessRemote`](https://git-scm.com/docs/git-worktree#_configuration) | `true` (auto-track matching remote branches) | `false` |
 
-View active settings:
-```
+Run this command to inspect active settings.
+
+```shell
 git config --get-regexp '^worktreeplus\.|^worktree\.guessRemote'
 ```
 
-**Notes:**
-- `branchPrefix` is literal — `feat-` produces `feat-name`, `feat` produces `featname`.
-- `dirBase` does not expand `~`; use an absolute path if you want `$HOME`.
-- A `--global` absolute `dirBase` gets one folder per repo (`<dirBase>/<repo>/<name>`), so repos sharing it never collide; a `--local` one is used as-is. Worktrees made before 3.2.0 directly under a global `dirBase` still reopen by branch.
-- Changing `dirBase` does not move existing worktrees. Finish or remove pending worktrees first.
+Keep these config rules in mind:
 
-## How it works
+- `branchPrefix` is literal, so include your own separator (`feat-` produces `feat-name`, while `feat` produces `featname`).
+- `dirBase` accepts a path relative to the repository root or an absolute path. It does not expand `~`, so write `$HOME` explicitly if needed.
+- A `--global` absolute `dirBase` creates one subfolder per repository (`<dirBase>/<repo>/<name>`) to avoid collisions. A `--local` path is used as written. Worktrees created before 3.2.0 directly under a global `dirBase` still reopen by branch.
+- Changing `dirBase` does not move existing worktrees. Finish or remove active worktrees before changing it.
 
-Claude Code fires `WorktreeCreate` and `WorktreeRemove` hook events whenever a worktree is created or removed. However, `claude -w` creates the worktree before plugins load, so plugin `hooks.json` cannot intercept it in time. To work around this, the plugin auto-injects its hooks into your `settings.json` on first session start — settings.json hooks load early enough to catch all worktree operations, including `claude -w`.
+## Why hooks are added to `settings.json`
+
+`claude -w` creates the worktree before Claude Code loads plugins, so plugin-level `hooks.json` fires too late. Registering the `WorktreeCreate` and `WorktreeRemove` hooks in `settings.json` lets them run early enough to cover every worktree command, including `claude -w`.
 
 ## License
 
