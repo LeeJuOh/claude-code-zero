@@ -1,6 +1,6 @@
 # 이슈 019 — `explain-pr` 스킬 구현 (슬라이스 S0~S5)
 
-> 상태: **S0~S2 완료, S3부터 남음** (S3의 스타일 후보를 참고 스킬을 보고 다시 만들기로 했다. 시작 승인을 기다린다) · 생성: 2026-11-30
+> 상태: **S0~S2 완료, S3부터 남음** (S3의 새 스타일 후보 D, E, F, G, H를 사용자에게 보였다. 사용자가 고르기를 기다린다) · 생성: 2026-11-30
 > 스펙: `docs/specs/019-explain-pr-skill.md`. 결정 D1~D46, 제약 C1~C4, 에이전트 기본값 E1~E4는 모두 스펙에 있다. 스펙과 이 문서가 다르면 스펙이 맞다.
 > 대상 플러그인: `plugins/one-minute-pr/`를 `plugins/pr-for-humans/`로 이름을 바꾸고 `explain-pr`를 두 번째 스킬로 넣는다 (D14, D46)
 > 승인: 사용자 2026-11-30 "오케이 다음세션에서 구현하게"
@@ -136,6 +136,27 @@ S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
 - 확인한 사실. 페이지의 `Content-Security-Policy`는 `default-src 'none'`이라 웹 글꼴을 받지 못한다. 참고 스킬은 Geist 같은 글꼴을 Google Fonts에서 받는다. 그래서 글꼴 이름은 옮겨 오지 못하고 색, 글자 크기, 본문 폭, 간격만 옮겨 올 수 있다.
 - 본 것: `summarize-pr`의 `template.html` 색과 글꼴 값, `visual-explainer`의 `kit/kit.css`·`references/style-guide.md`·`references/themes.md`. 목차만 본 것: `plannotator-visual-explainer`의 `references/design-system.md`·`pr-components.md`. 나머지는 이름과 설명만 봤다.
 
+**새 후보 D, E, F (2026-11-30, 세 번째 세션, 사용자가 고르기 전)**: 사용자 2026-11-30 "츄천대로 하고 프리뷰로 보여줘 나 폰이니깐". 가 묶음(아래 "관련 스킬 목록")에서 표의 "본 정도"에 적은 파일을 읽고 후보 세 개를 새로 썼다. 값이 어디서 왔는지는 각 파일의 첫 줄에 있다. `assets/page.css`는 아직 S2의 최소 스타일이다.
+
+| 후보 | 모양 | 값의 출처 | 출처에 없어 에이전트가 보탠 것 |
+| --- | --- | --- | --- |
+| D `d.css` | 중립 회색 바탕과 호박색 강조. 고딕 제목. 결정을 상자에 넣지 않고 가는 줄로 나눈다. 등급 표시에 모양(네모, 세모, 동그라미)과 낱말이 함께 있다. 기본 글자 17px | `visual-explainer`의 Instrument (MIT). 밝은 화면과 어두운 화면 값이 둘 다 출처에 있다 | 제목 크기, 더한 줄과 뺀 줄의 바탕색 |
+| E `e.css` | 따뜻한 종이 색 바탕과 적갈색 강조. 명조 제목. 둥근 카드와 알약 모양 등급. 이유는 색 세로줄이 있는 상자. 기본 글자 16px | 밝은 화면은 paperclip `pr-report` (MIT). 이 출처에 어두운 화면이 없어서 어두운 화면은 `visual-explainer`의 Editorial (MIT) | 두 출처를 섞은 것, 제목 크기와 줄 높이, 코드 블록, 더한 줄과 뺀 줄의 바탕색 |
+| F `f.css` | 푸른 회색 바탕과 보라색 강조. 명조 제목과 고정폭 작은 이름표. 구역 제목에 번호가 붙는다. 결정은 머리줄이 있는 테두리 카드. 기본 글자 15px | `plannotator-visual-explainer` (Apache-2.0 또는 MIT). 밝은 화면과 어두운 화면 값이 둘 다 출처에 있다 | 본문 폭, 더한 줄과 뺀 줄의 바탕색 |
+| G `g.css` | 검은 바탕과 분홍 강조. 대문자 고정폭 작은 이름표. 테두리 카드의 왼쪽 안에 등급 색 세로줄. 등급 표시는 색을 채운 조각. 기본 글자 16px | Warp `pr-walkthrough` (MIT). 어두운 화면 값만 출처에 있다 | 밝은 화면 전체(같은 값을 뒤집었고 `--panel-2` 하나는 새 값이다), 제목 줄 높이, 더한 줄 바탕색의 세기, 뺀 줄을 회색으로 흐리게 한 것(출처에 빨간색이 없다) |
+| H `h.css` | 옅은 회색 바탕과 흰 카드, 호박색 강조 하나. 모든 글자가 16px이고 작은 이름표만 12px 고정폭. 등급은 기호와 낱말(▲ 높음, ◆ 중간, ○ 낮음). 넓은 화면(960px 이상)에서 결정 목록이 왼쪽에 붙는다 | 방식만 `summarize-pr`에서 왔다. 라이선스가 없어 값은 하나도 옮기지 않았다. 색 값은 Tailwind CSS 기본 색(MIT)이다 | 색 값 전부(Tailwind 값을 기억으로 적었고 Tailwind 파일과 대조하지 못했다. 저장소 안에 그 파일이 없다), 크기와 간격 |
+
+G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "워프 꺼도 해주지", "summarize-pr에는 라이선스가 없습니다. 이것도 참고해서 후보로 해쥬지 왜 안해?". 에이전트가 처음에 `summarize-pr`를 뺀 근거는 아래 "색 값은 라이선스가 있는 출처에서만 가져온다"였다. 값 없이 방식만 따르는 후보는 그때도 만들 수 있었다.
+
+- 후보로 쓰지 않은 출처와 이유. `pr-lens`는 GitHub 색이고 거둔 후보 A와 같은 방향이다. `ce-explain`은 색 값이 없고 규칙만 있다(시스템 글꼴, 본문 폭 70자, 외부 요청 없음). 이 규칙은 세 후보가 모두 지킨다. HumanLayer `visual-pr`는 PR 본문을 마크다운으로 쓰는 스킬이라 페이지 스타일이 없다. `understand-diff`는 스타일 파일이 없다.
+- 세 후보 모두 글꼴은 시스템 글꼴이다. 페이지의 보안 정책이 웹 글꼴을 막는다. 명조 제목(E, F)은 한글 명조 글꼴 이름을 목록에 넣었다.
+- 견본의 `class` 23개마다 세 후보에 규칙이 있다(S2 테스트의 정규식으로 확인). `vh` 단위는 쓰지 않았다.
+- 넓은 화면(1100px)에서도 세 후보를 봤다. 폰과 다른 점은 "전에는 / 이제는"이 두 칸으로 놓이는 것뿐이다. 사용자에게는 폰 너비 그림만 보였다.
+- 명암비(`python3 contrast.py`, 측정). 4.5 미만인 쌍만 적는다. D는 없다(가장 낮은 값 4.89). E는 밝은 화면의 중간 등급 알약 4.31. F는 높음 등급 표시가 밝은 화면 4.44와 어두운 화면 4.15, 중간 등급 표시가 밝은 화면 4.00. 이 세 쌍은 출처가 정한 색 쌍 그대로다. F의 더한 줄과 뺀 줄 표시는 출처의 상태 색으로 하면 3.75~4.23이어서 본문 글자 색으로 바꿨다. G와 H는 4.5 미만이 없다(가장 낮은 값은 G 5.74, H 4.57). `contrast.py`의 oklch 변환은 plannotator `theme-override.md`의 hex 값 11개와 대조했고 채널당 차이가 1 이하다.
+- 사용자에게 보인 것. 폰 너비 390px 그림 열 장(후보마다 밝은 화면과 어두운 화면)과 H의 넓은 화면 그림 한 장. `.evals/s3-style/shots/`에 있다. 본문은 `body-short.html`이다. `short.py`가 `body.html`에서 결정 네 개(높음과 이유, 뺀 줄과 더한 줄, "기록에 없음"과 질문, 접힌 낮음)만 남겨 만든다. 본문 전체로는 그림(4000px까지)에 접힌 카드가 담기지 않는다. 예전 후보 A의 페이지로 재면 390px에서 높이가 5046px이다.
+- 다시 만드는 법. `sh build.sh`가 다섯 후보의 페이지(`out/d.html`, `out/d-short.html` 등)와 `compare.html`을 만든다. `openai/symphony` 클론은 없어도 된다. 클론 없이 돌리면 스크립트가 "not compared" 알림을 내고 0으로 끝나며 페이지를 쓴다(이번 세션에서 확인).
+- 에이전트의 추천은 D다. 근거는 세 가지다. 출처의 스타일 안내서가 diff 리뷰에 Instrument를 쓰라고 한다(`references/style-guide.md:9`). 밝은 화면과 어두운 화면 값이 한 출처에서 온다. 잰 쌍이 모두 4.5 이상이다.
+
 **Acceptance criteria**:
 - [ ] 사용자가 하나를 골랐고 그 말이 이 이슈에 적혀 있다
 - [ ] 고른 스타일로 S2의 테스트가 통과한다
@@ -182,11 +203,19 @@ S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
 - [ ] `SKILL.md`가 900단어에 못 들어가 뺀 규칙이 있으면 그 목록이 있다 (D42)
 - [ ] 시험 설치를 지웠다
 
-## 재개 (2026-11-30 두 번째 일시 정지)
+## 재개 (2026-11-30 세 번째 일시 정지)
+
+**지금 위치 (세 번째 세션)**: 아래 1번에 사용자가 "예"라고 했고 새 후보 D, E, F, G, H를 보였다(S3의 "새 후보 D, E, F"). 사용자는 아직 고르지 않았고 "pause safely"로 세 번째로 멈췄다. 진행 중이던 작업은 없다. `tests/pr-for-humans/`의 76개가 통과한다. `assets/page.css`와 코드는 바꾸지 않았다. `develop`은 푸시하지 않았다.
+
+- **재개 첫 행동**: 한 문장으로 묻는다. "D, E, F, G, H 가운데 어느 것으로 할까요? 추천은 D입니다." 그림과 근거는 사용자가 청할 때만 다시 낸다. 그림은 `.evals/s3-style/shots/`에 있다(`d-light.png`, `d-dark.png` 등 열 장과 `h-wide-light.png`). 답에 Markdown 그림 문법과 절대 경로로 넣어 보였다.
+- **사용자가 고르면**: 아래 "사용자가 후보를 고른 뒤 S3를 끝내는 순서"로 간다. E나 F를 고르면 4.5 미만인 등급 표시 색을 진하게 고칠지 먼저 묻는다(아직 해 보지 않았다). 그 뒤에 아래 2번(여덟째 검사)을 묻는다.
+- **추천과 근거 (사용자가 "추천이 머라고? 근거도"라고 물어 한 번 더 답했다)**: D. 출처가 diff 리뷰에 쓰라고 정한 스타일이다. 밝은 화면과 어두운 화면 값이 한 출처에서 온다. 잰 쌍이 모두 4.5 이상이다. 이 근거는 값의 출처와 읽기 쉬움에 대한 것이고 보기 좋음은 넣지 않았다고 사용자에게 말했다.
+- **이 세션에서 사용자가 답답해한 곳**: 에이전트가 쓸 수 있는 출처를 스스로 빼고 후보를 세 개만 냈다. 사용자가 Warp와 `summarize-pr`를 하나씩 따로 청해야 했다. 출처를 뺄 때는 "값은 못 쓰지만 방식만 따른 후보는 만들 수 있다" 같은 가장 강한 변형을 먼저 따져 본다(AGENTS.md).
+- 아래 "재개 첫 행동"(가 묶음을 볼지 묻기)과 "사용자가 '예'라고 한 뒤의 순서"는 끝난 일이다. 기록으로 둔다.
 
 사용자가 "pause safely"로 두 번 멈췄다. 진행 중이던 작업은 없다. `tests/pr-for-humans/`의 76개가 통과한다(두 번째 세션에서 다시 돌렸다). `develop`은 푸시하지 않았다.
 
-두 번째 세션(열네 번째 세션)에서 한 일은 조사뿐이다. 코드와 `assets/page.css`는 바꾸지 않았다. 새 후보 CSS는 한 줄도 쓰지 않았다. `.evals/s3-style/`의 `a.css`, `b.css`, `c.css`, `compare.html`은 그대로 있다.
+두 번째 세션(열네 번째 세션)에서 한 일은 조사뿐이다. 코드와 `assets/page.css`는 바꾸지 않았다. 새 후보 CSS는 한 줄도 쓰지 않았다. `.evals/s3-style/`의 `a.css`, `b.css`, `c.css`와 그 페이지(`out/a.html` 등)는 그대로 있다. `compare.html`은 세 번째 세션에서 D, E, F를 보이게 다시 만들었다.
 
 **사용자 답을 기다리는 것**
 
@@ -215,14 +244,14 @@ S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
 | # | 스킬 | 스타일이 있는 곳 | 라이선스 | 본 정도 |
 | --- | --- | --- | --- | --- |
 | 1 | `summarize-pr` (스펙 S1) | `repo/mellamopablo-skills/skills/summarize-pr/template.html` | 없음 | 색과 글꼴 값을 봤다 |
-| 2 | Warp `pr-walkthrough` (S2) | `references/common-skills/.agents/skills/pr-walkthrough/scripts/d3_canvas_runtime.py` (`--css`) | MIT | `SKILL.md`의 색 줄만 봤다 |
-| 3 | `plannotator-visual-explainer` (S7) | `references/plannotator/apps/skills/extra/plannotator-visual-explainer/references/design-system.md`, `pr-components.md`, `theme-override.md` | Apache-2.0 | 목차만 봤다 |
-| 4 | `visual-explainer`의 `diff-review` (S8) | `repo/visual-explainer/plugins/visual-explainer/kit/kit.css`, `references/style-guide.md`, `references/themes.md` | MIT | 세 파일을 읽었다 |
-| 5 | `ce-explain` (S6) | `references/compound-engineering-plugin/.agy/skills/ce-explain/references/explainer-html.md` | MIT | 안 봄 |
-| 6 | `pr-lens` | `repo/pr-lens/` | 파일 있음, 종류 안 봄 | 안 봄 |
-| 7 | HumanLayer `visual-pr` | `repo/humanlayer-skills/` | 파일 있음, 종류 안 봄 | 안 봄 |
+| 2 | Warp `pr-walkthrough` (S2) | `references/common-skills/.agents/skills/pr-walkthrough/scripts/d3_canvas_runtime.py` (`--css`) | MIT | 색 줄을 읽었다. 어두운 화면 값만 있다 |
+| 3 | `plannotator-visual-explainer` (S7) | `references/plannotator/apps/skills/extra/plannotator-visual-explainer/references/design-system.md`, `pr-components.md`, `theme-override.md` | Apache-2.0 또는 MIT (파일이 둘 다 있다) | 세 파일을 읽었다. 후보 F |
+| 4 | `visual-explainer`의 `diff-review` (S8) | `repo/visual-explainer/plugins/visual-explainer/kit/kit.css`, `references/style-guide.md`, `references/themes.md` | MIT | 세 파일을 읽었다. 후보 D와 후보 E의 어두운 화면 |
+| 5 | `ce-explain` (S6) | `references/compound-engineering-plugin/.agy/skills/ce-explain/references/explainer-html.md` | MIT | 읽었다. 색 값이 없고 규칙만 있다 |
+| 6 | `pr-lens` | `repo/pr-lens/packages/renderer/src/theme.ts` | MIT | `theme.ts`를 읽었고 `svg/styles.ts`와 `walkthrough/embed.ts`는 색과 글자 값만 찾아봤다. GitHub 색이다. 더한 것과 뺀 것의 바탕색과 글자 색이 따로 있다. 그림(SVG)용이고 페이지 CSS는 없다 |
+| 7 | HumanLayer `visual-pr` | `repo/humanlayer-skills/plugins/visual-pr/skills/visual-pr/SKILL.md` | MIT | 읽었다. PR 본문을 마크다운으로 쓰는 스킬이다. 페이지 스타일이 없다 |
 | 8 | `understand-diff` | `references/Understand-Anything/understand-anything-plugin/skills/understand-diff/SKILL.md` | 안 봄 | 스타일 파일이 없다 |
-| 9 | paperclip `pr-report` | `references/paperclip/.agents/skills/pr-report/` (`assets/`, `references/`) | 안 봄 | 안 봄. 스펙과 조사 파일에 없던 것이다 |
+| 9 | paperclip `pr-report` | `references/paperclip/.agents/skills/pr-report/` (`assets/`, `references/`) | MIT | 두 파일을 읽었다. 후보 E의 밝은 화면. 어두운 화면 값이 없다. 스펙과 조사 파일에 없던 것이다 |
 
 우리 `vision-powers`의 `diff-visual`은 사용자가 뺐다.
 
@@ -238,7 +267,9 @@ S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
 - `visual-explainer`의 치수. 기본 글자 17px, 본문 폭 65자, 글자 단계 `.75`, `.875`, `1`, `1.25`, `1.625rem`, 간격 단계 `.25`~`4.5rem`, 모서리 4px와 10px.
 - `visual-explainer`의 규칙. 화면의 90%는 중립 색이고 강조색은 10% 이하다. 상태 색(`ok`, `warn`, `risk`, `info`)은 상태만 뜻한다. 흐린 글자는 불투명도가 아니라 `--text-dim`으로 쓴다. 구조는 여백이 먼저, 가는 줄이 다음, 상자가 마지막이다. 카드 안에 카드를 넣지 않는다. 알림 상자에 색 세로줄을 쓰지 않는다. 코드 블록은 작은 고정폭 글자, 카드 색 바탕, 옆으로 스크롤이다.
 - `summarize-pr`의 방식(값은 베끼지 않는다). 옅은 회색 바탕에 흰 카드, 호박색 강조 하나. 글자는 모두 16px이고 작은 이름표만 고정폭 글꼴이다. 본문 폭 1040px, 옆 목록, 860px에서 한 단으로 바뀐다. 상태를 색만으로 보이지 않고 낱말이나 기호를 함께 쓴다.
-- 예전 후보와의 비교. 본 두 출처는 흰색이 아닌 바탕과 따뜻한 강조색 하나를 쓴다. A(GitHub 색)와 C(남보라 강조)는 이것과 다르다.
+- 예전 후보와의 비교. 본 두 출처는 흰색이 아닌 바탕과 따뜻한 강조색 하나를 쓴다. A(GitHub 색)와 C(남보라 강조)는 이것과 다르다. 세 번째 세션에서 나머지를 읽고 고친다. `pr-lens`는 GitHub 색을 쓰고 plannotator는 보라색 강조를 쓴다. 읽은 출처 가운데 흰색 바탕은 없다.
+- 가 묶음의 어느 출처에도 diff 줄(더한 줄, 뺀 줄)의 바탕색 값은 없다. `pr-lens`만 더한 것과 뺀 것의 색이 있고 그것은 그림용이다. 그래서 세 후보의 줄 바탕색은 에이전트가 각 출처의 상태 색에 그 출처의 옅은 바탕 세기(12~14%)를 써서 만들었다.
+- `html_preview`는 `appearance` 값으로 페이지의 밝은 화면과 어두운 화면을 바꾼다. 페이지의 보안 정책 줄이 있어도 그림이 나온다. 그림은 세션의 `tool-results` 폴더에 PNG로 남는다.
 
 **사용자가 후보를 고른 뒤 S3를 끝내는 순서**
 
@@ -260,7 +291,7 @@ S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
 
 - 후보 파일이 든 `plugins/pr-for-humans/.evals/`는 git이 추적하지 않는다. 지우면 되살릴 수 없다. `build.sh`는 `openai/symphony` 클론을 인자로 받는다. 이 세션의 클론은 세션 임시 폴더에 있어 사라진다. 다시 받는 방법: `git clone --filter=blob:none https://github.com/openai/symphony` 뒤에 `git fetch origin pull/2/head:pr-2`.
 - 후보 C의 `page.css`는 `100vh`를 쓴다. 브라우저에서는 문제가 없다. T3의 `html_preview`와 `html_render`는 `vh` 단위를 거절해서 `compare.py`가 보여 줄 때만 `820px`로 바꾼다.
-- 스타일 페이지를 만들 때 `openai/symphony` 클론이 꼭 필요하지는 않다. S2 결과에 따르면 git 저장소 밖에서 돌리면 `note, N code lines not compared`를 내고 0으로 끝난다. 두 번째 세션에서 이 동작을 다시 돌려 확인하지는 않았다. 첫 실행에서 확인한다.
+- 스타일 페이지를 만들 때 `openai/symphony` 클론이 꼭 필요하지는 않다. S2 결과에 따르면 git 저장소 밖에서 돌리면 `note, N code lines not compared`를 내고 0으로 끝난다. 세 번째 세션에서 돌려 확인했다. 0으로 끝나고 페이지를 쓴다.
 - 사용자는 폰으로 본다. 비교 화면(`compare.html`)의 단추보다 후보별 그림이 보기 쉽다. C의 옆 목록은 폰 너비에서 나타나지 않는다. 넓은 화면 그림을 따로 보여야 한다.
 - 두 번째 세션에서 사용자가 답답해한 곳. 디자인의 출처를 물었을 때 에이전트가 세션에 딸린 디자인 스킬만 말하고 스펙의 참고 스킬을 빼먹었다. 관련 스킬을 두 개만 보이고 나머지를 말하지 않았다. 같은 확인을 두 번 물었다. 답은 한두 문장으로 먼저 하고, 관련 자료는 처음부터 전부 찾아 놓는다.
 - 평가용 본문 `.evals/s3-style/body.html`은 에이전트가 손으로 썼다. 스킬(S4)이 만든 것이 아니다. D17의 있음/없음 비교에 쓰지 않는다.
