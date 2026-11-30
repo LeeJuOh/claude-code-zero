@@ -2,7 +2,7 @@
 
 > 생성: 2026-11-29 · 출처: grill-with-docs 세션 열 번 (2026-11-25 ~ 2026-11-29)
 > 대상 플러그인: `plugins/one-minute-pr/`를 `plugins/pr-for-humans/`로 이름을 바꾸고 두 번째 스킬로 넣는다 (D14)
-> 구현 이슈: `docs/issues/019-explain-pr-skill.md` (슬라이스 S0~S5. S0~S3 구현 끝, S4부터 남았다)
+> 구현 이슈: `docs/issues/019-explain-pr-skill.md` (슬라이스 S0~S5. S0~S4 구현 끝, S5만 남았다)
 > 조사: `docs/research/019-research-pain.md`, `019-research-solutions.md`, `019-research-terms.md`, `019-research-architecture.md`. 2026-11-30에 `docs/handoff/`에서 옮겼다 (D18, D35, 이슈 S0)
 > **상태**: 결정 끝(2026-11-30). 스킬의 동작(D1~D39), 작성 규칙(D40, D41), 구현 구조(D42~D46)를 정했다. 남은 질문은 없다. 이슈 문서를 썼다. 사용자가 다음 세션에서 구현하라고 했다(2026-11-30). 열세 번째 세션(2026-11-30)에 S0~S2를 구현하고 멈췄다. 재개 지점은 이슈 문서의 "재개" 절에 있다.
 
@@ -353,6 +353,8 @@
 아직 하지 않은 것: `wiki/comparisons/code-understanding-tools.md`를 끝까지 읽기. `019-research-architecture.md`의 줄 번호 대조(일부만 직접 열었다). 2026-11-25에 적은 싼 시험 두 가지(S1을 실제 PR에 돌려 보기, `one-minute-pr` 본문의 빈 결정 칸 세기)는 D17의 있음/없음 비교가 대신한다.
 
 ## Resume
+
+이슈의 다섯 번째 세션 2026-11-30. 이슈의 S4가 끝났다. `skills/explain-pr/SKILL.md`(896단어)와 `docs/context/pr-for-humans.md`를 썼고 버전을 `0.4.0`으로 올렸다. 여덟째 검사(`<script>`, `<iframe>`)는 넣지 않는다(사용자 2026-11-30 "빼"). D37의 일곱 곳 그대로다. 다음은 S5다. 이슈 "재개" 절에 있다.
 
 이슈의 네 번째 세션 2026-11-30. 사용자가 스타일 H를 골랐고 `assets/page.css`에 넣어 이슈의 S3가 끝났다. 사용자가 추천의 기준을 정했다("우리 플러그인 스킬의 목표와 해결하려는 문제에 집중해서 추천해 참고스킬과 아티클은 참고일뿐이야"). 다음은 여덟째 검사 질문과 S4다. 이슈 "재개" 절에 있다.
 

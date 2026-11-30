@@ -75,8 +75,8 @@
     {
       "name": "pr-for-humans",
       "source": "./plugins/pr-for-humans",
-      "version": "0.3.0",
-      "description": "Pushes the branch and opens a pull request whose body a human reviewer can judge in one minute. The body uses fixed sections (Why, What changed, Scope, Tradeoffs, Blast Radius, Rollback, Verification) and only evidence the agent has seen. It selects visuals for the change, including language-tagged code examples, flow diagrams, and UI captures. A bundled script fails the body on a wrong section order, a missing Scope or Rollback, an HTML comment, long dashes, curly quotes, or mid-sentence colons outside code. Works in Claude Code, Codex, and Antigravity."
+      "version": "0.4.0",
+      "description": "Two skills for the human side of code review. open-pr pushes the branch and opens a pull request whose body a human reviewer can judge in one minute. The body uses fixed sections (Why, What changed, Scope, Tradeoffs, Blast Radius, Rollback, Verification) and only evidence the agent has seen, and a bundled script fails it on a wrong section order, a missing Scope or Rollback, an HTML comment, long dashes, curly quotes, or mid-sentence colons outside code. explain-pr explains a pull request, merge request, or branch as one local HTML page of the decisions the change makes, each with a grade, its source, the author's recorded reason or a question for the author, and the code that shows it. A bundled script checks the page in seven places, including each code line against git, before it writes the file. Works in Claude Code, Codex, and Antigravity."
     }
   ]
 }

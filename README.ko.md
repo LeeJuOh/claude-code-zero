@@ -51,9 +51,9 @@ npx skills add LeeJuOh/claude-code-zero
 
 ### [pr-for-humans](plugins/pr-for-humans/README.md)
 
-에이전트가 쓴 PR·MR 본문은 너무 길어서 정작 뭘 봐야 할지 찾기 어려웠습니다. 그래서 `open-pr` 스킬을 만들었습니다. 왜 바꿨는지, 어디에 영향을 주는지, 무엇을 실행해 확인했는지 짧게 정리합니다.
+에이전트가 쓴 PR·MR 본문은 너무 길어서 정작 뭘 봐야 할지 찾기 어려웠습니다. 그래서 `open-pr` 스킬을 만들었습니다. 왜 바꿨는지, 어디에 영향을 주는지, 무엇을 실행해 확인했는지 짧게 정리합니다. `explain-pr` 스킬은 리뷰어 쪽을 돕습니다. PR이 내린 결정을 로컬 페이지 한 장에 모아서, 파일을 전부 읽지 않고도 결정을 판단할 수 있게 합니다.
 
-스킬 · `open-pr`
+스킬 · `open-pr` · `explain-pr`
 
 ### [worktree-plus](plugins/worktree-plus/README.md)
 

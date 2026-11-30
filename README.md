@@ -51,9 +51,9 @@ Skills · `codex-review` · `codex-adversarial` · `codex-rescue` · `codex-veri
 
 ### [pr-for-humans](plugins/pr-for-humans/README.md)
 
-Agent-written pull requests and merge requests were so long that I struggled to find what I needed to review. I built the `open-pr` skill to keep the description short and show why the change matters, what it affects, and how it was checked.
+Agent-written pull requests and merge requests were so long that I struggled to find what I needed to review. I built the `open-pr` skill to keep the description short and show why the change matters, what it affects, and how it was checked. The `explain-pr` skill is for the other side. It turns a PR into one local page of the decisions the change makes, so a reviewer can judge them without reading every file.
 
-Skills · `open-pr`
+Skills · `open-pr` · `explain-pr`
 
 ### [worktree-plus](plugins/worktree-plus/README.md)
 

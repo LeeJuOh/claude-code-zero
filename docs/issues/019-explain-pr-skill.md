@@ -1,6 +1,6 @@
 # 이슈 019 — `explain-pr` 스킬 구현 (슬라이스 S0~S5)
 
-> 상태: **S0~S3 완료, S4부터 남음** (사용자가 스타일 H를 골랐고 `assets/page.css`에 넣었다. S4 전에 여덟째 검사 질문 하나가 남았다) · 생성: 2026-11-30
+> 상태: **S0~S4 완료, S5만 남음** (`SKILL.md` 896단어, 버전 `0.4.0`. 여덟째 검사는 넣지 않기로 했다. `develop`은 푸시하지 않았다) · 생성: 2026-11-30
 > 스펙: `docs/specs/019-explain-pr-skill.md`. 결정 D1~D46, 제약 C1~C4, 에이전트 기본값 E1~E4는 모두 스펙에 있다. 스펙과 이 문서가 다르면 스펙이 맞다.
 > 대상 플러그인: `plugins/one-minute-pr/`를 `plugins/pr-for-humans/`로 이름을 바꾸고 `explain-pr`를 두 번째 스킬로 넣는다 (D14, D46)
 > 승인: 사용자 2026-11-30 "오케이 다음세션에서 구현하게"
@@ -198,10 +198,72 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 - 플러그인 `README.md`(`docs/reference/readme-style.md`), `plugin.json`과 `marketplace.json`의 `description`에 `explain-pr`를 넣는다. 둘 다 지금 기능만 적는다. 버전을 `0.4.0`으로 올린다. 루트 `README.md`와 `README.ko.md`도 고친다.
 
 **Acceptance criteria**:
-- [ ] `wc -w`로 `SKILL.md`가 900단어 이하다 (D42)
-- [ ] frontmatter에 `name`과 `description`이 있고, 본문이 가리킨 파일이 실제로 있다 (D41)
-- [ ] 스펙의 결정마다 그것을 동작하게 하는 문장이나 스크립트 검사가 있다. 이 이슈에 표로 적는다 (이슈 017의 S2 표와 같은 모양)
-- [ ] `claude plugin validate .`가 통과한다
+- [x] `wc -w`로 `SKILL.md`가 900단어 이하다 (D42). 896단어다(frontmatter 포함)
+- [x] frontmatter에 `name`과 `description`이 있고, 본문이 가리킨 파일이 실제로 있다 (D41). 키는 `name`, `description`, `compatibility`다. 가리킨 파일은 `assets/skeleton.html`과 `scripts/build-page.mjs`다
+- [x] 스펙의 결정마다 그것을 동작하게 하는 문장이나 스크립트 검사가 있다. 이 이슈에 표로 적는다 (이슈 017의 S2 표와 같은 모양). 아래 "S4 결정 대조표"다
+- [x] `claude plugin validate .`가 통과한다. 다른 플러그인의 경고만 나온다
+
+**S4 결과 (2026-11-30, 다섯 번째 세션)**
+
+- 여덟째 검사는 넣지 않는다. 사용자 2026-11-30 "빼". 에이전트는 처음에 "넣는다"를 추천했고, 사용자가 "보안 측면이다? 참고스킬들은?"이라고 물은 뒤 참고 스킬 일곱 개를 검색하고 "뺀다"로 바꿨다. 근거. 보안은 페이지의 `Content-Security-Policy` 줄이 지킨다. 참고 스킬 일곱 개 가운데 이 검사를 하는 곳이 없다(낱말 검색. 파일을 다 읽지는 않았다). 넷은 자기 페이지에 `<script>`를 쓴다(`summarize-pr`, Warp, plannotator, `visual-explainer`). 모델이 이 태그를 쓴다는 증거가 없다. 에이전트가 사용자에게 한 말: S5 평가에서 모델이 실제로 이 태그를 쓰면 그때 넣는다.
+- 이번 세션에 돌려 본 것. 본문에 `<script>`, `<iframe>`, `onclick`을 넣으면 스크립트는 0으로 끝나고 페이지를 쓴다. Chrome은 셋을 모두 막고 `<iframe>` 자리에 높이 154px의 빈 상자가 남는다.
+- `SKILL.md`는 896단어다. 금지 문자열(`${`, `CLAUDE_`, `disable-model-invocation`, `allowed-tools`) 검색 결과가 없다. `description`은 296자, `compatibility`는 90자다(공식 `skills.md`의 한도는 1,536자와 500자. 2026-11-30 받음).
+- `/skill-creator-pro`를 불렀고 세 곳을 따르지 않았다. 인터뷰는 스펙이 답하므로 건너뛰었다. 평가는 S5다. "설명문을 밀어붙이게 쓰라"는 권고는 D17(리뷰 요청에 안 불린다)과 부딪혀 쓰지 않았고, 설명문 끝에 "Not for review verdicts or bug hunting."을 넣었다.
+- 900단어에 맞추려고 `SKILL.md`에서 견본의 주석으로 옮긴 규칙 둘. "`data-head`는 head 커밋이고 `data-base`는 merge base다." "페이지가 스크립트와 외부 자원을 막으므로 이미지는 `data:` 주소여야 한다." 앞의 것은 새 주석이고 뒤의 것은 첫 주석에 붙였다. 견본의 주석은 여덟 개가 됐다. 뺀 규칙은 없다.
+- 에이전트 기본값(사용자에게 묻지 않았다). PR이 없을 때 페이지 파일 이름은 PR 번호 자리에 브랜치 이름을 쓴다. D31은 PR이 있는 경우의 이름만 정했다.
+- 스킬은 스크립트를 "설명할 저장소 안에서, 스킬 폴더의 경로로" 돌리라고 적는다. `open-pr`의 "스킬 폴더에서 돌린다"와 다르다. 코드 줄 대조가 현재 폴더의 git을 부르기 때문이다.
+- 스킬을 실제로 돌려 보지는 않았다. S5에서 한다.
+- `npx skills`는 스킬 이름을 빈칸으로 이어 받는다(`--skill open-pr explain-pr`. `npx skills --help`로 확인). README에 그렇게 적었다.
+
+**S4 결정 대조표 (2026-11-30)**
+
+"SKILL"은 `skills/explain-pr/SKILL.md`, "견본"은 `assets/skeleton.html`, "스크립트"는 `scripts/build-page.mjs`다.
+
+| 결정 | 동작하게 하는 것 |
+| --- | --- |
+| C1, D24 세 에이전트 | 금지 문자열 없음. `compatibility` "Needs git and Node.js 18 or later." 스크립트는 Node 내장 모듈만 쓴다 |
+| C2 판정 없음 | "Give no verdict, approval advice, or bug report." + "A grade sets reading order, not a verdict." (SKILL) |
+| C3, D2 PR에 쓰지 않음 | "Write nothing to the PR." (SKILL) |
+| C4 | 해당 없음 (이 플러그인만 고쳤다) |
+| D1 로컬 HTML 한 장 | 스크립트가 파일 하나를 쓴다. SKILL 5단계 |
+| D3 적히지 않은 결정 | "Include decisions the author wrote down nowhere." (SKILL Decisions) |
+| D4 한 문장 규칙 | "A decision is a choice the reviewer could answer with \"do it differently\". This sentence wins over both lists." + 두 목록 (SKILL Decisions) |
+| D5 이유는 기록에서만 | "Quote a reason only from a record. Do not infer one." + 기록 목록 + "The behavior text says … both confirmed in the code." (SKILL Reasons and sources) |
+| D6 질문 한 줄 | "write one question for the author that points at the code location. Suggest no answer." (SKILL) + 스크립트 다섯째 + 견본 주석 |
+| D7 등급 | 질문 둘, "When unsure, pick the higher grade. Every database migration is High. The grade reason is one sentence." (SKILL Grades) + "Decision list. High first" (SKILL Page) + 스크립트 셋째 |
+| D8 출처 | "The source is `author` when a record states the decision, and `code` when only the code shows it. Never call a `code` decision careless." (SKILL) + 스크립트 넷째 + 견본 주석 |
+| D9 세 층 | "Before and Now", "Decision list", "Areas" 세 줄 (SKILL Page) + 스크립트 첫째, 둘째 |
+| D10 코드 | "Show only the lines that show the decision, inside their enclosing declaration, and fold the rest." + "Leave other changes off the page." (SKILL) + 견본 주석(낮음은 접는다) |
+| D12 프로젝트가 적은 경로 | "any path the project's instruction files (`CLAUDE.md`, `AGENTS.md`) call sensitive" + "a path the project marks as sensitive" (SKILL Grades) |
+| D14, D46 이름 | S1에서 했다. 버전 `0.4.0` |
+| D15 따라가지 않음 | "A second run writes the whole page again." (SKILL) + 견본의 head 커밋 알림 + 스크립트 첫째 |
+| D16 본문을 가리지 않음 | SKILL에 `open-pr`와 섹션 이름이 없다 |
+| D17, D36 | 해당 없음 (S5) |
+| D18, D35 | S0에서 했다 |
+| D19 채팅 한 줄 | "Name each decision with no reason on record, and add \"Write the reason in the PR and run this again, and the question goes away.\"" (SKILL 6단계) |
+| D20 주변 코드 | "the unchanged code a decision depends on" (SKILL 2단계) + "Unchanged code. State a fact about it only when the decision needs it." (SKILL Page) + 견본 주석 + 스크립트 여섯째 |
+| D22 댓글은 싣지 않음 | "Leave review comments off the page." (SKILL Page) |
+| D23 봇 댓글 | "review comments by humans" + "A comment by a bot or an AI reviewer is not a reason." (SKILL) |
+| D25 스타일 고정 | "Use only its class names and data attributes" (SKILL 4단계) + 스크립트 일곱째 + `assets/page.css` |
+| D26 HTML 하나 | SKILL 4단계가 본문 파일 하나만 쓰게 한다 |
+| D27 모으는 스크립트 없음 | SKILL 2단계가 무엇을 읽을지만 적는다 |
+| D28, D37, D44 검사 | "Fix each problem the script prints until it exits 0." (SKILL 5단계) + 스크립트의 일곱 곳 |
+| D29 검수자 없음 | SKILL에 하위 에이전트가 없다 |
+| D30 브라우저 | "With a browser tool, look at the rendered page. Without one, say it was not checked." (SKILL 6단계) + `page.css`의 가로 스크롤과 줄바꿈 |
+| D31 출력 위치 | "`<temporary folder>/explain-pr/<owner>-<repo>-<PR number>.html`" + "Open the page in the browser." + "Give the page path." (SKILL 5, 6단계) |
+| D32 상한 없음 | "Do not cap the number of decisions." (SKILL Decisions) |
+| D33 코드를 나눠 쓰지 않음 | SKILL이 자기 폴더의 파일 둘만 가리킨다 |
+| D34 플랫폼 | "Find the forge from the remote URL. If its CLI is installed and signed in … Otherwise read local git only." (SKILL 2단계) + 견본의 알림 |
+| D38 읽지 않은 파일 | "Done when each changed file is read or noted as not read." + "Name every changed file you did not read." (SKILL) + 견본의 알림 |
+| D39 세 상황 | "Use the PR, MR, or branch the user names, else the open PR of the current branch. With no PR, compare the current branch with the default branch." (SKILL 1단계) + 견본의 알림 |
+| D40, D41 글 모양 | 번호 붙은 단계 여섯 개와 "Done when", 규칙 절 넷, 이유 없는 문장 |
+| D42 900단어 | 896단어 |
+| D43 `references/` 없음 | 폴더가 없다 |
+| D45 견본이 유일한 원본 | "First read `assets/skeleton.html` … follow its comments. Write your own areas, order, and sentences." (SKILL 4단계) + 단위 테스트 셋 |
+| E1 받아 오기만 | "Fetch a commit that is not local. Leave the user's branch and working tree as they are." + "If it prints \"not compared\", fetch that commit and run it again." (SKILL) |
+| E2 언어 | SKILL이 언어를 정하지 않는다 |
+| E3 단위 테스트 | `tests/pr-for-humans/build-page.test.mjs` |
+| E4 | 해당 없음 (S5에서 본다) |
 
 ### S5 — 평가와 설치 확인 (결정 D17, D36)
 
@@ -216,8 +278,18 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 - [ ] PR 세 개의 있음/없음 결과가 이 이슈에 있다. 결과가 같으면 스킬을 다시 생각한다 (D17)
 - [ ] 네 가지 설치에서 `build-page.mjs`가 `assets/page.css`를 찾아 페이지를 썼다 (D45의 추론 확인)
 - [ ] 모델이 견본의 문장이나 배치를 베꼈는지 본 결과가 있다 (D45)
+- [ ] 모델이 본문에 `<script>`, `<iframe>`, 이벤트 속성을 썼는지 본 결과가 있다. 썼으면 여덟째 검사를 사용자에게 다시 묻는다 (S4 결과)
 - [ ] `SKILL.md`가 900단어에 못 들어가 뺀 규칙이 있으면 그 목록이 있다 (D42)
 - [ ] 시험 설치를 지웠다
+
+## 재개 (2026-11-30 다섯 번째 세션 뒤)
+
+**지금 위치 (다섯 번째 세션)**: S4가 끝났다. 남은 것은 S5다. `tests/pr-for-humans/`의 76개가 통과한다. `claude plugin validate .`가 통과한다. 버전은 `0.4.0`이다. `develop`은 푸시하지 않았다.
+
+- **재개 첫 행동**: S5를 시작한다. 호출 확인과 있음/없음 비교는 푸시 없이 할 수 있다(`claude --plugin-dir ./plugins/pr-for-humans`, `docs/reference/gotchas.md`의 "Local plugin copy"). 설치 확인은 `develop`을 푸시해야 하므로 그 전에 사용자에게 알린다.
+- 이번 세션에서 사용자가 답답해한 곳. 상황 보고가 길었다(사용자 "먼소리야", "아 장황하개말하지마"). 답은 한두 문장으로 하고 질문은 하나만 붙인다. 추천을 물으면 추천만 한 줄로 답한다. 질문이 어디서 나왔는지 처음부터 한 줄로 말한다(사용자 "이게 왜나온거냐고 근거나 출처 제시해").
+- 폰 화면 확인은 헤드리스 Chrome의 원격 디버깅으로 했다. 페이지의 보안 정책이 페이지 안 스크립트를 막아도 디버깅 쪽에서 너비를 잴 수 있다. 재는 스크립트는 세션 임시 폴더에 있었고 사라진다.
+- 아래 네 번째 세션의 "재개 첫 행동"(여덟째 검사 질문)은 끝난 일이다. 기록으로 둔다.
 
 ## 재개 (2026-11-30 네 번째 일시 정지)
 
