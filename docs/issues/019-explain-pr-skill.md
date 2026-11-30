@@ -364,10 +364,10 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 - 정한 것. 스크립트의 태그 읽기(`parse`)를 쓰지 않고 본문 글자에서 `<meta`를 찾는다. 넘어간 열 꼴 가운데 여섯은 `parse`가 태그로 읽지 못한다(빈 주석 둘, `--!>`, `<svg><script>`, 짝 없는 따옴표, 닫지 않은 태그). 이 여섯은 `build-page.mjs`의 정규식을 읽고 낸 추론이고, `parse`로 쓴 검사를 돌려 보지는 않았다.
 - 잃는 것. 주석, `<script>`, `<textarea>` 안에 글자로 적은 `<meta`도 실패한다. 이 셋은 페이지를 넘기지 않는다. 오류 줄이 고치는 법(`&lt;meta`로 쓴다)을 말한다.
 - `SKILL.md`와 견본은 바꾸지 않았다(896단어). 5단계가 이미 스크립트가 내는 문제를 0으로 끝날 때까지 고치게 한다. 규칙을 `SKILL.md`에도 적으면 두 곳이 된다(D40 "정확히 반복하는 일은 스크립트에 둔다", D41 "확인할 수 있는 것은 스크립트로 검사한다").
-- 확인. `node --test tests/pr-for-humans/*.test.mjs`가 79개 통과한다(새 테스트 셋. 이름이 `place 8:`로 시작한다). 실패하는 테스트만 담은 커밋 `586d4ae`가 고친 커밋 앞에 있다. 고친 뒤 재현을 다시 돌리면 열 꼴 모두 1로 끝나고 페이지가 없다. S5의 본문 세 개(`.evals/s5/p1-with`, `p2-with`, `p3-with`의 `final-body.html`)는 고친 스크립트에서 0으로 끝난다. 세 본문에 `<meta`가 없다. `claude plugin validate .`가 통과한다.
+- 확인. `node --test tests/pr-for-humans/*.test.mjs`가 79개 통과한다(새 테스트 셋. 이름이 `place 8:`로 시작한다). 실패하는 테스트만 담은 커밋 `586d4ae`가 고친 커밋 앞에 있다. 고친 뒤 재현을 다시 돌리면 열 꼴 모두 1로 끝나고 페이지가 없다. S5의 본문 세 개(`.evals/s5/p1-with`, `p2-with`, `p3-with`의 `final-body.html`)는 고친 스크립트에서 0으로 끝난다. 세 본문에 `<meta`가 없다. `claude plugin validate .`가 통과한다. `plugin.json`과 `marketplace.json`의 `description`도 "eight places"로 고쳤다.
 - 하지 않은 것. 스킬을 모델로 다시 돌리지 않았다. 모델이 `[meta]` 줄을 보고 고치는 것은 보지 못했다.
 - 본 것. 고치지 않았다. `<!--><style>…</style>-->`를 본문에 넣으면 일곱째 검사를 통과한다(스크립트가 0으로 끝난다, 측정). 여덟째와 같은 태그 읽기의 틈이다. Chrome이 그 스타일을 실제로 적용하는지는 보지 않았다. 사용자가 받은 것은 `<meta>`뿐이라 그대로 뒀다.
-- 다시 돌리는 법. `sh plugins/pr-for-humans/.evals/meta/repro.sh <build-page.mjs> <skeleton.html> <빈 폴더>`. 그 폴더에 `target.html`을 먼저 복사한다. `.evals/`는 git이 추적하지 않는다.
+- 다시 돌리는 법. `sh plugins/pr-for-humans/.evals/meta/repro.sh <build-page.mjs> <skeleton.html> <빈 폴더>`. 세 경로는 절대 경로로 준다. 상대 경로를 주면 Chrome이 페이지를 열지 못해 모든 꼴이 "stayed"로 나온다. 그 폴더에 `target.html`을 먼저 복사한다. `.evals/`는 git이 추적하지 않는다.
 
 ## 재개 (2026-11-30 일곱 번째 세션)
 
