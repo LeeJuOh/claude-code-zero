@@ -47,7 +47,7 @@ This plugin was named `one-minute-pr` before 0.3.0. If you installed it under th
 
 | Section | Content |
 |---|---|
-| Why | The problem and the approach, in one to three sentences |
+| Why | The problem and the approach, in one to three sentences, with a link to the ticket, issue, or spec when there is one |
 | What changed | The changed contracts, data structures, settings, or flows, as a focused `diff`, a full code example tagged with its language, or a flow diagram |
 | Scope | What the change covers and what it leaves out. Always present |
 | Tradeoffs | Rejected alternatives a reviewer would ask about |
