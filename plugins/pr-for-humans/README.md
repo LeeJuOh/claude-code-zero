@@ -87,4 +87,4 @@ Before the page is written, a bundled script checks it in seven places. The head
 
 When a decision has no reason on record, the reply names it. If the author writes the reason in the PR, the next run quotes it and drops the question.
 
-The skill gives no verdict and does not look for bugs. It does not write to the PR. The page does not follow the PR, so run the skill again after new commits. The page lives in a temporary folder and can disappear on restart. It works with any forge whose CLI you are signed in to, and with local git alone when there is none.
+The skill gives no verdict and does not look for bugs. It does not write to the PR. The page does not follow the PR, so run the skill again after new commits. The page lives in a temporary folder and can disappear on restart. It reads the PR with your forge CLI, such as `gh` or `glab`, and falls back to local git alone when there is none.

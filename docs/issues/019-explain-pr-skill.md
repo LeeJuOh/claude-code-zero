@@ -210,7 +210,7 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 - `SKILL.md`는 896단어다. 금지 문자열(`${`, `CLAUDE_`, `disable-model-invocation`, `allowed-tools`) 검색 결과가 없다. `description`은 296자, `compatibility`는 90자다(공식 `skills.md`의 한도는 1,536자와 500자. 2026-11-30 받음).
 - `/skill-creator-pro`를 불렀고 세 곳을 따르지 않았다. 인터뷰는 스펙이 답하므로 건너뛰었다. 평가는 S5다. "설명문을 밀어붙이게 쓰라"는 권고는 D17(리뷰 요청에 안 불린다)과 부딪혀 쓰지 않았고, 설명문 끝에 "Not for review verdicts or bug hunting."을 넣었다.
 - 900단어에 맞추려고 `SKILL.md`에서 견본의 주석으로 옮긴 규칙 둘. "`data-head`는 head 커밋이고 `data-base`는 merge base다." "페이지가 스크립트와 외부 자원을 막으므로 이미지는 `data:` 주소여야 한다." 앞의 것은 새 주석이고 뒤의 것은 첫 주석에 붙였다. 견본의 주석은 여덟 개가 됐다. 뺀 규칙은 없다.
-- 에이전트 기본값(사용자에게 묻지 않았다). PR이 없을 때 페이지 파일 이름은 PR 번호 자리에 브랜치 이름을 쓴다. D31은 PR이 있는 경우의 이름만 정했다.
+- 에이전트 기본값(사용자에게 묻지 않았다). PR이 없을 때 페이지 파일 이름은 PR 번호 자리에 브랜치 이름을 쓴다. D31은 PR이 있는 경우의 이름만 정했다. 스펙에 E5로 적었다.
 - 스킬은 스크립트를 "설명할 저장소 안에서, 스킬 폴더의 경로로" 돌리라고 적는다. `open-pr`의 "스킬 폴더에서 돌린다"와 다르다. 코드 줄 대조가 현재 폴더의 git을 부르기 때문이다.
 - 스킬을 실제로 돌려 보지는 않았다. S5에서 한다.
 - `npx skills`는 스킬 이름을 빈칸으로 이어 받는다(`--skill open-pr explain-pr`. `npx skills --help`로 확인). README에 그렇게 적었다.
@@ -234,6 +234,7 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 | D8 출처 | "The source is `author` when a record states the decision, and `code` when only the code shows it. Never call a `code` decision careless." (SKILL) + 스크립트 넷째 + 견본 주석 |
 | D9 세 층 | "Before and Now", "Decision list", "Areas" 세 줄 (SKILL Page) + 스크립트 첫째, 둘째 |
 | D10 코드 | "Show only the lines that show the decision, inside their enclosing declaration, and fold the rest." + "Leave other changes off the page." (SKILL) + 견본 주석(낮음은 접는다) |
+| D11, D13, D21 | 해당 없음. D22가 D11과 D21을 되돌렸고 D34가 D13을 넓혔다 |
 | D12 프로젝트가 적은 경로 | "any path the project's instruction files (`CLAUDE.md`, `AGENTS.md`) call sensitive" + "a path the project marks as sensitive" (SKILL Grades) |
 | D14, D46 이름 | S1에서 했다. 버전 `0.4.0` |
 | D15 따라가지 않음 | "A second run writes the whole page again." (SKILL) + 견본의 head 커밋 알림 + 스크립트 첫째 |
@@ -264,6 +265,7 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 | E2 언어 | SKILL이 언어를 정하지 않는다 |
 | E3 단위 테스트 | `tests/pr-for-humans/build-page.test.mjs` |
 | E4 | 해당 없음 (S5에서 본다) |
+| E5 PR이 없을 때 파일 이름 | "with the branch name as the number when there is no PR" (SKILL 5단계) |
 
 ### S5 — 평가와 설치 확인 (결정 D17, D36)
 
@@ -387,7 +389,7 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 - 본문의 `class="commit"` 줄에 `data-head`(PR의 head)와 `data-base`(merge base)를 적는다. 뺀 줄은 merge base의 줄 번호를 쓴다.
 - 종료 코드 0이어도 `note, N code lines not compared`가 나오면 그 커밋을 받아 온 뒤 다시 돌린다(E1).
 - 보안 정책 줄 때문에 외부 이미지는 뜨지 않는다. 이미지는 `data:` 주소만 된다.
-- `assets/skeleton.html`의 HTML 주석 일곱 개가 규칙을 말한다(쓰는 법, 알림 줄, 출처, 뺀 줄, 주변 코드, 낮음 카드, 이유와 질문). `SKILL.md`에 같은 규칙을 쓰면 두 곳이 된다. 한쪽만 남긴다(D45).
+- `assets/skeleton.html`의 HTML 주석 일곱 개가 규칙을 말한다(쓰는 법, 알림 줄, 출처, 뺀 줄, 주변 코드, 낮음 카드, 이유와 질문). S4에서 여덟 개가 됐다(커밋 해시의 뜻을 더했다). `SKILL.md`에 같은 규칙을 쓰면 두 곳이 된다. 한쪽만 남긴다(D45).
 - 견본은 영어다. 페이지의 언어는 정하지 않았다(E2). 스크립트는 글자를 읽지 않는다.
 
 **주의할 점**
