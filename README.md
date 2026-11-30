@@ -2,12 +2,10 @@
 
 [English](README.md) | [한국어](README.ko.md)
 
-> A plugin marketplace for the human side of working with coding agents.
+> Personal plugins and skills I built from what I needed while using coding agents.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Claude Code Plugin Marketplace](https://img.shields.io/badge/Claude_Code-Plugin_Marketplace-orange)](https://github.com/LeeJuOh/claude-code-zero)
-
-Coding agents write changes faster than humans can read them, yet direction and final approval still stay with you. This marketplace collects the plugins I built while working in Claude Code to verify agent output, keep parallel sessions safe, and make large changes easier to judge.
+[![Agent Plugins & Skills](https://img.shields.io/badge/Agent-Plugins_%26_Skills-orange)](https://github.com/LeeJuOh/claude-code-zero)
 
 https://github.com/user-attachments/assets/ed8ac080-06c1-41f3-a70d-1800d3fa5713
 
@@ -17,7 +15,7 @@ https://github.com/user-attachments/assets/ed8ac080-06c1-41f3-a70d-1800d3fa5713
 
 Long agent-written pull requests and merge requests hide what needs human judgment. `open-pr` writes a short description covering why the change exists, what it affects, how to undo it, and what was checked. `explain-pr` collects the decisions made in the change beside the code that shows them, on one local page.
 
-Skills · `open-pr` · `explain-pr`
+Skills · `open-pr` · `explain-pr` (Claude Code, Codex, and Antigravity)
 
 ### [codex-advisor](plugins/codex-advisor/README.md)
 
@@ -100,6 +98,8 @@ To install skills without plugin hooks or agents, run the [skills CLI](https://g
 ```shell
 npx skills add LeeJuOh/claude-code-zero
 ```
+
+Plugins that also support Codex or Antigravity include those install commands in their own README.
 
 ## Manage installed plugins
 
