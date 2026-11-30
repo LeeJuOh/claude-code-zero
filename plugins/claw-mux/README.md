@@ -1,51 +1,49 @@
 # claw-mux
 
-Give Claude Code full control of the terminal environment through cmux — execute commands in other panes, read their output, split layouts, automate browsers, and report progress.
+> Control other cmux panes, split layouts, embedded browser tabs, Markdown panels, and sidebar status from Claude Code.
 
-## Why
+## Why you need it
 
-Claude Code can only control the terminal it's running in. It can't start a server in one pane and read its logs from another. It can't run E2E tests while monitoring a dev server. It can't spin up a second Claude Code instance and feed it tasks.
+By default, Claude Code can control only the terminal pane it runs in. It cannot start a dev server in one pane while running tests and reading logs in another, or drive an embedded browser beside your terminal.
 
-cmux exposes all of this through a CLI: `send` commands to any pane, `read-screen` to get output back, `new-split` to create layouts, `browser open` for embedded web automation. Without this plugin, Claude Code doesn't know any of it exists.
+`cmux` exposes pane control, browser automation, Markdown preview, and sidebar progress indicators through a CLI. `claw-mux` teaches Claude Code how to use those commands so you can watch every pane live from `cmux`. Outside `cmux`, these features are unavailable and existing tools continue working normally.
 
-With claw-mux installed, Claude Code will:
-- Send commands to other panes and read their output (`send`, `read-screen`)
-- Synchronize completion with `cmux wait-for` signals or the bundled `poll-screen.sh` helper — no more fixed sleeps
-- Start servers, monitor logs, run builds across split panes
-- Automate the embedded WKWebView with a snapshot/ref workflow (no Chrome extension) using ready-to-use templates (`form-automation`, `authenticated-session`, `capture-workflow`)
-- Display plans and documentation in a live-reloading markdown panel
-- Report progress via three sidebar primitives: status pills (`set-status`), progress bars (`set-progress`), and leveled logs (`log`)
+## Quick start
 
-The human watches from cmux, seeing every pane Claude Code is orchestrating. Outside cmux, these features are unavailable — existing tools continue working as before.
+### Prerequisites
 
-> **WKWebView limits.** cmux's embedded browser cannot set a custom viewport, run offline/throttled, capture traces, or mock the network. For those cases use Chrome MCP instead.
+- [cmux](https://github.com/manaflow-ai/cmux/releases/latest) (macOS terminal)
+- `cmux` CLI available on `PATH` (`/usr/local/bin/cmux`)
 
-## Quick Start
+### Install and run
+
+Install the plugin in Claude Code, then launch Claude Code inside a `cmux` terminal.
 
 ```shell
 /plugin install claw-mux@claude-code-zero
 ```
 
-Run Claude Code inside a cmux terminal — it automatically uses cmux-native features.
+Claude Code automatically uses `cmux` pane and browser capabilities when appropriate. Invoke `cmux-markdown` directly when you want to preview a Markdown file in a `cmux` panel.
 
 ## Skills
 
-| Skill | Invocation | Description |
-|-------|------------|-------------|
-| `claw-mux` | auto-trigger | Topology control (`send`, `read-screen`, `new-split`, `wait-for`), completion-detection patterns, sidebar primitives (status pills / progress bars / leveled logs), notifications |
-| `cmux-browser` | auto-trigger | WKWebView browser automation with snapshot/ref workflow; ships `form-automation`, `authenticated-session`, and `capture-workflow` templates |
-| `cmux-markdown` | on request | Markdown viewer with live reload. Model-invocation disabled — ask Claude to open a file or invoke the skill by name |
+| Skill | Invocation | What it does |
+| --- | --- | --- |
+| `claw-mux` | Auto or slash | Send commands to other panes, read pane output, split layouts, wait for completion signals instead of fixed sleeps, and update sidebar status pills, progress bars, logs, and notifications. |
+| `cmux-browser` | Auto or slash | Automate the embedded WKWebView browser with snapshot and ref locators, using bundled templates for forms, authenticated sessions, and captures. |
+| `cmux-markdown` | Slash only | Open a Markdown file in a live-reloading `cmux` panel. |
 
-## Coexistence
+## Environment behavior and limits
 
-| Feature | In cmux | Outside cmux |
-|---------|---------|--------------|
-| Browser automation | cmux embedded browser | N/A (use other tools) |
-| Markdown viewing | cmux native panel | N/A (use other tools) |
-| Pane management | cmux CLI | N/A |
-| Notifications | cmux notify | N/A |
+| Capability | Inside cmux | Outside cmux |
+| --- | --- | --- |
+| Pane management | `cmux` CLI | Unavailable |
+| Browser automation | `cmux` embedded browser | Unavailable (use another browser tool) |
+| Markdown viewing | `cmux` native panel | Unavailable (use another viewer) |
+| Notifications | `cmux notify` | Unavailable |
 
-## Prerequisites
+`cmux` uses an embedded WKWebView browser, which cannot set a custom viewport, run offline or throttled, capture traces, or mock network requests. Use Chrome MCP when you need those controls.
 
-- cmux (macOS terminal) — [download](https://github.com/manaflow-ai/cmux/releases/latest)
-- cmux CLI in PATH (`/usr/local/bin/cmux`)
+## License
+
+MIT

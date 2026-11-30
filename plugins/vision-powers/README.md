@@ -1,104 +1,102 @@
 # vision-powers
 
-> Understand a change, plugin, or document through diagrams and an annotated report.
+> Turn a git diff, plugin, or Markdown document into an annotated report with diagrams.
 
-## Why
+## Why you need it
 
-A diff can show you a changed function without showing the caller that depends on it. Before you judge the patch, `diff-visual` introduces the surrounding system, draws the relationships, and walks through the changed code. Geoffrey Litt's [explain-diff](https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524) illustrates this approach.
+A raw diff shows changed lines without showing the callers and data flows around them. Reading twelve changed files in order still leaves you guessing what the change actually does.
 
-Use an HTML report when the reader needs to explore a diagram. Choose Markdown when the explanation belongs in a PR or chat. For examples of what a diagram can show alongside code, see Thariq Shihipar's [The unreasonable effectiveness of HTML](https://thariqs.github.io/html-effectiveness/).
+`diff-visual` introduces the surrounding system first, draws the relationships, and walks through the changed code before you judge the patch. Geoffrey Litt's [explain-diff](https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524) illustrates this pattern. Choose an HTML report when you want to explore diagrams interactively, or Markdown when the explanation belongs in a PR or chat. For examples of annotated HTML beside code, see Thariq Shihipar's [The unreasonable effectiveness of HTML](https://thariqs.github.io/html-effectiveness/).
 
-## Features
+## Quick start
 
-| Skill | Description |
-|-------|-------------|
-| `plugin-visual` | Claude Code plugin deep analysis — 2 specialized agents, security audit, environment fit diagnosis, skill design quality, architecture diagrams. Supports local paths, installed plugins, and GitHub URLs |
-| `diff-visual` | Catch up on a change before you review it — background on the system it lands in, the idea behind it, a literate walkthrough of the real (extraction-grounded) code, and a five-question quiz to check you actually got it. Reads *before* judgement — it never says whether the change is good |
-| `doc-visual` | Visualize any markdown document (research, spec, RFC, ADR, design doc) as a diagram-enhanced HTML or markdown report with Mermaid diagrams matched to section intent |
-| `fact-check` | Verify document accuracy against the actual codebase and git history — corrects claims in place and, when the target is a published Artifact, republishes the fix to the same claude.ai link |
-| `report-manager` | List, open, delete, search, and refine generated reports — surfaces stored Artifact URLs and republishes a refined report to the same claude.ai link, even across sessions |
-
-## diff-visual — catch up before you review
-
-Your agent wrote the code. So did your teammate's agent. Which means the thing every diff tool
-quietly assumes — that you already know the system the change lands in — isn't true anymore. You
-open the PR, you read twelve changed files, and you still can't say what the change *is*, let alone
-whether it's right. Reviewing from that position isn't review; it's guessing.
-
-`diff-visual` catches you up first. It reads the code around the change, not just the change, and
-hands you the four things you need before an opinion is worth having.
-
-```
-visualize diff HEAD                    # your agent just finished — read this before you push
-visualize diff #142                    # a teammate's PR — read this before you judge it
-visualize diff main...feature-auth     # a branch
-visualize diff HEAD --format md        # terminal / PR description, quiz answers folded
-visualize diff HEAD --lang ko          # prose and quiz in Korean, code and paths untouched
-```
-
-| Section | What you get |
-|---|---|
-| **Background** | The world before the change — the subsystem first (folded away once you know it), then the exact code the change touches |
-| **Intuition** | The idea in a paragraph, one worked example small enough to trace by hand, and before/after flow diagrams carrying that example's real data. Every node and arrow is named from code the report actually verified, so a box on the picture is a thing that exists in the tree — and what the change deleted stays on the diagram as a dotted ghost |
-| **Code** | The change walked in the order it makes sense, not file by file. Every snippet is lifted from git by a script, never retyped — a wrong snippet would teach you a wrong system. Full diff folded at the bottom |
-| **Quiz** | Five questions you can only answer if you actually followed it. Click an option and it tells you why each one is or isn't the case |
-
-**When to run it.** Right after your agent finishes and before you push. And before you form an
-opinion on someone else's PR. The quiz is a speed regulator, not a gate — nothing blocks a push;
-"don't send it until I can pass" is a rule you keep, not one the tool enforces.
-
-**What it won't tell you.** Whether the change is good. There's no verdict anywhere in the report —
-not in the prose, not in the diagram captions. A new dependency cycle gets a ⚠️ on the picture and
-no sentence about it. Judgement is yours, or `/code-review`'s, once you're caught up.
-
-## Install
+Install the plugin in Claude Code.
 
 ```shell
 /plugin install vision-powers@claude-code-zero
 ```
 
-## Usage
+Run any skill in plain words, or invoke `/fact-check` by slash command.
 
-```
-analyze ./plugins/my-plugin                               # full wiki → claude.ai Artifact (default)
-analyze ./plugins/my-plugin --local                       # HTML → local design-system wiki + Mermaid
-analyze claude-code-zero/my-plugin                        # installed plugin by name
-analyze https://github.com/org/repo/tree/main/plugins/x   # GitHub subpath URL
-analyze ./plugins/my-plugin --mode security               # security-only pass
-analyze ./plugins/my-plugin --mode overview               # lightweight overview
-visualize diff HEAD                                       # HTML → claude.ai Artifact (default)
-visualize diff HEAD --local                               # HTML → local design-system dashboard + Mermaid
-visualize diff HEAD --format md                           # inline markdown for PR/chat
-doc-visual ./docs/research/xxx.md                         # HTML → claude.ai Artifact (default)
-doc-visual ./docs/research/xxx.md --local                 # HTML → local design-system file + Mermaid
-doc-visual ./docs/spec.md --format md                     # inline markdown
-fact-check the last report                                # verify accuracy
-list reports                                              # manage reports
-refine section 3 of the last report                       # targeted re-render of one section
-analyze ./plugins/my-plugin --lang ko                     # output in Korean (ISO code)
+```text
+visualize diff HEAD
+visualize diff #142 --lang ko
+analyze ./plugins/my-plugin --mode security
+doc-visual ./docs/spec.md --format md
+/fact-check
+list reports
 ```
 
-**Output formats.** Every report skill accepts `--format html` (default) or `--format md`. HTML reports go to `${CLAUDE_PLUGIN_DATA}/reports/` and include zoom, pan, fullscreen, and PNG export. Markdown reports are delivered in the chat response — suitable for pasting into PR descriptions, Slack, or any non-browser context — and a copy is saved to the same reports directory, so `report-manager` can list, search, and refine them later.
+## Skills
 
-**Artifact publishing — the default for HTML.** On a capable account, `doc-visual`, `diff-visual`, and `plugin-visual` (`analyze` mode) publish HTML reports as a claude.ai link out of the box — no flag. Add `--local` (or say "keep it local") to get a local design-system + Mermaid file instead — reach for it when you need an analytical chart type the Artifact channel degrades to a table, or Mermaid's zoom/pan/PNG export:
+| Skill | Invocation | What it does |
+| --- | --- | --- |
+| `diff-visual` | Auto or slash | Explain a commit, branch, or PR with system background, diagrams, a code walkthrough, and a five-question quiz. |
+| `plugin-visual` | Auto or slash | Audit a Claude Code plugin (local path, installed plugin name, or GitHub URL) for security, environment fit, skill quality, and architecture. |
+| `doc-visual` | Auto or slash | Turn any Markdown document (spec, RFC, ADR, research note) into an HTML or Markdown report with Mermaid diagrams per section. |
+| `fact-check` | Slash only (`/fact-check`) | Check claims in a report or document against the codebase and git history, fix inaccuracies in place, and republish if the target is a published Artifact. |
+| `report-manager` | Auto or slash | List, open, delete, search, and refine saved reports, including republishing updates to the same Artifact link. |
 
-| Format | Channel | Rendering |
-|---|---|---|
-| **html** — capable account | **claude.ai Artifact** (default) | built-in Artifact design |
-| **html** — `--local` / non-capable | local file | our design-system + Mermaid |
-| **md** | chat/PR text + saved copy; Artifact on request | design-system + Mermaid fences |
+## What `diff-visual` includes
 
-Design on the Artifact channel is delegated to Claude's built-in Artifact renderer, so the look differs from local reports. Markdown stays local by default — claude.ai's renderer can't draw Mermaid, so `--format md` is delivered in chat and saved. Ask to publish it (`--artifact`, or "publish it as a link") and it goes to an Artifact as-is, with diagrams left as fenced code. A non-capable session (API-key/CI/org policy) auto-degrades to the local file with a one-line notice. Sharing a claude.ai link is limited to members of your Team/Enterprise organization; on Pro/Max the URL is private to you, and getting a report to someone outside your organization means the local `.html` file (`--local`). Want local as your standing default? Tell Claude to set `artifact` to `false` in config — a `--artifact` flag or natural-language request for one run still overrides it.
+Run `diff-visual` right after an agent finishes a change (before you push) or before you review a teammate's PR.
 
-**Multi-language output.** Every visual skill accepts `--lang <ISO code>` (e.g., `ko`, `ja`, `es`). Without the flag, output language is detected from the user message.
+```text
+visualize diff HEAD                    # review your agent's work before pushing
+visualize diff #142                    # understand a PR before judging it
+visualize diff main...feature-auth     # compare two branches
+visualize diff HEAD --format md        # Markdown for PRs or chat, with quiz answers folded
+visualize diff HEAD --lang ko          # prose and quiz in Korean, code and paths untouched
+```
 
-**Scope breadth.** `plugin-visual` resolves local paths, installed plugin names (via cache lookup), GitHub repository root URLs, and GitHub `/tree/<branch>/<subpath>` URLs — a single skill covers "my local plugin", "a plugin I installed from the marketplace", and "that monorepo folder on GitHub".
+Each `diff-visual` report has four sections.
 
-**Analysis modes.** `plugin-visual` supports `--mode analyze` (default, full), `--mode security` (security-only), and `--mode overview` (lightweight). Each mode runs a short Intent Check to confirm audience and focus before generating.
+| Section | Content |
+| --- | --- |
+| **Background** | The subsystem the change lands in (folded once you know it) and the exact code the change touches. |
+| **Intuition** | The core idea in one paragraph, one small worked example, and before-and-after diagrams carrying real data. Every box names a verified symbol in the tree, and deleted elements remain as dotted ghosts. |
+| **Code** | The change walked in logical reading order rather than alphabetical file order. Scripts extract every snippet directly from git instead of retyping it. The full diff sits folded at the bottom. |
+| **Quiz** | Five questions that test whether you followed the change, with explanations for each option. |
 
-**Visual self-audit.** After the content gate passes, the skill renders the HTML to a PNG, reads it back, and checks density, hierarchy, Mermaid rendering, and overflow — then fixes and re-renders (up to twice) before handing the report over. A report isn't done until it's been looked at. Needs a local Chrome or Chromium (`CHROME_BIN` overrides discovery); without one, the audit is skipped with a warning and the report is still delivered.
+`diff-visual` gives no verdict and does not block a push. When it spots a new dependency cycle, it marks the diagram without judging whether the change is good. Review judgment stays with you or a code-review tool.
 
-**Refinement loop.** After reading a report, run `/report-manager refine` and name the sections to change — only those sections are re-generated.
+## Output channels and options
+
+Every report skill accepts `--format html` (default) or `--format md`, and `--lang <ISO code>` (such as `ko`, `ja`, or `es`). Without `--lang`, the output matches your message language.
+
+| Format and account | Delivery channel | Rendering |
+| --- | --- | --- |
+| `html` on a capable account (default) | claude.ai Artifact link | Claude built-in Artifact renderer |
+| `html` with `--local`, or non-capable session | Local file in `${CLAUDE_PLUGIN_DATA}/reports/` | Local HTML with Mermaid zoom, pan, fullscreen, and PNG export |
+| `md` | Chat reply plus saved copy in `${CLAUDE_PLUGIN_DATA}/reports/` | Markdown with Mermaid code fences |
+
+Keep these delivery rules in mind:
+
+- **Choosing local HTML.** Pass `--local` (or ask to keep it local) when you need Mermaid zoom, pan, PNG export, or chart types that Artifacts convert to tables. To make local files your default, tell Claude to set `artifact` to `false` in config. You can still publish one run with `--artifact`.
+- **Sharing limits.** On Pro and Max accounts, claude.ai Artifact links are private to you. On Team and Enterprise accounts, sharing stays inside your organization. Send the local `.html` file (`--local`) when sharing outside your organization.
+- **Markdown and Artifacts.** Because claude.ai Artifacts do not render Mermaid diagrams inside Markdown, `--format md` stays in chat by default. Pass `--artifact` to publish the raw Markdown with fenced code blocks anyway.
+- **Non-capable sessions.** API-key, CI, and restricted org sessions fall back to local HTML automatically with a one-line notice.
+
+### Plugin analysis options
+
+`plugin-visual` accepts local paths, installed plugin names, GitHub repository URLs, and GitHub `/tree/<branch>/<subpath>` URLs.
+
+```text
+analyze ./plugins/my-plugin
+analyze ./plugins/my-plugin --local
+analyze claude-code-zero/my-plugin
+analyze https://github.com/org/repo/tree/main/plugins/x
+analyze ./plugins/my-plugin --mode security
+analyze ./plugins/my-plugin --mode overview
+```
+
+Available modes are `--mode analyze` (default, full report), `--mode security` (security audit only), and `--mode overview` (short summary). Each mode confirms your audience and focus before generating the report.
+
+### Visual self-audit and refinement
+
+When local Chrome or Chromium is installed (`CHROME_BIN` overrides discovery), report skills render local HTML reports to PNG, inspect layout density, hierarchy, Mermaid rendering, and overflow, and fix issues up to twice before delivery. Without Chrome, the audit skips with a warning and still delivers the report.
+
+To revise part of an existing report without regenerating the whole file, ask to refine specific sections (for example, `refine section 3 of the last report` or `/report-manager refine`).
 
 ## License
 

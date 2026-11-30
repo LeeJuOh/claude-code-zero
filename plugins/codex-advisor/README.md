@@ -1,122 +1,97 @@
 # codex-advisor
 
-> Get a second code review from Codex and see which findings the code supports.
+> Get a second review from Codex and verify which findings the code supports.
 
-## Why
+## Why you need it
 
-An author knows what a patch was meant to do. A reviewer needs to check what it actually does. A second model can spot an assumption the author missed, but it can also point to a line that does not support its claim.
+An author knows what a patch was meant to do, so reviewing your own work misses hidden assumptions. A second model brings another view, yet any model can cite lines that do not support its claim.
 
-With `/codex-review`, Codex examines the change. A fresh verifier reads its findings and checks the evidence without the author's conversation. The report tells you which findings to act on, which to dispute, and which still need evidence.
+With `/codex-review`, Codex inspects the change. A script checks every cited `file:line` against the repository, and a fresh verifier without your conversation checks the remaining findings against the code. The report separates claims backed by evidence from disputed or uncited ones before you act.
 
-## What you get
+## Quick start
 
-- **A second opinion you can trust** — Codex reviews your code, verifies your plans, or researches for you; a separate verifier subagent then checks what Codex returns against the evidence. You get the cross-model check *and* a guardrail against Codex's confident hallucinations.
-- **Six-label classification**, from three deciders that can't cover for each other — the Verifier assigns Agreed / Disputed / Nuanced / Unverifiable, and the citation script assigns False Positive and Uncited before any Verifier runs, so hallucinated `file:line` citations are caught by code rather than by judgement.
-- **Independence enforced on both sides** — the Verifier *can't read* this conversation, because it's a fresh subagent (`agents/verifier.md`) rather than a fork; and the session *can't write* to it, because a PreToolUse hook (`hooks/verifier-payload.mjs`) throws away the launch prompt and substitutes the hash-checked payload a script wrote. Neither side rests on the main session choosing to behave.
-- **Background-resilient** — long jobs survive Bash's tool timeout via background launch + `status --wait` (`scripts/codex-task.sh`). `/codex-result <job-id>` fetches the stored output even after the session that started it is gone.
-- **Every call persists** to `${CLAUDE_PLUGIN_DATA}/reviews/<type>-<timestamp>.md`. Failures save to `<type>-<timestamp>-failed.md` with a categorized error.
-- **10 skills**, works with the Official Codex plugin hidden — `/codex-result`, `/codex-status`, `/codex-cancel`, `/codex-transfer` call the companion script directly.
+### Prerequisites
 
-## Install
+- [Official Codex plugin](https://github.com/openai/codex-plugin-cc) (`codex@openai-codex`) v1.0.4 or later. `/codex-transfer` requires v1.0.5 or later.
+- [OpenAI Codex CLI](https://github.com/openai/codex), installed and authenticated.
 
-```shell
-/plugin install codex-advisor@claude-code-zero
-```
+### Install and run
 
-## Quick Start
+Run these commands in Claude Code.
 
 ```shell
-# 1. Install the Official Codex plugin — required (provides companion.mjs)
+# 1. Install and verify the Official Codex plugin (required)
 /plugin install codex@openai-codex
-/codex:setup                          # one-time auth + Codex CLI check
+/codex:setup
 
 # 2. Install codex-advisor
 /plugin install codex-advisor@claude-code-zero
 
-# 3. (optional) Hide the Official plugin's /codex:* slash menu so only our
-#    /codex-* commands are visible. The companion script stays on disk and
-#    we keep calling it directly.
+# 3. Optional: hide the Official /codex:* menu so only /codex-* commands appear
 /plugin disable codex@openai-codex
 
-# 4. Configure defaults (optional — every skill can also override on the fly)
+# 4. Optional: set default model and reasoning effort
 /codex-setup --model gpt-5.6-sol --effort high
 
-# 5. Use
-/codex-review                          # review + double-check
-/codex-adversarial check auth flow     # skeptical review with focus text
-/codex-rescue implement rate limiter   # delegate a task + review the diff
-/codex-verify docs/plan.md             # plan review + PASS/FAIL verdict
-/codex-research GraphQL vs tRPC 2026   # deep-dive + independent verification
-/codex-status                          # who's running, what's stored
-/codex-result <job-id>                 # fetch final output of a job
-/codex-cancel <job-id>                 # stop a runaway task
-/codex-transfer                        # hand this whole session off to Codex
+# 5. Run a review
+/codex-review
 ```
+
+Disabling `codex@openai-codex` only hides its slash menu. The companion files stay on disk, and `codex-advisor` continues to call them directly, including `/codex-transfer`.
 
 ## Commands
 
-| Command | Description |
-|---------|-------------|
-| `/codex-setup` | Preflight (CLI, auth, Official plugin) + `config.toml` editor |
-| `/codex-review` | Code review + double-check |
-| `/codex-adversarial` | Adversarial (skeptical) review + focus text |
-| `/codex-rescue` | Task delegation (structured, preview-approved prompt) + diff review |
-| `/codex-verify` | Document/plan verification, PASS/FAIL verdict |
-| `/codex-research` | Deep-dive research, independently verified |
-| `/codex-status` | Active + recent Codex jobs plus saved reports |
-| `/codex-result` | Final stored output of a completed job |
-| `/codex-cancel` | Cancel an active background job |
-| `/codex-transfer` | Move the current session into a resumable Codex thread |
+| Command | Invocation | What it does |
+| --- | --- | --- |
+| `/codex-review` | Auto or slash | Review code changes and verify each finding against the codebase. |
+| `/codex-adversarial` | Auto or slash | Run a skeptical review with optional focus text, then verify findings. |
+| `/codex-rescue` | Auto or slash | Delegate a task to Codex with a preview-approved prompt, then review the resulting diff. |
+| `/codex-verify` | Auto or slash | Verify a plan or document and return a PASS or FAIL verdict. |
+| `/codex-research` | Auto or slash | Run deep research through Codex and verify the claims independently. |
+| `/codex-setup` | Slash only | Check Codex CLI, authentication, and the Official plugin, or update `config.toml` defaults. |
+| `/codex-status` | Slash only | Show active jobs, recent jobs, and saved reports. |
+| `/codex-result` | Slash only | Read the stored output of a completed job by job ID. |
+| `/codex-cancel` | Slash only | Stop an active background job. |
+| `/codex-transfer` | Slash only | Hand the current session off to a resumable Codex thread. |
 
-Claude starts review, adversarial, rescue, verify and research on its own when you ask in words. The other five run only when you type the command.
+Claude starts the first five skills automatically when you ask in plain words. The other five run only when you type the slash command.
 
-## Transfer vs rescue
+## Rescue vs transfer
 
-Easy to conflate — they're opposites. **Rescue** is a subcontractor: Codex does one task, Claude reads the diff, Claude keeps the wheel. **Transfer** is emigration: the whole conversation moves to Codex (`codex resume <id>`) and Claude's part in it ends — there's no diff to review because nothing comes back.
+`/codex-rescue` delegates one task to Codex while you stay in Claude Code. Codex edits the files, Claude reads the diff, and you keep control of the session.
 
-## Model & effort
+`/codex-transfer` moves the entire conversation to Codex (`codex resume <id>`). Claude's part in the session ends, and nothing comes back to review.
 
-**Every skill that sends Codex a prompt accepts `--model <slug>` and `--effort <level>`** (review, adversarial, rescue, verify, research; setup sets the persistent defaults). Job-management skills (status, result, cancel) and transfer have no model turn to steer. The flags route through `scripts/apply-codex-config.py` and update `config.toml` in `$CODEX_HOME` (default `~/.codex`) before the Codex CLI runs. Two reasons:
+## How verification works
 
-1. **`--effort` is not a registered review/adversarial flag.** The companion's `handleReviewCommand` accepts `--base`, `--scope`, `--model`, `--cwd` only. Passing `--effort` directly would turn it into focus text. Only the `model_reasoning_effort` key in `config.toml` reaches the review code path.
-2. **Consistency + persistence.** `--model` IS honored as a flag in companion 1.0.4+, but routing it through `config.toml` keeps every codex-advisor skill identical and lets the value carry into the next session without re-typing.
+Every skill except `/codex-transfer` follows five steps in order.
 
-Examples:
+1. **Parse input.** The skill translates your request into companion flags and asks before guessing on unknown flags.
+2. **Preview prompt.** For prompt-running skills (`adversarial`, `rescue`, `verify`, `research`), the skill shows the exact prompt and waits for your approval.
+3. **Run in background.** Long Codex jobs run in the background so they do not fail on the Bash tool timeout.
+4. **Verify independently.** A script splits Codex output into findings and checks every cited `file:line` against the repository, marking invalid citations as `False Positive` or `Uncited`. A fresh `codex-advisor:verifier` subagent with no access to your conversation then inspects the cited code and marks each remaining finding as `Agreed`, `Disputed`, `Nuanced`, or `Unverifiable`.
+5. **Save report.** Results save to `${CLAUDE_PLUGIN_DATA}/reviews/<type>-<timestamp>.md`. Failed runs save to `<type>-<timestamp>-failed.md` with a categorized error.
+
+Because the session that wrote the code remembers its own intent, grading a review inside the same session is unreliable. Moving verification to a fresh subagent removes that shared context.
+
+## Model and effort configuration
+
+Every prompt-running skill (`review`, `adversarial`, `rescue`, `verify`, `research`) accepts `--model <slug>` and `--effort <level>`. `/codex-setup` sets the persistent defaults. Job-management commands and `/codex-transfer` do not accept these flags.
 
 ```shell
 /codex-review --base main --model gpt-5.6-sol
 /codex-adversarial --effort xhigh focus on SQL injection
 /codex-rescue --model gpt-5.3-codex implement the rate limiter
-/codex-setup --model gpt-5.6-sol --effort high    # or set defaults once
+/codex-setup --model gpt-5.6-sol --effort high
 ```
 
-**Which slugs and efforts can you use?** Run `codex` and use its `/model` picker — that list is scoped to your account, so it's the only one that's right for you. Whatever you pass is written to `config.toml` as given; Codex decides at run time whether it's valid. The plugin keeps no model list of its own — any list it kept would go stale the moment OpenAI ships the next model, and then it would call a working value wrong.
+To see which model slugs and effort levels your account supports, run `codex` and open its `/model` picker. `codex-advisor` keeps no hardcoded model list and passes your values straight to Codex.
 
-The effort value lands on the `model_reasoning_effort` key in `config.toml` (`none` is the one exception — it belongs to `plan_mode_reasoning_effort`, a key this plugin doesn't set). Only the top-level `model` and `model_reasoning_effort` change; tables such as `[projects.*]` or a legacy `[profiles.*]` are left alone.
+Keep three config rules in mind:
 
-**The change is global and persistent.** config.toml is read by every Codex invocation — Official plugin, direct CLI, every codex-advisor skill — until you change it again. The skill tells you before/after whenever it mutates.
-
-**A project's own `.codex/config.toml` outranks it.** When the current project's file sets a value you asked for, the skill also passes it on the Codex command (`--model`, and `--effort` for rescue, verify, and research), which outranks every config file. Review and adversarial review have no effort flag, so there the skill tells you the project's effort still applies.
-
-## How a call is translated
-
-You can type anything — English, Korean, flags, meta-instructions, emoji, typos.
-Every skill does the same five things in order:
-
-1. **Analyze** — parse your input into clean companion flags. Drop junk, obey meta-instructions addressed to Claude, reject unknown flags with a clarifying question instead of silently forwarding them.
-2. **Draft review** — for prompt-passing skills (rescue, research, verify, adversarial), show the exact prompt or command that will be sent to Codex, plus an `Excluded (hypothesis):` line naming anything the skill held back, and wait for your approval before proceeding.
-3. **Invoke** — run the Official Codex plugin's companion in the background, so long jobs don't die on Bash's tool timeout.
-4. **Verify** — a script cuts Codex's output into findings, checks every cited `file:line` against the repo, and writes a payload per group. Each payload goes to a fresh `codex-advisor:verifier` subagent, which reads the cited evidence and returns verdicts. The session that ran the call does the plumbing and the tallying, never the judging.
-5. **Report** — present findings with the classification, save to `${CLAUDE_PLUGIN_DATA}/reviews/<type>-<timestamp>.md`. Failed runs are saved to `<type>-<timestamp>-failed.md` with the categorized error.
-
-**Why step 4 leaves the session:** by the time Codex returns, this session has often written the code or drafted the document under review, and an author grading a review of their own work is not a review. Telling it to be impartial can't undo what it already remembers, so the judgement moves to an agent that was never in the room. For `codex-verify` / `codex-research` the document is also piped straight into Codex through a file, so it never enters the session's context to begin with.
-
-`/codex-transfer` is the one exception to this five-step shape — it stops after Invoke. Once the session hands off to Codex, there's nothing left to verify or report on.
-
-## Prerequisites
-
-- [Official Codex plugin](https://github.com/openai/codex-plugin-cc) (`codex@openai-codex`) **v1.0.4+** — **install required**. Earlier versions had a different review handler; codex-advisor's flag-routing assumes the v1.0.4+ companion contract. Disabling is optional (see Quick Start); the companion script is always called directly via `scripts/resolve-companion.sh`, so disable just hides the Official `/codex:*` menu. `/codex-transfer` specifically needs **v1.0.5+** — the `transfer` subcommand doesn't exist before that. Disabling the Official plugin doesn't break `/codex-transfer` either: codex-advisor ships its own SessionStart hook (`hooks/session-start.mjs`) that fills in the transcript-path env var the Official plugin's own hook would otherwise provide.
-- [OpenAI Codex CLI](https://github.com/openai/codex) — installed and authenticated (`/codex-setup` verifies both).
+- **Global persistence.** `--model` and `--effort` update the top-level `model` and `model_reasoning_effort` keys in `$CODEX_HOME/config.toml` (default `~/.codex/config.toml`). The change applies to future Codex runs until you change it again. Other tables such as `[projects.*]` and `[profiles.*]` stay untouched. The skill reports the before and after values whenever it edits the file.
+- **Effort exception.** `none` belongs to `plan_mode_reasoning_effort`, which this plugin does not modify.
+- **Project overrides.** When a repository has its own `.codex/config.toml`, that file outranks the global file. The skill also passes `--model` (and `--effort` for `rescue`, `verify`, and `research`) on the command line so your flag still wins. Review and adversarial review have no CLI effort flag, so the skill warns you when a project file overrides your requested effort.
 
 ## License
 
