@@ -91,7 +91,7 @@ S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
 - [x] 견본의 `class`마다 `page.css`에 규칙이 있다 (테스트)
 - [x] 검사가 찾는 `class`가 견본에 다 있다 (테스트. 스크립트의 `--classes`가 목록을 출력한다)
 - [x] 스크립트가 내용을 판단하지 않는다. 무엇이 결정인지, 등급이 맞는지는 보지 않는다 (D28). 뜻 없는 문장, 낮음부터 적은 목록, 펼쳐 둔 낮음 카드가 통과하는 테스트가 있다
-- [x] `node --test tests/pr-for-humans/`가 통과한다. `node --test tests/pr-for-humans/*.test.mjs`로 돌렸고 72개(`check-body` 29, `build-page` 43)가 통과했다
+- [x] `node --test tests/pr-for-humans/`가 통과한다. `node --test tests/pr-for-humans/*.test.mjs`로 돌렸고 74개(`check-body` 29, `build-page` 45)가 통과했다
 
 **S2 결과 (2026-11-30)**
 
@@ -118,6 +118,8 @@ S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
 - 검사하지 않는 것: 목록이 등급순인지, 낮음 카드가 접혀 있는지, 견본에 없는 `class`를 썼는지.
 
 실제 PR로 돌려 본 것. `openai/symphony` #2의 본문 HTML(결정 6개, 코드 줄 51개)을 손으로 쓰고 그 저장소의 클론에서 돌렸다. 0으로 끝나고 페이지가 생겼다. 코드 한 줄에서 낱말 하나를 지우면 `[code] elixir/WORKFLOW.md:26 in commit 5a1715e… is "…", the page shows "…"` 한 줄을 내고 1로 끝났다.
+
+보안 검토 훅의 지적으로 보탠 것 (2026-11-30). 본문 HTML은 남이 쓴 PR에서 나오고 스크립트가 그대로 페이지에 넣는다. 그래서 스크립트가 쓰는 `<head>`에 `Content-Security-Policy` 줄을 넣었다. 이 줄이 있으면 브라우저가 페이지 안의 스크립트, 이벤트 속성, 외부 자원, 폼 전송을 실행하지 않는다. 제목은 글자로만 들어가게 바꿨다. 검사는 늘리지 않았다(D37의 일곱 곳 그대로). `<script>`나 `<iframe>`이 있으면 실패시키는 여덟째 검사는 사용자가 정할 일로 남긴다. 테스트는 45개가 됐다.
 
 이 이슈와 스펙이 다른 곳 하나. 아래 S4 표의 1단계는 "기준 커밋과 head 커밋을 안다"고 적었다. 스펙 "Terms"에서 기준 커밋은 head 커밋이다. "merge base와 head 커밋을 안다"로 읽는다.
 

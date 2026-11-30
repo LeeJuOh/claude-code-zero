@@ -263,7 +263,8 @@ if (problems.length) {
 	process.exit(1);
 }
 
-const title = elementsIn(root, (element) => element.tag === "h1").map((element) => rawText(element).trim())[0] ?? "PR explanation";
+const heading = elementsIn(root, (element) => element.tag === "h1")[0];
+const title = (heading ? textOf(heading).trim() : "PR explanation").replace(/[&<>]/g, (char) => `&#${char.charCodeAt(0)};`);
 fs.mkdirSync(path.dirname(path.resolve(pageFile)), { recursive: true });
 fs.writeFileSync(
 	pageFile,
@@ -271,6 +272,7 @@ fs.writeFileSync(
 <html>
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <style>

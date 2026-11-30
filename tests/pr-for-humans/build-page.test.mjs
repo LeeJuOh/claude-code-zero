@@ -94,6 +94,21 @@ test("a page with every required part exits 0 and writes the body with the fixed
 	assert.match(written, /<title>Add order export API<\/title>/);
 });
 
+test("the page carries a content security policy that allows no script, above the body", () => {
+	const written = fs.readFileSync(passes(page({ tail: "<script>document.title = 1</script>" })).output, "utf8");
+	const policy = written.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/);
+	assert.ok(policy, "no content security policy");
+	assert.match(policy[1], /default-src 'none'/);
+	assert.doesNotMatch(policy[1], /script-src|unsafe-eval|https?:/);
+	assert.ok(policy.index < written.indexOf("<body>"));
+});
+
+test("markup in the heading reaches the title only as text", () => {
+	const body = page().replace("Add order export API", "Fix &lt;/title&gt;&lt;script&gt; in <code>a &amp; b</code>");
+	const written = fs.readFileSync(passes(body).output, "utf8");
+	assert.match(written, /<title>Fix &#60;\/title&#62;&#60;script&#62; in a &#38; b<\/title>/);
+});
+
 test("a second run overwrites the page it wrote before", () => {
 	const input = path.join(dir, "rerun.html");
 	const output = path.join(dir, "rerun-page.html");
