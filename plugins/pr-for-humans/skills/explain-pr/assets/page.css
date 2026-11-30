@@ -367,6 +367,7 @@ h3 {
     max-height: calc(100vh - 64px);
     margin: 0;
     overflow-y: auto;
+    overflow-wrap: anywhere;
   }
 
   .decision-list li {
