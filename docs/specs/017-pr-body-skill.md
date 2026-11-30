@@ -1,7 +1,7 @@
 # Spec 017 — PR 본문 작성 스킬
 
 > 생성: 2026-11-13 · 출처: grill-with-docs 세션 (진행 중)
-> 대상 플러그인: `plugins/one-minute-pr/` (D30)
+> 대상 플러그인: `plugins/pr-for-humans/`의 `open-pr` 스킬. 2026-11-30까지는 `plugins/one-minute-pr/`였다 (D30, 스펙 019 D14)
 > 구현 이슈: `docs/issues/017-pr-body-skill.md`
 > **상태**: 그릴 완료(2026-11-14). 구현은 이슈 017.
 
@@ -95,7 +95,7 @@
 
 - **D23 Blast Radius: 이유 하나 + 확인 수준.** 1~2문장(S1:19 원문 "1–2 sentences on who or what it touches and why that is safe or risky"). 안전한 이유가 되는 사실 하나를 쓰고(S4:43 "the one fact"), 어디까지 확인했는지 쉬운 말로 붙인다(S4:20-28, A6:105-109의 5단계를 번호 없이, 예: "`app/routes.ts:12`에서 확인", "테스트로 확인"). 실행이 필요한 4~5단계는 이미 본 결과가 있을 때만(D14). 확인 못 했으면 "확인 못 함"(S4:43 "write unproven"). pstack PR playbook은 확인 수준을 쓰지 않는다(grep 0). 처음 "쓰지 않음"을 추천했다가 1~3단계는 코드 읽기라 D14와 충돌하지 않음을 바로잡음. (그릴 2026-11-14)
 
-- **D24 스킬 이름: `one-minute-pr`.** 목표(리뷰어가 1분 안에 판단, S1:13 "one-minute briefing")와 문제(리뷰 병목)를 담는다. 약속을 D1·D7이 지킨다. 1분 넘는 PR은 목표로 읽고 넘친 내용은 D3. 기각: `pr-body`(PR을 만드는 스킬인데 본문만 보임), `open-pr`(차별점 없음), `pr`(mattpocock과 충돌), `pr-brief`, `review-ready-pr`, `human-readable-pr`, `proof-pr`(증거를 새로 만들라는 뜻으로 읽힘, D14 충돌), `visual-pr`(이미 있는 스킬, 그림은 차별점 아님). (그릴 2026-11-14)
+- **D24 스킬 이름: `one-minute-pr`.** 목표(리뷰어가 1분 안에 판단, S1:13 "one-minute briefing")와 문제(리뷰 병목)를 담는다. 약속을 D1·D7이 지킨다. 1분 넘는 PR은 목표로 읽고 넘친 내용은 D3. 기각: `pr-body`(PR을 만드는 스킬인데 본문만 보임), `open-pr`(차별점 없음), `pr`(mattpocock과 충돌), `pr-brief`, `review-ready-pr`, `human-readable-pr`, `proof-pr`(증거를 새로 만들라는 뜻으로 읽힘, D14 충돌), `visual-pr`(이미 있는 스킬, 그림은 차별점 아님). (그릴 2026-11-14) 수정(스펙 019 D14, 2026-11-30): 스킬 이름을 `open-pr`로 바꿨다. 플러그인에 두 번째 스킬 `explain-pr`가 들어오고, "1분"은 분량 상한이 없는 `explain-pr` 페이지에 맞지 않는다. 위에서 기각한 `open-pr`를 사용자가 "이름은 문제없음"으로 다시 골랐다(2026-11-28).
 
 - **D25 호출: 자동, 좁힌 트리거.** description은 "사용자가 PR을 열거나 만들라고 할 때"로 좁힌다. 자연어 요청에도 불리고, 호출이 곧 사용자 의도라 D6이 안전하다. 비용: mattpocock `pr`("Use when writing a PR body")과 겹침(사용자 로컬 설치). 참고: visual-pr 수동(description 문장, S6:3), Hugo(S9:3)·mattpocock(S8:3)·pstack 자동. `disable-model-invocation`은 CC 전용이라 C1과 맞지 않아 쓰지 않는다. 처음 수동을 추천했다가 자동의 가장 좋은 형태(좁힌 트리거)를 따져 바꿈. (그릴 2026-11-14)
 
@@ -103,17 +103,23 @@
 
 - **D27 eval: 작게.** 형식은 D7 스크립트의 단위 테스트(eval 아님). 호출은 요청 몇 개(대상·비슷하지만 대상 아님·애매함). 결과·비교는 이 레포 실제 PR 2~3개로 스킬 있음/없음을 같은 입력으로 비교하고, 같으면 스킬을 다시 생각한다. 배포는 세 에이전트에 설치 후 한 번씩 호출. `auto-optimize`는 나중. 근거: pstack authoring playbook 3단계("Test cases if structural"). (그릴 2026-11-14)
 
-- **D28 플러그인: 별도 플러그인 `one-minute-pr`.** toolbox에 넣지 않는다. 플러그인 이름 = 스킬 이름이어도 호출은 짧다(CC 맨 이름 `skills.md:455`, agy `/<skill>`). 위치(이 레포 `plugins/one-minute-pr/` vs 별도 레포)는 아래 Open. (사용자 2026-11-14)
+- **D28 플러그인: 별도 플러그인 `one-minute-pr`.** toolbox에 넣지 않는다. 플러그인 이름 = 스킬 이름이어도 호출은 짧다(CC 맨 이름 `skills.md:455`, agy `/<skill>`). 위치(이 레포 `plugins/one-minute-pr/` vs 별도 레포)는 아래 Open. (사용자 2026-11-14) 수정(스펙 019 D14, 2026-11-30): 플러그인 이름을 `pr-for-humans`로 바꿨다. 스킬은 `open-pr`와 `explain-pr` 둘이다. 그래서 플러그인 이름과 스킬 이름이 더는 같지 않다.
 
-- **D29 커밋·push: push만 한다.** 커밋하지 않은 변경이 있으면 멈추고 먼저 커밋하라고 알린다. 커밋했지만 push하지 않았으면 upstream과 함께 push하고 PR을 만든다. force push는 하지 않는다. 근거: symphony `push`는 push와 PR만 하고 커밋은 별도 `commit` 스킬(`references/symphony/.codex/skills/push/SKILL.md:4-5,17,30`). visual-pr는 커밋까지 한다(S6:18-19). Hugo·mattpocock는 본문만(S9:10, S8). 커밋은 어떤 변경을 넣을지와 레포 메시지 규칙을 판단해야 해서 뺀다(D14와 같은 경계). push를 빼면 D6 "바로 올린다"가 막힌다. PR을 올릴 수 없어도(forge CLI 없음, forge 아닌 원격) push한다. S4에서 forge가 아니라며 push를 건너뛴 실행이 있어 분명히 적는다(사용자 2026-11-14). (그릴 2026-11-14)
+- **D29 커밋·push: push만 한다.** 커밋하지 않은 변경이 있으면 멈추고 먼저 커밋하라고 알린다. 커밋했지만 push하지 않았으면 upstream과 함께 push하고 PR을 만든다. force push는 하지 않는다(D34에서 고침). 근거: symphony `push`는 push와 PR만 하고 커밋은 별도 `commit` 스킬(`references/symphony/.codex/skills/push/SKILL.md:4-5,17,30`). visual-pr는 커밋까지 한다(S6:18-19). Hugo·mattpocock는 본문만(S9:10, S8). 커밋은 어떤 변경을 넣을지와 레포 메시지 규칙을 판단해야 해서 뺀다(D14와 같은 경계). push를 빼면 D6 "바로 올린다"가 막힌다. PR을 올릴 수 없어도(forge CLI 없음, forge 아닌 원격) push한다. S4에서 forge가 아니라며 push를 건너뛴 실행이 있어 분명히 적는다(사용자 2026-11-14). (그릴 2026-11-14)
 
-- **D30 위치: 이 레포 `plugins/one-minute-pr/`.** 릴리스·버전은 지금 흐름(AGENTS.md Workflow)을 쓴다. 설치 경로: CC marketplace(지금 방식), agy 하위 폴더 URL(직접 확인), Codex `.agents/plugins/marketplace.json`의 `source.path: "./plugins/one-minute-pr"`(문서상, `learn.chatgpt.com` `plugins.md:410-466`), `npx skills add LeeJuOh/claude-code-zero --skill one-minute-pr`(목록 확인). 근거는 C1. Codex가 D27에서 안 되면 다시 정한다. (사용자 2026-11-14) 수정(S3, 2026-11-14): Codex는 `.agents/plugins/marketplace.json` 대신 지금 있는 `.claude-plugin/marketplace.json`을 읽는다(C1). 그래서 Codex용 파일을 따로 만들지 않았다.
+- **D30 위치: 이 레포 `plugins/one-minute-pr/`.** 릴리스·버전은 지금 흐름(AGENTS.md Workflow)을 쓴다. 설치 경로: CC marketplace(지금 방식), agy 하위 폴더 URL(직접 확인), Codex `.agents/plugins/marketplace.json`의 `source.path: "./plugins/one-minute-pr"`(문서상, `learn.chatgpt.com` `plugins.md:410-466`), `npx skills add LeeJuOh/claude-code-zero --skill one-minute-pr`(목록 확인). 근거는 C1. Codex가 D27에서 안 되면 다시 정한다. (사용자 2026-11-14) 수정(S3, 2026-11-14): Codex는 `.agents/plugins/marketplace.json` 대신 지금 있는 `.claude-plugin/marketplace.json`을 읽는다(C1). 그래서 Codex용 파일을 따로 만들지 않았다. 수정(스펙 019 D14·D46, 2026-11-30): 폴더는 `plugins/pr-for-humans/`다. 설치 명령은 `/plugin install pr-for-humans@claude-code-zero`, `codex plugin add pr-for-humans@claude-code-zero`, `agy plugin install https://github.com/LeeJuOh/claude-code-zero/tree/main/plugins/pr-for-humans`, `npx skills add LeeJuOh/claude-code-zero --skill open-pr`다. `marketplace.json`의 `renames`가 Claude Code 사용자를 옮기고, 다른 세 곳의 사용자는 다시 설치한다.
 
 - **D31 사람이 없는 실행: 따로 다루지 않는다.** C1에 있던 "답을 받을 수 없는 모드의 기본 동작을 스킬에 적는다"는 1차 그릴의 에이전트 조사 메모였고 사용자 요구가 아니어서 지운다. D3 질문은 그대로. 참고 PR 스킬 5개도 다루지 않는다(직접 grep, Hugo S9:10 "unless they've told you otherwise"뿐). (사용자 2026-11-14)
 
 - **D32 본문 언어: 정하지 않는다.** 참고 PR 스킬 6개(S1, S6, S8, S9, S10, symphony push)에 언어 규칙이 없다(grep). S4 시험 본문은 사용자 전역 지시가 한국어여도 모두 영어였다. 다른 언어가 실제로 나오면 다시 연다. (사용자 2026-11-14)
 
 - **D33 시각 자료 자동 선택 (0.2.0, D11·D15·D16 갱신).** 기존 구조의 일부 변경은 `diff`, 새 구조 전체는 해당 언어, 일반 출력 블록은 `text`로 표시한다(S6의 `references/pr_description_template.md`). 특정 설명을 보충하는 자료는 그 문장 아래에 둔다(S7·S8). 흐름 그림은 기존 그림을 재사용하고, 새 그림은 사용자나 저장소가 지정한 도구가 있고 결과를 PR에 표시할 수 있을 때 그 도구를 쓴다. 그 밖에는 Mermaid, 미지원이면 텍스트 그림 순이다. 별도 설정이나 도구 선택 질문은 없다. UI는 같은 화면 크기·영역의 전후 캡처, 움직임은 실제로 본 짧은 녹화를 쓴다(A1). 직접 조작이 중요하면 기존 HTML 데모를 링크한다.
+
+- **D34 강제 푸시: 히스토리를 고쳐 쓴 뒤에만 `--force-with-lease` (0.5.0, D29 수정).** `--force`는 쓰지 않는다. 근거: symphony `push`가 같은 규칙이다(`references/symphony/.codex/skills/push/SKILL.md:35`, `:113`). D29의 "force push는 하지 않는다"에는 적힌 이유가 없었다. 고친 까닭: 푸시한 브랜치를 리베이스한 뒤에는 스킬이 푸시하지 못했다. (사용자 2026-11-30 "우리도 푸시 with lease는 허용해도되지않나??", "고쳐")
+
+- **D35 `Why`에 원본 링크 (0.5.0, D2 보탬).** 변경이 나온 티켓, 이슈, 스펙을 에이전트가 봤으면 `Why`에 한 번 링크한다. 없으면 아무 말도 적지 않는다. 지어내지 않는다. 강제가 아니라 있을 때만이다. 근거: Warp `write-pr-description`이 세 조건을 그대로 적는다(`references/common-skills/.agents/skills/write-pr-description/SKILL.md:120-124`). HumanLayer `visual-pr`도 알고 있는 티켓과 문서 링크를 넣는다(`../llm-wiki/raw/repos/humanlayer-skills/plugins/visual-pr/skills/visual-pr/SKILL.md:40`). 따라오는 것: `explain-pr`가 연결된 이슈에서 이유를 찾으므로(스펙 019 D5) 링크가 있으면 "기록에 없음"이 줄 수 있다(추론). 에이전트가 정한 것: 자동으로 닫는 낱말(`Closes #N`)은 규칙에 넣지 않았다. (사용자 2026-11-30 "why에 관련 링크나 요구사항이나 작업 티켓?의 ssot가 잇으면 링크하게 바꾸는건 어떨까 권장을?", "고쳐")
+
+- **D34와 D35를 넣으며 900단어(D19)에 맞춘 것.** 뜻을 바꾸지 않고 문장 열두 곳을 줄였다. 뺀 규칙은 없다. `SKILL.md`는 899단어다.
 
 ## Open
 
