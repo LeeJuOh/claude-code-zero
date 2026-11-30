@@ -83,7 +83,7 @@ A decision is a choice a reviewer could answer with "do it differently". The ski
 | Question | Only when no reason is on record. One question for the author that points at the code |
 | Code | The lines that show the decision, with file names and line numbers. Low decisions start folded |
 
-Before the page is written, a bundled script checks it in seven places. The head commit and the Before and Now lines are at the top. The list and the cards match. Every card has a grade and a grade reason. A source that names the author points at a record. A card has either a reason or a question, never both. Every code line equals that line of that file in git. The body carries no styles of its own. The script checks structure only, so it does not tell you whether a grade or a sentence is right.
+Before the page is written, a bundled script checks it in eight places. The head commit and the Before and Now lines are at the top. The list and the cards match. Every card has a grade and a grade reason. A source that names the author points at a record. A card has either a reason or a question, never both. Every code line equals that line of that file in git. The body carries no styles of its own. The body has no `<meta>` tag, because that tag can send the open page to another site. The script checks structure only, so it does not tell you whether a grade or a sentence is right.
 
 When a decision has no reason on record, the reply names it. If the author writes the reason in the PR, the next run quotes it and drops the question.
 

@@ -75,5 +75,5 @@ The HTML fragment the model writes, with no styles. `build-page.mjs` checks it a
 names and data attributes.
 
 **Check place** (검사 자리):
-One of the seven things `build-page.mjs` checks in the body HTML: top, list, grade, source, reason,
-code, style. The script reads structure and never judges content.
+One of the eight things `build-page.mjs` checks in the body HTML: top, list, grade, source, reason,
+code, style, meta. The script reads structure and never judges content.

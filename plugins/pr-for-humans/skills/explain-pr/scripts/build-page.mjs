@@ -196,6 +196,8 @@ for (const element of elementsIn(root, () => true)) {
 	if ("style" in element.attrs) fail("style", `style attribute on <${element.tag}>`);
 }
 
+if (/<meta(?=[\s/>]|$)/i.test(body)) fail("meta", "<meta in the body, remove it, or write &lt;meta to show it as text");
+
 const shown = { head: [], base: [] };
 for (const block of withClass(root, CLASS.code)) {
 	const file = withClass(block, CLASS.file).map((element) => textOf(element).trim())[0];

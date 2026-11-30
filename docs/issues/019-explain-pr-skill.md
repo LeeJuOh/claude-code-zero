@@ -1,6 +1,6 @@
 # 이슈 019 — `explain-pr` 스킬 구현 (슬라이스 S0~S5)
 
-> 상태: **S0~S5 완료. 사용자 결정 대기: `<meta>` 검사, 페이지 길이(E4), README 개선안 합치기** (`SKILL.md` 896단어, 버전 `0.5.0`. `develop`은 `98b758b`까지 푸시했고 그 뒤 커밋은 푸시하지 않았다) · 생성: 2026-11-30
+> 상태: **S0~S5 완료. 여덟째 검사(`<meta`)를 넣었다. 사용자 결정 대기: 페이지 길이(E4), README 개선안 합치기, README의 기존 오류** (`SKILL.md` 896단어, 버전 `0.5.1`. `develop`은 `98b758b`까지 푸시했고 그 뒤 커밋은 푸시하지 않았다) · 생성: 2026-11-30
 > 스펙: `docs/specs/019-explain-pr-skill.md`. 결정 D1~D46, 제약 C1~C4, 에이전트 기본값 E1~E4는 모두 스펙에 있다. 스펙과 이 문서가 다르면 스펙이 맞다.
 > 대상 플러그인: `plugins/one-minute-pr/`를 `plugins/pr-for-humans/`로 이름을 바꾸고 `explain-pr`를 두 번째 스킬로 넣는다 (D14, D46)
 > 승인: 사용자 2026-11-30 "오케이 다음세션에서 구현하게"
@@ -95,7 +95,7 @@ S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
 
 **S2 결과 (2026-11-30)**
 
-명령은 `node scripts/build-page.mjs <본문.html> <페이지.html>`이다. 설명할 저장소 안에서 돌린다. 문제는 한 줄에 하나씩 `<본문 파일>: [종류] 설명`으로 나온다. 종류는 `top`, `list`, `grade`, `source`, `reason`, `code`, `style`이고 D37의 일곱 곳과 하나씩 맞는다. 문제가 있으면 1로 끝나고 페이지를 쓰지 않는다. 인자가 없거나 본문 파일이 없으면 2로 끝난다.
+명령은 `node scripts/build-page.mjs <본문.html> <페이지.html>`이다. 설명할 저장소 안에서 돌린다. 문제는 한 줄에 하나씩 `<본문 파일>: [종류] 설명`으로 나온다. 종류는 `top`, `list`, `grade`, `source`, `reason`, `code`, `style`이고 D37의 일곱 곳과 하나씩 맞는다. 일곱 번째 세션에 여덟째 `meta`가 붙었다(아래 "여덟째 검사 결과"). 문제가 있으면 1로 끝나고 페이지를 쓰지 않는다. 인자가 없거나 본문 파일이 없으면 2로 끝난다.
 
 스크립트는 글자를 읽지 않고 표시만 읽는다(E2). `class`는 `assets/skeleton.html`에 있다. 값이 정해진 속성은 다섯 개다.
 
@@ -205,7 +205,7 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 
 **S4 결과 (2026-11-30, 다섯 번째 세션)**
 
-- 여덟째 검사는 넣지 않는다. 사용자 2026-11-30 "빼". 에이전트는 처음에 "넣는다"를 추천했고, 사용자가 "보안 측면이다? 참고스킬들은?"이라고 물은 뒤 참고 스킬 일곱 개를 검색하고 "뺀다"로 바꿨다. 근거. 보안은 페이지의 `Content-Security-Policy` 줄이 지킨다. 참고 스킬 일곱 개 가운데 이 검사를 하는 곳이 없다(낱말 검색. 파일을 다 읽지는 않았다). 넷은 자기 페이지에 `<script>`를 쓴다(`summarize-pr`, Warp, plannotator, `visual-explainer`). 모델이 이 태그를 쓴다는 증거가 없다. 에이전트가 사용자에게 한 말: S5 평가에서 모델이 실제로 이 태그를 쓰면 그때 넣는다.
+- 여덟째 검사는 넣지 않는다. 사용자 2026-11-30 "빼". 에이전트는 처음에 "넣는다"를 추천했고, 사용자가 "보안 측면이다? 참고스킬들은?"이라고 물은 뒤 참고 스킬 일곱 개를 검색하고 "뺀다"로 바꿨다. 근거. 보안은 페이지의 `Content-Security-Policy` 줄이 지킨다. 참고 스킬 일곱 개 가운데 이 검사를 하는 곳이 없다(낱말 검색. 파일을 다 읽지는 않았다). 넷은 자기 페이지에 `<script>`를 쓴다(`summarize-pr`, Warp, plannotator, `visual-explainer`). 모델이 이 태그를 쓴다는 증거가 없다. 에이전트가 사용자에게 한 말: S5 평가에서 모델이 실제로 이 태그를 쓰면 그때 넣는다. 일곱 번째 세션에 넣은 여덟째 검사는 `<meta`만 본다. `<script>`와 `<iframe>`은 지금도 통과한다.
 - 이번 세션에 돌려 본 것. 본문에 `<script>`, `<iframe>`, `onclick`을 넣으면 스크립트는 0으로 끝나고 페이지를 쓴다. Chrome은 셋을 모두 막고 `<iframe>` 자리에 높이 154px의 빈 상자가 남는다.
 - `SKILL.md`는 896단어다. 금지 문자열(`${`, `CLAUDE_`, `disable-model-invocation`, `allowed-tools`) 검색 결과가 없다. `description`은 296자, `compatibility`는 90자다(공식 `skills.md`의 한도는 1,536자와 500자. 2026-11-30 받음).
 - `/skill-creator-pro`를 불렀고 세 곳을 따르지 않았다. 인터뷰는 스펙이 답하므로 건너뛰었다. 평가는 S5다. "설명문을 밀어붙이게 쓰라"는 권고는 D17(리뷰 요청에 안 불린다)과 부딪혀 쓰지 않았고, 설명문 끝에 "Not for review verdicts or bug hunting."을 넣었다.
@@ -248,7 +248,7 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 | D25 스타일 고정 | "Use only its class names and data attributes" (SKILL 4단계) + 스크립트 일곱째 + `assets/page.css` |
 | D26 HTML 하나 | SKILL 4단계가 본문 파일 하나만 쓰게 한다 |
 | D27 모으는 스크립트 없음 | SKILL 2단계가 무엇을 읽을지만 적는다 |
-| D28, D37, D44 검사 | "Fix each problem the script prints until it exits 0." (SKILL 5단계) + 스크립트의 일곱 곳 |
+| D28, D37, D44 검사 | "Fix each problem the script prints until it exits 0." (SKILL 5단계) + 스크립트의 여덟 곳(여덟째 `meta`는 일곱 번째 세션에 넣었다) |
 | D29 검수자 없음 | SKILL에 하위 에이전트가 없다 |
 | D30 브라우저 | "With a browser tool, look at the rendered page. Without one, say it was not checked." (SKILL 6단계) + `page.css`의 가로 스크롤과 줄바꿈 |
 | D31 출력 위치 | "`<temporary folder>/explain-pr/<owner>-<repo>-<PR number>.html`" + "Open the page in the browser." + "Give the page path." (SKILL 5, 6단계) |
@@ -348,7 +348,7 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 본 것. 고칠지는 사용자가 정한다. 고치지 않았다.
 
 - **Claude Code에서 스킬 폴더 읽기에 승인이 필요하다.** 플러그인 폴더 읽기를 허용하지 않은 첫 실행에서 `explain-pr`는 `assets/skeleton.html`을 읽지 못해 페이지를 만들지 못했고, `open-pr`는 `references/overflow.md`를 읽지 못했다(기록 `cc-explain-denied`, `cc-open-denied`). 공식 `permissions.md`(2026-11-30 받음)는 파일 읽기가 "작업 폴더와 추가한 폴더 안에서" 승인 없이 된다고 적는다. 설치된 플러그인은 그 밖에 있다. 대화형 세션에서는 승인 창이 한 번 뜨고, 물을 수 없는 실행(`claude -p`)에서는 실패한다. 실제 설치 경로도 같다. `claude -p`로 `~/.claude/plugins/cache/claude-code-zero/toolbox/2.0.1/README.md`를 읽게 했더니 `permission_denials`에 그 읽기가 잡혔다(스킬을 부르지 않은 실행이다). 대화형 세션에서 승인 창이 뜨는 화면은 보지 못했다. `npx skills`로 저장소 안에 설치하면 생기지 않는다. D24가 `allowed-tools`와 `${CLAUDE_*}` 변수를 금지해서 스킬 쪽에서 미리 허용할 수 없다.
-- **페이지가 밖으로 넘어갈 수 있다 (푸시 뒤 보안 검토 훅의 지적, 확인함).** 본문에 `<meta http-equiv="refresh">`를 넣으면 스크립트가 0으로 끝나고, Chrome에서 그 페이지가 `https://example.com/`으로 넘어갔다(헤드리스 Chrome, 측정). 페이지의 `Content-Security-Policy` 줄은 이 태그를 막지 못한다. 같은 방법으로 본 `<base>`, `<form>`, `javascript:` 링크는 막혔다. S4에서 여덟째 검사를 뺀 근거("보안은 그 줄이 지킨다")가 이 태그에는 맞지 않는다. 사용자에게 "본문에 `<meta>`가 있으면 실패시킬까요? 추천은 넣기"라고 물었고 답을 기다린다.
+- **페이지가 밖으로 넘어갈 수 있다 (푸시 뒤 보안 검토 훅의 지적, 확인함).** 본문에 `<meta http-equiv="refresh">`를 넣으면 스크립트가 0으로 끝나고, Chrome에서 그 페이지가 `https://example.com/`으로 넘어갔다(헤드리스 Chrome, 측정). 페이지의 `Content-Security-Policy` 줄은 이 태그를 막지 못한다. 같은 방법으로 본 `<base>`, `<form>`, `javascript:` 링크는 막혔다. S4에서 여덟째 검사를 뺀 근거("보안은 그 줄이 지킨다")가 이 태그에는 맞지 않는다. 사용자에게 "본문에 `<meta>`가 있으면 실패시킬까요? 추천은 넣기"라고 물었다. 일곱 번째 세션에 사용자가 받았고 넣었다(아래 "여덟째 검사 결과").
 - Antigravity의 `open-pr` 실행이 옛 표시 줄(`More details (one-minute-pr)`)이 달린 넘침 댓글을 지웠다(가짜 `gh`). `references/overflow.md`는 `More details (open-pr)`로 시작하는 댓글만 고치라고 한다. Claude Code의 세 실행은 그 댓글을 그대로 뒀다.
 - Codex는 로그인 셸로 명령을 돌려 가짜 `gh`가 아니라 실제 `gh`를 불렀다. 샌드박스 안에서 로그인과 연결이 실패해 아무것도 쓰지 않았다.
 - `open-pr`의 본문 검사는 세 실행(Claude Code, `npx skills`, Antigravity)의 도구 출력에 `pr-body.md ok`로 남았고 Codex 실행에는 `body.md ok`로 남았다. 실행한 모델의 말이 아니라 스크립트 출력으로 확인했다.
@@ -356,13 +356,32 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 - 비용. 설치 확인의 `claude` 실행 여섯 번이 16.8달러다(`total_cost_usd` 합). 1부와 합치면 50.3달러다. Codex와 Antigravity 실행의 비용은 재지 않았다.
 - 고친 `open-pr`(0.5.0의 강제 푸시 규칙과 `Why` 링크)는 네 실행에서 돌았다. 시험 저장소에 히스토리를 고쳐 쓴 브랜치와 원본 티켓이 없어서 두 규칙이 실제로 쓰이는 경우는 보지 못했다.
 
+**여덟째 검사 결과 (2026-11-30, 일곱 번째 세션)**
+
+사용자 2026-11-30 "오케이 추천대로 스킬베스트 프랙티스에맞게". 본문에 `<meta`가 있으면 스크립트가 `[meta]` 줄 하나를 내고 1로 끝나며 페이지를 쓰지 않는다. 버전은 `0.5.1`이다.
+
+- 재현(헤드리스 Chrome, 측정). 견본 본문 끝에 태그를 붙여 페이지를 만들고, Chrome이 옆의 로컬 파일로 넘어가는지 봤다. 외부 사이트는 쓰지 않았다. 고치기 전에 넘어간 꼴은 열 가지다. 그대로, 대문자, 이름 뒤 빗금, 빈 주석 `<!-->` 뒤, `<!--->` 뒤, `--!>`로 닫은 주석 뒤, `<svg>` 안, `<svg><script>` 안, 태그 안의 짝 없는 따옴표 뒤, 닫지 않은 채 본문 끝. 넘어가지 않은 꼴은 `<script>` 안의 글자, `<textarea>` 안, 주석 안, `&lt;meta`, `<link rel="prerender">`, `<iframe srcdoc>`이다.
+- 정한 것. 스크립트의 태그 읽기(`parse`)를 쓰지 않고 본문 글자에서 `<meta`를 찾는다. 넘어간 열 꼴 가운데 여섯은 `parse`가 태그로 읽지 못한다(빈 주석 둘, `--!>`, `<svg><script>`, 짝 없는 따옴표, 닫지 않은 태그). 이 여섯은 `build-page.mjs`의 정규식을 읽고 낸 추론이고, `parse`로 쓴 검사를 돌려 보지는 않았다.
+- 잃는 것. 주석, `<script>`, `<textarea>` 안에 글자로 적은 `<meta`도 실패한다. 이 셋은 페이지를 넘기지 않는다. 오류 줄이 고치는 법(`&lt;meta`로 쓴다)을 말한다.
+- `SKILL.md`와 견본은 바꾸지 않았다(896단어). 5단계가 이미 스크립트가 내는 문제를 0으로 끝날 때까지 고치게 한다. 규칙을 `SKILL.md`에도 적으면 두 곳이 된다(D40 "정확히 반복하는 일은 스크립트에 둔다", D41 "확인할 수 있는 것은 스크립트로 검사한다").
+- 확인. `node --test tests/pr-for-humans/*.test.mjs`가 79개 통과한다(새 테스트 셋. 이름이 `place 8:`로 시작한다). 실패하는 테스트만 담은 커밋 `586d4ae`가 고친 커밋 앞에 있다. 고친 뒤 재현을 다시 돌리면 열 꼴 모두 1로 끝나고 페이지가 없다. S5의 본문 세 개(`.evals/s5/p1-with`, `p2-with`, `p3-with`의 `final-body.html`)는 고친 스크립트에서 0으로 끝난다. 세 본문에 `<meta`가 없다. `claude plugin validate .`가 통과한다.
+- 하지 않은 것. 스킬을 모델로 다시 돌리지 않았다. 모델이 `[meta]` 줄을 보고 고치는 것은 보지 못했다.
+- 본 것. 고치지 않았다. `<!--><style>…</style>-->`를 본문에 넣으면 일곱째 검사를 통과한다(스크립트가 0으로 끝난다, 측정). 여덟째와 같은 태그 읽기의 틈이다. Chrome이 그 스타일을 실제로 적용하는지는 보지 않았다. 사용자가 받은 것은 `<meta>`뿐이라 그대로 뒀다.
+- 다시 돌리는 법. `sh plugins/pr-for-humans/.evals/meta/repro.sh <build-page.mjs> <skeleton.html> <빈 폴더>`. 그 폴더에 `target.html`을 먼저 복사한다. `.evals/`는 git이 추적하지 않는다.
+
+## 재개 (2026-11-30 일곱 번째 세션)
+
+**지금 위치**: 여덟째 검사가 끝났다. 배포를 막는 것은 없다. 작업 트리는 깨끗하다. 테스트 79개가 통과한다. 버전은 `0.5.1`이다. `develop`은 `98b758b`까지 푸시했고 그 뒤 커밋은 푸시하지 않았다. 릴리스는 하지 않았다.
+
+**남은 것 (이 순서로 하나씩 묻는다)**: 아래 여섯 번째 세션 목록의 2번(페이지 길이), 3번(README 개선안 합치기), 4번(README의 기존 오류), 5번(릴리스). 4번의 줄 번호는 틀렸다. `claude plugin add`는 `README.md:29`와 `README.ko.md:29`에 있다(`:60`이 아니다).
+
 ## 재개 (2026-11-30 여섯 번째 일시 정지)
 
 **지금 위치 (여섯 번째 세션)**: S0~S5가 끝났다. 사용자가 "pause safely"로 여섯 번째로 멈췄다. 진행 중이던 작업과 돌고 있는 실행은 없다. 작업 트리는 깨끗하다. `tests/pr-for-humans/`의 76개가 통과한다. 버전은 `0.5.0`이다. `develop`은 `98b758b`까지 푸시했고 그 뒤의 문서 커밋은 푸시하지 않았다. 릴리스는 하지 않았다.
 
 **배포 전에 남은 것 (이 순서로 하나씩 묻는다)**
 
-1. **`<meta>` 검사 (배포를 막는다).** 재개 첫 행동은 이 한 문장이다. "본문에 `<meta>`가 있으면 검사에서 실패시킬까요? 추천은 넣기입니다. 지금은 페이지가 이 태그로 외부 사이트로 넘어갑니다." 사용자에게 세 번 물었고 답이 없었다. 승인으로 치지 않는다. 근거와 측정은 "S5 결과 2부"에 있다. 사용자가 "예"라고 하면: 실패하는 테스트를 먼저 쓴다(`tests/pr-for-humans/build-page.test.mjs`). `build-page.mjs`의 일곱째 검사(`style`) 옆에 넣을지 여덟째로 둘지는 스펙 D37을 읽고 정한다. 스펙 019의 D37과 D44, 이 이슈의 S4 "여덟째 검사는 넣지 않는다"를 고친다. README의 "seven checks" 문장도 본다. 버전을 올리고 `claude plugin validate .`를 돌린다.
+1. **`<meta>` 검사 (배포를 막는다). 일곱 번째 세션에 끝났다("여덟째 검사 결과").** 아래는 그때의 기록이다. 재개 첫 행동은 이 한 문장이다. "본문에 `<meta>`가 있으면 검사에서 실패시킬까요? 추천은 넣기입니다. 지금은 페이지가 이 태그로 외부 사이트로 넘어갑니다." 사용자에게 세 번 물었고 답이 없었다. 승인으로 치지 않는다. 근거와 측정은 "S5 결과 2부"에 있다. 사용자가 "예"라고 하면: 실패하는 테스트를 먼저 쓴다(`tests/pr-for-humans/build-page.test.mjs`). `build-page.mjs`의 일곱째 검사(`style`) 옆에 넣을지 여덟째로 둘지는 스펙 D37을 읽고 정한다. 스펙 019의 D37과 D44, 이 이슈의 S4 "여덟째 검사는 넣지 않는다"를 고친다. README의 "seven checks" 문장도 본다. 버전을 올리고 `claude plugin validate .`를 돌린다.
 2. **페이지 길이 (E4).** 가장 큰 PR이 폰 너비에서 13,478px다. 결정 수 상한(D32)을 다시 묻는다. 에이전트의 추천은 상한을 두지 않는 것이다(맨 위 결정 목록이 짧은 보기 노릇을 한다). 사용자가 페이지를 직접 보고 정한다. 페이지는 `plugins/pr-for-humans/.evals/s5/p1-with/page.html`, `p2-with`, `p3-with`에 있다.
 3. **README 개선안 합치기.** Gemini 4 Neon이 `t3/improve-readme-scannability` 브랜치(커밋 `91db04f`, 워크트리 `/Users/leejuo/.t3/worktrees/claude-code-zero/t3-2c633031-74679f91dbcb49f4`)에 `README.md`, `README.ko.md`, `plugins/pr-for-humans/README.md`를 고쳐 뒀다. `develop`에 합치지 않았다. 사용자에게 "합칠까요? 추천은 플러그인 README만 합치고 루트 README는 순서 변경만 받고 표는 빼는 것"이라고 물었고 답이 없었다. 에이전트가 걸린 곳 둘: 사용자의 1인칭 문장("I built…")이 3인칭이 됐다, 세 문장짜리 설명이 표 칸에 들어가 폰에서 좁다. 합치기 전에 할 것: `README.ko.md`의 diff를 읽는다(아직 안 읽었다). 플러그인 버전을 그 커밋에서 올린다.
 4. **README의 기존 오류 (Gemini가 찾았다. 고치지 않았다).** `README.md:60`과 `README.ko.md:60`의 `claude plugin add`는 없는 명령이다. `claude plugin --help`에는 `install`만 있다(확인함). 플러그인 README의 `open-pr` 검사 실패 목록에 "모르는 섹션 제목"과 "겹친 섹션 제목"이 빠졌다(`check-body.mjs:74-75`). `explain-pr`의 이유 출처 목록에 "PR이 바꾼 스펙 문서"가 빠졌다(`SKILL.md:44`). 고칠지 사용자에게 묻는다.
