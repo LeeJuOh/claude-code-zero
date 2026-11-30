@@ -2,12 +2,10 @@
 
 [English](README.md) | [한국어](README.ko.md)
 
-> 코딩 에이전트와 일할 때 사람이 맡아야 할 판단과 검증을 돕는 플러그인 마켓플레이스입니다.
+> 코딩 에이전트를 쓰면서 필요해서 만든 개인용 플러그인과 스킬 모음입니다.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Claude Code Plugin Marketplace](https://img.shields.io/badge/Claude_Code-Plugin_Marketplace-orange)](https://github.com/LeeJuOh/claude-code-zero)
-
-에이전트는 사람이 읽는 속도보다 훨씬 빠르게 코드를 씁니다. 그래도 방향을 정하고 최종 승인을 내리는 책임은 사람에게 남습니다. Claude Code로 작업하며 필요해 만든 플러그인들을 모았습니다. 에이전트가 만든 변경을 이해하고 검증하며, 병렬 작업과 스킬 품질을 안전하게 관리할 수 있습니다.
+[![Agent Plugins & Skills](https://img.shields.io/badge/Agent-Plugins_%26_Skills-orange)](https://github.com/LeeJuOh/claude-code-zero)
 
 https://github.com/user-attachments/assets/abb70886-6f82-474c-a956-3c89b77c4ae5
 
@@ -17,7 +15,7 @@ https://github.com/user-attachments/assets/abb70886-6f82-474c-a956-3c89b77c4ae5
 
 에이전트가 만든 PR과 MR은 길어서 무엇을 검토해야 할지 한눈에 들어오지 않습니다. `open-pr`은 변경 이유, 영향 범위, 되돌리는 방법, 검증 결과를 짧은 본문으로 정리합니다. `explain-pr`은 변경에 담긴 주요 결정을 해당 코드 옆에 모아 로컬 페이지 한 장으로 보여 줍니다.
 
-스킬 · `open-pr` · `explain-pr`
+스킬 · `open-pr` · `explain-pr` (Claude Code, Codex, Antigravity 지원)
 
 ### [codex-advisor](plugins/codex-advisor/README.md)
 
@@ -100,6 +98,8 @@ claude plugin install <plugin-name>@claude-code-zero
 ```shell
 npx skills add LeeJuOh/claude-code-zero
 ```
+
+Codex나 Antigravity를 지원하는 플러그인은 각 플러그인 README에 설치 명령을 적어 두었습니다.
 
 ## 설치한 플러그인 관리
 
