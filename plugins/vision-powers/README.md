@@ -6,7 +6,7 @@
 
 A raw diff shows changed lines without showing the callers and data flows around them. Reading twelve changed files in order still leaves you guessing what the change actually does.
 
-`diff-visual` introduces the surrounding system first, draws the relationships, and walks through the changed code before you judge the patch. Geoffrey Litt's [explain-diff](https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524) illustrates this pattern. Choose an HTML report when you want to explore diagrams interactively, or Markdown when the explanation belongs in a PR or chat. For examples of annotated HTML beside code, see Thariq Shihipar's [The unreasonable effectiveness of HTML](https://thariqs.github.io/html-effectiveness/).
+`diff-visual` introduces the surrounding system first, draws the relationships, and walks through the changed code before you judge the patch. Choose an HTML report when you want to explore diagrams interactively, or Markdown when the explanation belongs in a PR or chat. For examples of annotated HTML beside code, see Thariq Shihipar's [The unreasonable effectiveness of HTML](https://thariqs.github.io/html-effectiveness/).
 
 ## Quick start
 

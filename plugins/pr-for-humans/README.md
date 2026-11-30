@@ -23,8 +23,6 @@ Requires git and Node.js 18 or later.
 | Antigravity | `agy plugin install https://github.com/LeeJuOh/claude-code-zero/tree/main/plugins/pr-for-humans` | `/open-pr`, `/explain-pr`, or ask in plain words |
 | Any agent with the skills CLI | `npx skills add LeeJuOh/claude-code-zero --skill open-pr explain-pr` | Ask in plain words |
 
-This plugin was named `one-minute-pr` before 0.3.0. If you installed it under that name, install it again with the command for your agent. In Claude Code, run `/plugin install pr-for-humans@claude-code-zero` once.
-
 ### Open a PR
 
 Commit your work, then ask the agent.
