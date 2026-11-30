@@ -1,0 +1,378 @@
+import { after, test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const skill = fileURLToPath(new URL("../../plugins/pr-for-humans/skills/explain-pr/", import.meta.url));
+const script = path.join(skill, "scripts/build-page.mjs");
+const skeleton = fs.readFileSync(path.join(skill, "assets/skeleton.html"), "utf8");
+const css = fs.readFileSync(path.join(skill, "assets/page.css"), "utf8");
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "build-page-"));
+let count = 0;
+after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+const build = (body, cwd = dir) => {
+	const id = count++;
+	const input = path.join(dir, `body-${id}.html`);
+	const output = path.join(dir, `out-${id}`, "page.html");
+	fs.writeFileSync(input, body);
+	const run = spawnSync(process.execPath, [script, input, output], { cwd, encoding: "utf8" });
+	const problems = run.stdout.split("\n").filter((line) => /: \[[a-z]+\] /.test(line));
+	return { ...run, output, problems };
+};
+const passes = (body, cwd) => {
+	const run = build(body, cwd);
+	assert.equal(run.status, 0, run.stdout + run.stderr);
+	assert.ok(fs.existsSync(run.output), "the page was not written");
+	return run;
+};
+const failsOnce = (body, kind, cwd) => {
+	const run = build(body, cwd);
+	assert.equal(run.status, 1, run.stdout + run.stderr);
+	assert.equal(run.problems.length, 1, run.stdout);
+	assert.ok(run.problems[0].includes(`[${kind}]`), run.stdout);
+	assert.ok(!fs.existsSync(run.output), "a failed check must not write the page");
+	return run;
+};
+
+const HEAD = "1".repeat(40);
+const BASE = "2".repeat(40);
+const commitNotice = (head = HEAD, base = BASE) =>
+	`<p class="notice commit" data-head="${head}" data-base="${base}">Head commit</p>`;
+const card = ({
+	id = "order-cap",
+	grade = "medium",
+	label = '<span class="grade">Medium</span>',
+	gradeReason = '<p class="grade-reason">Other callers get a new error.</p>',
+	source = '<p class="source" data-source="code">Found in the code</p>',
+	reason = '<blockquote class="reason">One request must not hold the worker.</blockquote>',
+	code = "",
+} = {}) => `
+<details class="decision" id="${id}" data-grade="${grade}" open>
+<summary>${label} <h3>Stops an export at 10,000 orders</h3></summary>
+${gradeReason}
+${source}
+<p class="behavior">Before, every match came back. Now the request fails above the cap.</p>
+${reason}
+${code}
+</details>`;
+const entry = ({ id = "order-cap", grade = "medium" } = {}) =>
+	`<li data-grade="${grade}"><span class="grade">Medium</span> <a href="#${id}">Stops an export at 10,000 orders</a></li>`;
+const page = ({
+	commit = commitNotice(),
+	before = '<dd class="before">Staff copy orders by hand.</dd>',
+	after: now = '<dd class="after">An endpoint writes a CSV file.</dd>',
+	entries = [entry()],
+	cards = [card()],
+	tail = "",
+} = {}) => `
+<header>
+${commit}
+<h1>Add order export API</h1>
+<dl class="before-after"><dt>Before</dt>${before}<dt>Now</dt>${now}</dl>
+</header>
+<nav class="decision-list"><ol>${entries.join("")}</ol></nav>
+<section class="area"><h2>Read the orders</h2>${cards.join("")}</section>
+${tail}`;
+const codeBlock = (file, ...lines) =>
+	`<figure class="code"><figcaption class="file">${file}</figcaption><div class="lines">${lines.join("")}</div></figure>`;
+const line = (number, text, side = "") =>
+	`<code class="line${side ? ` ${side}` : ""}" data-line="${number}">${text}</code>`;
+
+
+test("a page with every required part exits 0 and writes the body with the fixed styles", () => {
+	const body = page();
+	const run = passes(body);
+	const written = fs.readFileSync(run.output, "utf8");
+	assert.ok(written.includes(css.trim()), "page.css is not in the page");
+	assert.ok(written.includes(body.trim()), "the body is not in the page");
+	assert.match(written, /^<!doctype html>/i);
+	assert.match(written, /<title>Add order export API<\/title>/);
+});
+
+test("a second run overwrites the page it wrote before", () => {
+	const input = path.join(dir, "rerun.html");
+	const output = path.join(dir, "rerun-page.html");
+	for (const title of ["First title", "Second title"]) {
+		fs.writeFileSync(input, page().replace("Add order export API", title));
+		assert.equal(spawnSync(process.execPath, [script, input, output], { cwd: dir }).status, 0);
+	}
+	const written = fs.readFileSync(output, "utf8");
+	assert.ok(written.includes("Second title") && !written.includes("First title"));
+});
+
+test("no arguments prints usage on stderr and exits 2", () => {
+	const run = spawnSync(process.execPath, [script], { encoding: "utf8" });
+	assert.equal(run.status, 2);
+	assert.match(run.stderr, /Usage/);
+});
+
+test("a body file that does not exist prints the path on stderr and exits 2", () => {
+	const run = spawnSync(process.execPath, [script, path.join(dir, "absent.html"), path.join(dir, "absent-page.html")], {
+		encoding: "utf8",
+	});
+	assert.equal(run.status, 2);
+	assert.match(run.stderr, /absent\.html/);
+});
+
+
+test("place 1: a page without the head commit fails", () => {
+	failsOnce(page({ commit: "" }), "top");
+});
+
+test("place 1: a commit notice without a commit hash fails", () => {
+	failsOnce(page({ commit: '<p class="notice commit">Head commit</p>' }), "top");
+});
+
+test("place 1: a page without the 'before' line fails", () => {
+	failsOnce(page({ before: "" }), "top");
+});
+
+test("place 1: an empty 'now' line fails", () => {
+	failsOnce(page({ after: '<dd class="after"> </dd>' }), "top");
+});
+
+test("place 1: a head commit below the decision cards fails", () => {
+	failsOnce(page({ commit: "", tail: commitNotice() }), "top");
+});
+
+
+test("place 2: two list entries with two matching cards pass", () => {
+	passes(
+		page({
+			entries: [entry({ id: "history", grade: "high" }), entry()],
+			cards: [card(), card({ id: "history", grade: "high" })],
+		}),
+	);
+});
+
+test("place 2: a list entry without a card fails", () => {
+	failsOnce(page({ entries: [entry(), entry({ id: "history" })] }), "list");
+});
+
+test("place 2: a card missing from the list fails", () => {
+	failsOnce(page({ cards: [card(), card({ id: "history" })] }), "list");
+});
+
+test("place 2: cards without any decision list fail", () => {
+	failsOnce(page().replace(/<nav[\s\S]*?<\/nav>/, ""), "list");
+});
+
+test("place 2: a list entry whose grade differs from its card fails", () => {
+	failsOnce(page({ entries: [entry({ grade: "high" })] }), "list");
+});
+
+test("place 2: a page with no decisions and no list passes", () => {
+	passes(page({ cards: [] }).replace(/<nav[\s\S]*?<\/nav>/, ""));
+});
+
+
+test("place 3: a card without a grade reason fails", () => {
+	failsOnce(page({ cards: [card({ gradeReason: "" })] }), "grade");
+});
+
+test("place 3: a card without a grade label fails", () => {
+	failsOnce(page({ cards: [card({ label: "" })] }), "grade");
+});
+
+test("place 3: a card whose grade is not high, medium, or low fails", () => {
+	failsOnce(page({ entries: [entry({ grade: "urgent" })], cards: [card({ grade: "urgent" })] }), "grade");
+});
+
+
+test("place 4: an author source with a link passes", () => {
+	const source = '<p class="source" data-source="author">In the <a href="https://example.com/pull/1">PR body</a></p>';
+	passes(page({ cards: [card({ source })] }));
+});
+
+test("place 4: an author source with a commit or file reference passes", () => {
+	const source = '<p class="source" data-source="author">In <span class="ref">commit 3fa9c1e</span></p>';
+	passes(page({ cards: [card({ source })] }));
+});
+
+test("place 4: an author source that points nowhere fails", () => {
+	const source = '<p class="source" data-source="author">The author wrote it somewhere</p>';
+	failsOnce(page({ cards: [card({ source })] }), "source");
+});
+
+test("place 4: a card without a source line fails", () => {
+	failsOnce(page({ cards: [card({ source: "" })] }), "source");
+});
+
+
+const NO_REASON = '<p class="no-reason">No reason on record.</p>';
+const QUESTION = '<p class="question">Why does the migration add this table?</p>';
+
+test("place 5: 'no reason on record' with a question passes", () => {
+	passes(page({ cards: [card({ reason: NO_REASON + QUESTION })] }));
+});
+
+test("place 5: 'no reason on record' without a question fails", () => {
+	failsOnce(page({ cards: [card({ reason: NO_REASON })] }), "reason");
+});
+
+test("place 5: a reason with a question fails", () => {
+	const reason = '<blockquote class="reason">One request must not hold the worker.</blockquote>' + QUESTION;
+	failsOnce(page({ cards: [card({ reason })] }), "reason");
+});
+
+test("place 5: a card with neither a reason nor 'no reason on record' fails", () => {
+	failsOnce(page({ cards: [card({ reason: "" })] }), "reason");
+});
+
+
+const repo = path.join(dir, "repo");
+fs.mkdirSync(path.join(repo, "src"), { recursive: true });
+const git = (...args) =>
+	execFileSync("git", args, {
+		cwd: repo,
+		encoding: "utf8",
+		env: {
+			...process.env,
+			GIT_CONFIG_GLOBAL: os.devNull,
+			GIT_CONFIG_NOSYSTEM: "1",
+			GIT_AUTHOR_NAME: "t",
+			GIT_AUTHOR_EMAIL: "t@example.com",
+			GIT_COMMITTER_NAME: "t",
+			GIT_COMMITTER_EMAIL: "t@example.com",
+		},
+	}).trim();
+const commitFile = (content) => {
+	fs.writeFileSync(path.join(repo, "src/query.ts"), content);
+	git("add", "-A");
+	git("commit", "-q", "-m", "change");
+	return git("rev-parse", "HEAD");
+};
+git("init", "-q");
+const repoBase = commitFile("export function load(filter) {\n\treturn db.find(filter);\n}\n");
+const repoHead = commitFile(
+	"export function load(filter) {\n\tconst n = db.count(filter);\n\tif (n > MAX && filter) throw new TooMany(n);\n\treturn db.find(filter);\n}\n",
+);
+const repoPage = (...lines) =>
+	page({ commit: commitNotice(repoHead, repoBase), cards: [card({ code: codeBlock("src/query.ts", ...lines) })] });
+
+test("place 6: added, unchanged, and removed lines that equal the files pass", () => {
+	const run = passes(
+		repoPage(
+			line(1, "export function load(filter) {"),
+			line(2, "\treturn db.find(filter);", "del"),
+			line(2, "\tconst n = db.count(filter);", "add"),
+			line(3, "\tif (n &gt; MAX &amp;&amp; filter) throw new TooMany(n);", "add"),
+			'<code class="gap">// ...</code>',
+		),
+		repo,
+	);
+	assert.doesNotMatch(run.stdout, /not compared/);
+});
+
+test("place 6: a line that differs from the file at the head commit fails", () => {
+	failsOnce(repoPage(line(2, "\tconst n = db.countAll(filter);", "add")), "code", repo);
+});
+
+test("place 6: a removed line that differs from the file at the base commit fails", () => {
+	failsOnce(repoPage(line(2, "\treturn db.findAll(filter);", "del")), "code", repo);
+});
+
+test("place 6: a line number past the end of the file fails", () => {
+	failsOnce(repoPage(line(40, "}")), "code", repo);
+});
+
+test("place 6: a file that the commit does not have fails", () => {
+	const body = page({
+		commit: commitNotice(repoHead, repoBase),
+		cards: [card({ code: codeBlock("src/missing.ts", line(1, "x")) })],
+	});
+	failsOnce(body, "code", repo);
+});
+
+test("place 6: a code line without a line number fails", () => {
+	failsOnce(repoPage('<code class="line">export function load(filter) {</code>'), "code", repo);
+});
+
+test("place 6: a code block without a file name fails", () => {
+	const code = `<figure class="code"><div class="lines">${line(1, "export function load(filter) {")}</div></figure>`;
+	failsOnce(page({ commit: commitNotice(repoHead, repoBase), cards: [card({ code })] }), "code", repo);
+});
+
+test("place 6: a commit that is not in the local repository is reported, not failed", () => {
+	const body = page({ cards: [card({ code: codeBlock("src/query.ts", line(1, "anything")) })] });
+	const run = passes(body, repo);
+	assert.match(run.stdout, /not compared/);
+});
+
+test("place 6: outside a git repository the lines are reported, not failed", () => {
+	const body = page({ cards: [card({ code: codeBlock("src/query.ts", line(1, "anything")) })] });
+	const run = passes(body, dir);
+	assert.match(run.stdout, /not compared/);
+});
+
+test("place 6: removed lines without a base commit are reported, not failed", () => {
+	const body = page({
+		commit: `<p class="notice commit" data-head="${repoHead}">Head commit</p>`,
+		cards: [card({ code: codeBlock("src/query.ts", line(2, "\treturn db.findAll(filter);", "del")) })],
+	});
+	const run = passes(body, repo);
+	assert.match(run.stdout, /not compared/);
+});
+
+
+test("place 7: a <style> element fails", () => {
+	failsOnce(page({ tail: "<style>.decision { color: red; }</style>" }), "style");
+});
+
+test("place 7: a style attribute fails", () => {
+	failsOnce(page({ before: '<dd class="before" style="color: red">Staff copy orders by hand.</dd>' }), "style");
+});
+
+test("place 7: escaped <style> and style= text inside shown code passes", () => {
+	const code = codeBlock(
+		"web/page.html",
+		line(3, "&lt;style&gt;.a { color: red; }&lt;/style&gt;"),
+		line(4, '&lt;div style="color: red"&gt;'),
+	);
+	passes(page({ cards: [card({ code })] }));
+});
+
+
+test("nonsense sentences, a low-first list, and an open low card still pass", () => {
+	const body = page({
+		entries: [entry({ id: "b", grade: "low" }), entry({ id: "a", grade: "high" })],
+		cards: [
+			card({ id: "a", grade: "high", gradeReason: '<p class="grade-reason">zzz</p>' }),
+			card({ id: "b", grade: "low", reason: '<blockquote class="reason">qwerty</blockquote>' }),
+		],
+	});
+	passes(body);
+});
+
+
+const classesIn = (html) =>
+	new Set([...html.matchAll(/\sclass="([^"]*)"/g)].flatMap((match) => match[1].split(/\s+/).filter(Boolean)));
+
+test("the skeleton passes the check", () => {
+	const run = passes(skeleton);
+	assert.equal(run.problems.length, 0, run.stdout);
+});
+
+test("every class in the skeleton has a rule in page.css", () => {
+	const missing = [...classesIn(skeleton)].filter(
+		(name) => !new RegExp(`\\.${name}(?![\\w-])`).test(css),
+	);
+	assert.deepEqual(missing, []);
+});
+
+test("every class the check looks for is in the skeleton", () => {
+	const run = spawnSync(process.execPath, [script, "--classes"], { encoding: "utf8" });
+	assert.equal(run.status, 0, run.stderr);
+	const checked = run.stdout.split("\n").filter(Boolean);
+	assert.ok(checked.length > 0, "the script lists no classes");
+	const inSkeleton = classesIn(skeleton);
+	assert.deepEqual(
+		checked.filter((name) => !inSkeleton.has(name)),
+		[],
+	);
+});

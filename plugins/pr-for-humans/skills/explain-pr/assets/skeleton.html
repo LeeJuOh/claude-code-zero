@@ -1,0 +1,103 @@
+<!-- Sample body. It holds one of each part. Use these class names and data attributes, and write your own sections, order, and sentences. -->
+
+<header>
+  <p class="notice commit" data-head="3fa9c1e5b7d2a4c6e8f0a1b3c5d7e9f1a2b4c6d8" data-base="7c1d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b1c3d">Head commit <code>3fa9c1e</code>. Later commits are not in this page.</p>
+  <!-- Each notice below appears only when it is true. -->
+  <p class="notice">This change has no PR. The page compares the branch with <code>main</code>.</p>
+  <p class="notice">The PR body and review comments were not read. Only local commits and the diff were.</p>
+  <p class="notice">Files not read: <code>package-lock.json</code>.</p>
+
+  <h1>Add order export API</h1>
+  <dl class="before-after">
+    <dt>Before</dt>
+    <dd class="before">Support staff copy orders out of the admin table by hand.</dd>
+    <dt>Now</dt>
+    <dd class="after"><code>POST /orders/export</code> writes up to 10,000 orders to a CSV file and records each export.</dd>
+  </dl>
+</header>
+
+<nav class="decision-list">
+  <h2>Decisions</h2>
+  <ol>
+    <li data-grade="high"><span class="grade">High</span> <a href="#export-history-table">Adds an export history table</a></li>
+    <li data-grade="medium"><span class="grade">Medium</span> <a href="#order-cap">Stops an export at 10,000 orders</a></li>
+    <li data-grade="low"><span class="grade">Low</span> <a href="#csv-only">Writes CSV only</a></li>
+  </ol>
+</nav>
+
+<section class="area">
+  <h2>Read the orders</h2>
+  <p>The handler loads the orders that match the request filter.</p>
+
+  <!-- data-source="author" needs a link to the record. Without a link, name the commit or the file and line in class "ref". -->
+  <details class="decision" id="order-cap" data-grade="medium" open>
+    <summary><span class="grade">Medium</span> <h3>Stops an export at 10,000 orders</h3></summary>
+    <p class="grade-reason">Other callers of <code>loadOrders</code> get the new error too.</p>
+    <p class="source" data-source="author">Written by the author in <span class="ref">commit 3fa9c1e</span></p>
+    <p class="behavior">Before, <code>loadOrders</code> returned every matching order. Now it throws above 10,000 orders and the export answers <code>422</code>. The list endpoint already limits a page to 500 orders.</p>
+    <blockquote class="reason">Cap exports at 10k rows so one request cannot hold the worker for minutes.</blockquote>
+    <!-- Removed lines take class "del" and their line number in the base commit. Other lines take their line number in the head commit. -->
+    <figure class="code">
+      <figcaption class="file">src/orders/query.ts</figcaption>
+      <div class="lines">
+        <code class="line" data-line="14">export async function loadOrders(filter: OrderFilter) {</code>
+        <code class="gap">// ...</code>
+        <code class="line del" data-line="19">  return db.orders.find(filter);</code>
+        <code class="line add" data-line="19">  const count = await db.orders.count(filter);</code>
+        <code class="line add" data-line="20">  if (count &gt; MAX_EXPORT_ROWS) throw new TooManyOrders(count);</code>
+        <code class="line add" data-line="21">  return db.orders.find(filter);</code>
+        <code class="line" data-line="22">}</code>
+      </div>
+    </figure>
+    <!-- A fact about code the change did not touch goes in the behavior sentence, with the lines under it. -->
+    <figure class="code">
+      <figcaption class="file">src/orders/list.ts</figcaption>
+      <div class="lines">
+        <code class="line" data-line="8">const PAGE_LIMIT = 500;</code>
+      </div>
+    </figure>
+  </details>
+</section>
+
+<section class="area">
+  <h2>Write the file</h2>
+  <p>The handler turns the orders into one file.</p>
+
+  <!-- A low decision has no "open" attribute, so it starts folded. -->
+  <details class="decision" id="csv-only" data-grade="low">
+    <summary><span class="grade">Low</span> <h3>Writes CSV only</h3></summary>
+    <p class="grade-reason">Reverting the code removes the format, and nothing outside the export reads it.</p>
+    <p class="source" data-source="author">Written by the author in the <a href="https://example.com/acme/shop/pull/128">PR body</a></p>
+    <p class="behavior">The <code>format</code> field accepts <code>csv</code>. Any other value fails with <code>400</code>.</p>
+    <blockquote class="reason">Support asked for spreadsheets only. JSON can come later if someone needs it.</blockquote>
+    <figure class="code">
+      <figcaption class="file">src/orders/export.ts</figcaption>
+      <div class="lines">
+        <code class="line add" data-line="31">const FORMATS = ["csv"] as const;</code>
+      </div>
+    </figure>
+  </details>
+</section>
+
+<section class="area">
+  <h2>Record the export</h2>
+  <p>The handler stores who exported what.</p>
+
+  <!-- data-source="code" means the author wrote the decision down nowhere. A decision with no reason on record takes "no-reason" and a question. A decision with a reason takes no question. -->
+  <details class="decision" id="export-history-table" data-grade="high" open>
+    <summary><span class="grade">High</span> <h3>Adds an export history table</h3></summary>
+    <p class="grade-reason">A database migration. Reverting the code leaves the table in place.</p>
+    <p class="source" data-source="code">Found in the code</p>
+    <p class="behavior">Before, nothing recorded who exported orders. Now each export inserts a row with the user, the filter, and the row count.</p>
+    <p class="no-reason">No reason on record.</p>
+    <p class="question">Question for the author. The request did not ask for a history. Why does <code>migrations/0042_export_history.sql</code> add this table?</p>
+    <figure class="code">
+      <figcaption class="file">migrations/0042_export_history.sql</figcaption>
+      <div class="lines">
+        <code class="line add" data-line="1">CREATE TABLE export_history (</code>
+        <code class="gap">-- ...</code>
+        <code class="line add" data-line="7">);</code>
+      </div>
+    </figure>
+  </details>
+</section>
