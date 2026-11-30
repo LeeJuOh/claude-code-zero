@@ -236,6 +236,10 @@ h3 {
   margin-top: 0;
 }
 
+.source[data-source="code"] {
+  color: var(--ink);
+}
+
 .ref {
   font-family: var(--mono);
   font-size: 0.9em;
