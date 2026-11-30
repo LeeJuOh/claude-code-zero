@@ -175,6 +175,41 @@ S0 ─→ S1 ─→ S2 ─→ S3 ─→ S4 ─→ S5
 - [ ] `SKILL.md`가 900단어에 못 들어가 뺀 규칙이 있으면 그 목록이 있다 (D42)
 - [ ] 시험 설치를 지웠다
 
+## 재개 (2026-11-30 일시 정지)
+
+사용자가 "pause safely"로 멈췄다. 진행 중이던 작업은 없다. 작업 폴더는 깨끗하고 `tests/pr-for-humans/`의 76개가 통과한다. `develop`은 푸시하지 않았다.
+
+**사용자 답을 기다리는 것**
+
+1. 스타일 후보 A, B, C 가운데 하나. 에이전트 추천은 A다. A는 좁은 화면과 넓은 화면에서 같은 모양이고 시스템 글꼴만 쓴다. B의 명조 제목은 Windows와 Linux에서 다른 글꼴로 바뀐다. C는 결정이 많은 PR에서 옆 목록이 편하지만 글자가 한 단계 작다. 사용자는 아직 답하지 않았다. 추천을 답으로 쓰지 않는다.
+2. `<script>`나 `<iframe>`이 본문에 있으면 실패시키는 여덟째 검사를 넣을지. 지금은 넣지 않았다. 페이지의 `Content-Security-Policy` 줄이 실행을 막는다. D37의 일곱 곳을 넘는 일이라 사용자가 정한다.
+
+**재개 첫 행동**: 1번을 한 문장으로 다시 묻는다. 후보 화면은 `plugins/pr-for-humans/.evals/s3-style/compare.html`을 다시 보인다.
+
+**사용자가 고른 뒤 S3를 끝내는 순서**
+
+1. 고른 파일(`.evals/s3-style/a.css` 등)을 `plugins/pr-for-humans/skills/explain-pr/assets/page.css`에 덮어쓴다.
+2. `node --test tests/pr-for-humans/*.test.mjs`를 돌린다. 폴더를 넘기면 Node 24가 거짓 실패를 낸다.
+3. 사용자의 말을 S3의 Acceptance criteria 아래에 그대로 적고 체크한다.
+4. 커밋한다. 버전은 `0.3.0` 그대로 둔다. `0.4.0`은 S4에서 올린다(D46).
+
+**S4에서 챙길 것 (S2에서 정해져 SKILL.md가 말해야 하는 것)**
+
+- 스크립트는 설명할 저장소 안에서 돌린다. 코드 줄 대조가 그 폴더의 git을 부른다.
+- 본문의 `class="commit"` 줄에 `data-head`(PR의 head)와 `data-base`(merge base)를 적는다. 뺀 줄은 merge base의 줄 번호를 쓴다.
+- 종료 코드 0이어도 `note, N code lines not compared`가 나오면 그 커밋을 받아 온 뒤 다시 돌린다(E1).
+- 보안 정책 줄 때문에 외부 이미지는 뜨지 않는다. 이미지는 `data:` 주소만 된다.
+- `assets/skeleton.html`의 HTML 주석 일곱 개가 규칙을 말한다(쓰는 법, 알림 줄, 출처, 뺀 줄, 주변 코드, 낮음 카드, 이유와 질문). `SKILL.md`에 같은 규칙을 쓰면 두 곳이 된다. 한쪽만 남긴다(D45).
+- 견본은 영어다. 페이지의 언어는 정하지 않았다(E2). 스크립트는 글자를 읽지 않는다.
+
+**주의할 점**
+
+- 후보 파일이 든 `plugins/pr-for-humans/.evals/`는 git이 추적하지 않는다. 지우면 되살릴 수 없다. `build.sh`는 `openai/symphony` 클론을 인자로 받는다. 이 세션의 클론은 세션 임시 폴더에 있어 사라진다. 다시 받는 방법: `git clone --filter=blob:none https://github.com/openai/symphony` 뒤에 `git fetch origin pull/2/head:pr-2`.
+- 후보 C의 `page.css`는 `100vh`를 쓴다. 브라우저에서는 문제가 없다. T3의 `html_preview`와 `html_render`는 `vh` 단위를 거절해서 `compare.py`가 보여 줄 때만 `820px`로 바꾼다.
+- 평가용 본문 `.evals/s3-style/body.html`은 에이전트가 손으로 썼다. 스킬(S4)이 만든 것이 아니다. D17의 있음/없음 비교에 쓰지 않는다.
+- 커밋 뒤에 보안 검토 훅이 돈다. S2에서 XSS 지적이 나와 `458cc3d`로 고쳤다.
+- 이 세션은 이슈의 "한 에이전트"를 따라 구현을 위임하지 않았다. 읽기 전용 하위 에이전트는 재개 노트 대조에 한 번 썼다.
+
 ## 알아 둘 것
 
 - 이름 변경(S1)만 되돌리기 어렵다. `renames`는 Claude Code 사용자만 옮겨 준다(공식 `plugins/host-marketplace.md`, 2026-11-30 받음). 다른 세 곳의 사용자가 다시 설치해야 한다는 것은 추론이다.
