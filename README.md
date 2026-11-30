@@ -9,49 +9,17 @@
 
 https://github.com/user-attachments/assets/ed8ac080-06c1-41f3-a70d-1800d3fa5713
 
-## Install
-
-### Option A — Plugin Marketplace (recommended)
-
-Full install: skills, hooks, agents, MCP servers, scripts — everything the plugin ships.
-
-```shell
-# 1. Add the marketplace (once)
-/plugin marketplace add LeeJuOh/claude-code-zero
-
-# 2. Install a plugin
-/plugin install <plugin-name>@claude-code-zero
-```
-
-Or from the terminal:
-
-```shell
-claude plugin add <plugin-name>@claude-code-zero
-```
-
-### Option B — npx skills (skills only)
-
-Use the [skills CLI](https://github.com/vercel-labs/skills) to install skills on their own. For features that need plugin hooks or agents, use the marketplace installation above.
-
-```shell
-npx skills add LeeJuOh/claude-code-zero
-```
-
-### Verify
-
-Run `/plugin` and check the **Installed** tab.
-
 ## Featured plugins
 
 ### [codex-advisor](plugins/codex-advisor/README.md)
 
-When an agent reviews its own patch, it already knows what the author meant. Ask Codex for a second review, then have a fresh verifier check its findings against the code. Start with `/codex-review` to see which findings hold up.
+When an agent reviews its own patch, it already knows what the author meant. Ask Codex for a second review, then have a fresh verifier check each finding against the code. Start with `/codex-review` to see which findings hold up.
 
 Skills · `codex-review` · `codex-adversarial` · `codex-rescue` · `codex-verify` · `codex-research` · `codex-transfer` · `codex-status` · `codex-result` · `codex-cancel` · `codex-setup`
 
 ### [pr-for-humans](plugins/pr-for-humans/README.md)
 
-Agent-written pull requests and merge requests were so long that I struggled to find what I needed to review. I built the `open-pr` skill to keep the description short and show why the change matters, what it affects, and how it was checked. The `explain-pr` skill is for the other side. It turns a PR into one local page of the decisions the change makes, so a reviewer can judge them without reading every file.
+Long agent-written pull requests and merge requests make it hard to find what to review. `open-pr` keeps the description short and shows why the change matters, what it affects, and how it was checked. `explain-pr` turns a PR into one local page of its decisions, so reviewers can judge each decision without reading every file.
 
 Skills · `open-pr` · `explain-pr`
 
@@ -63,13 +31,13 @@ Skills · `worktree-setup`
 
 ### [vision-powers](plugins/vision-powers/README.md)
 
-A diff shows which lines changed. To review an unfamiliar system, you may first need to see who calls the changed code. `diff-visual` traces that path and explains the patch alongside the actual code. You can also turn a plugin or a Markdown document into a report with diagrams.
+A diff shows which lines changed, not who calls the changed code. `diff-visual` traces that call path and explains the patch beside the actual code. You can also turn a plugin or a Markdown document into a report with diagrams.
 
 Skills · `diff-visual` · `plugin-visual` · `doc-visual` · `fact-check` · `report-manager`
 
 ### [skill-creator-pro](plugins/skill-creator-pro/README.md)
 
-Does the agent pick your skill for the right request? Does the skill improve the result? Test the description against sample requests, then run the same task with and without the skill and compare the outputs side by side.
+Check whether an agent picks your skill for the right request and whether the skill improves the result. Test the description against sample requests. Then run the same task with and without the skill and compare the outputs side by side.
 
 Skills · `skill-creator-pro` · `auto-optimize`
 
@@ -77,24 +45,61 @@ Skills · `skill-creator-pro` · `auto-optimize`
 
 ### [toolbox](plugins/toolbox/README.md)
 
-When you resume work in a new session, `handoff` records the decisions, open questions, and files to read first. The other tools move secrets out of configuration files, list URLs from a sitemap, and update local reference repositories.
+To resume work in a new session, `handoff` records decisions, open questions, and the files to read first. The other skills move secrets out of configuration files, list URLs from a sitemap, and update local reference repositories.
 
 Skills · `fetch-sitemap` · `handoff` · `secret-setup` · `sync-references`
 
 ### [notebooklm-connector](plugins/notebooklm-connector/README.md)
 
-Ask a question about a NotebookLM notebook while you work in Claude Code. The connector opens the notebook in Chrome and brings the answer and its citations back to the conversation, so you can check a source without copying the exchange between apps.
+Ask about a NotebookLM notebook while you work in Claude Code. `notebooklm-connector` opens the notebook in Chrome and returns the answer with citations. You can check a source without copying between apps.
 
 Skills · `notebooklm-manager`
 
 ## Experimental plugins
 
-- [claw-mo](plugins/claw-mo/README.md) · Preview Markdown files as Claude edits them.
-- [claw-mux](plugins/claw-mux/README.md) · Run commands and read output in other cmux panes.
-- [vibeproxy-kit](plugins/vibeproxy-kit/README.md) · Set up VibeProxy aliases and check which backend answers.
-- [rubber-duck-tutor](plugins/rubber-duck-tutor/README.md) · Answer questions about the code you are about to ship.
+| Plugin | What it does |
+| --- | --- |
+| [claw-mo](plugins/claw-mo/README.md) | Preview Markdown files as Claude edits them. |
+| [claw-mux](plugins/claw-mux/README.md) | Run commands and read output in other cmux panes. |
+| [vibeproxy-kit](plugins/vibeproxy-kit/README.md) | Set up VibeProxy aliases and check which backend answers. |
+| [rubber-duck-tutor](plugins/rubber-duck-tutor/README.md) | Answer questions about the code you are about to ship. |
 
-## Plugin Management
+## How to install
+
+| Method | Installs | When to use it |
+| --- | --- | --- |
+| Plugin marketplace | Skills, hooks, agents, MCP servers, and scripts | Recommended. Choose the marketplace for a full install, including plugins that need hooks or agents. |
+| `npx skills` | Skills only | Choose `npx skills` when you only need skills, without plugin hooks or agents. |
+
+### Install from the plugin marketplace
+
+Run these commands in Claude Code to add the marketplace once and install a plugin.
+
+```shell
+# 1. Add the marketplace (once)
+/plugin marketplace add LeeJuOh/claude-code-zero
+
+# 2. Install a plugin
+/plugin install <plugin-name>@claude-code-zero
+```
+
+To install from your terminal instead, run this command.
+
+```shell
+claude plugin install <plugin-name>@claude-code-zero
+```
+
+To verify the install, run `/plugin` and check the **Installed** tab.
+
+### Install skills only with `npx skills`
+
+Run the [skills CLI](https://github.com/vercel-labs/skills) command below.
+
+```shell
+npx skills add LeeJuOh/claude-code-zero
+```
+
+## Manage installed plugins
 
 ```shell
 /plugin disable <plugin-name>@claude-code-zero    # Disable

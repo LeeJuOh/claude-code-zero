@@ -2,7 +2,7 @@
 
 > 생성: 2026-11-29 · 출처: grill-with-docs 세션 열 번 (2026-11-25 ~ 2026-11-29)
 > 대상 플러그인: `plugins/one-minute-pr/`를 `plugins/pr-for-humans/`로 이름을 바꾸고 두 번째 스킬로 넣는다 (D14)
-> 구현 이슈: `docs/issues/019-explain-pr-skill.md` (슬라이스 S0~S5 끝. 여덟째 검사 `<meta`를 넣었다. 카드 수 상한은 두지 않기로 굳혔다. 배포 전에 사용자 결정 둘이 남았다. 이슈의 "재개" 절을 본다)
+> 구현 이슈: `docs/issues/019-explain-pr-skill.md` (슬라이스 S0~S5 끝. 여덟째 검사 `<meta`를 넣었다. 카드 수 상한은 두지 않기로 굳혔다. README 개선안을 합쳤다. 남은 것은 릴리스뿐이다. 이슈의 "재개" 절을 본다)
 > 조사: `docs/research/019-research-pain.md`, `019-research-solutions.md`, `019-research-terms.md`, `019-research-architecture.md`. 2026-11-30에 `docs/handoff/`에서 옮겼다 (D18, D35, 이슈 S0)
 > **상태**: 결정 끝(2026-11-30). 스킬의 동작(D1~D39), 작성 규칙(D40, D41), 구현 구조(D42~D46)를 정했다. 남은 질문은 없다. 이슈 문서를 썼다. 사용자가 다음 세션에서 구현하라고 했다(2026-11-30). 열세 번째 세션(2026-11-30)에 S0~S2를 구현하고 멈췄다. 재개 지점은 이슈 문서의 "재개" 절에 있다.
 
