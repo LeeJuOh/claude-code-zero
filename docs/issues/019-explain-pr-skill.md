@@ -1,6 +1,6 @@
 # 이슈 019 — `explain-pr` 스킬 구현 (슬라이스 S0~S5)
 
-> 상태: **S0~S4 완료, S5만 남음** (`SKILL.md` 896단어, 버전 `0.5.0`. 여덟째 검사는 넣지 않기로 했다. `develop`은 푸시하지 않았다) · 생성: 2026-11-30
+> 상태: **S0~S5 완료. 사용자 결정 대기: `<meta>` 검사, 페이지 길이(E4)** (`SKILL.md` 896단어, 버전 `0.5.0`. 여덟째 검사는 넣지 않기로 했다. `develop`은 푸시하지 않았다) · 생성: 2026-11-30
 > 스펙: `docs/specs/019-explain-pr-skill.md`. 결정 D1~D46, 제약 C1~C4, 에이전트 기본값 E1~E4는 모두 스펙에 있다. 스펙과 이 문서가 다르면 스펙이 맞다.
 > 대상 플러그인: `plugins/one-minute-pr/`를 `plugins/pr-for-humans/`로 이름을 바꾸고 `explain-pr`를 두 번째 스킬로 넣는다 (D14, D46)
 > 승인: 사용자 2026-11-30 "오케이 다음세션에서 구현하게"
@@ -278,11 +278,11 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 **Acceptance criteria**:
 - [x] 호출 요청별 결과(불림, 안 불림)가 이 이슈에 있다
 - [x] PR 세 개의 있음/없음 결과가 이 이슈에 있다. 결과가 같으면 스킬을 다시 생각한다 (D17). 결과가 다르다
-- [ ] 네 가지 설치에서 `build-page.mjs`가 `assets/page.css`를 찾아 페이지를 썼다 (D45의 추론 확인)
+- [x] 네 가지 설치에서 `build-page.mjs`가 `assets/page.css`를 찾아 페이지를 썼다 (D45의 추론 확인). 아래 "S5 결과 2부"
 - [x] 모델이 견본의 문장이나 배치를 베꼈는지 본 결과가 있다 (D45). 베끼지 않았다
 - [x] 모델이 본문에 `<script>`, `<iframe>`, 이벤트 속성을 썼는지 본 결과가 있다. 썼으면 여덟째 검사를 사용자에게 다시 묻는다 (S4 결과). 쓰지 않았다
 - [x] `SKILL.md`가 900단어에 못 들어가 뺀 규칙이 있으면 그 목록이 있다 (D42). 뺀 규칙이 없다(S4 결과)
-- [ ] 시험 설치를 지웠다
+- [x] 시험 설치를 지웠다
 
 **S5 결과 1부: 호출 확인과 있음/없음 비교 (2026-11-30, 여섯 번째 세션)**
 
@@ -329,6 +329,29 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 - #8611은 열린 PR이고 실행 도중에 head가 `2b5024a`에서 `76aaaa8`로 바뀌었다. 스펙 D17은 `2b5024a`에 고정하라고 했지만 요청이 PR 주소라서 두 쪽 모두 새 head를 읽었다. 스킬 있음 쪽은 도중에 바뀐 것을 알아채고 새 head로 다시 만들었다.
 - 스킬 있음 쪽이 11~14분, 6~10달러이고 스킬 없음 쪽이 1~2분, 1~2달러다. 호출 확인까지 합쳐 이번에 쓴 돈은 33.5달러다(실행 결과의 `total_cost_usd` 합).
 - 읽지 않은 파일(D38). 세 페이지 모두 "읽지 않은 파일" 알림이 없고, 그것이 맞다. 실행 기록에서 바뀐 파일마다 그 diff나 내용이 모델에게 전해졌는지 봤다(`coverage.py`). 5개 중 5개, 6개 중 6개, 39개 중 39개다. 알림이 실제로 나오는 경우는 이번 입력으로는 보지 못했다.
+
+**S5 결과 2부: 설치 확인 (2026-11-30, 여섯 번째 세션)**
+
+사용자 2026-11-30 "푸시하고 설치 확인해". `develop`을 푸시했고(`98b758b`) 네 방법 모두 그 코드(버전 `0.5.0`)를 받았다. 호출은 `.evals/harness/build.sh`가 만드는 작은 저장소(파일 둘, 커밋 하나, 가짜 `gh`)에서 했다. 실제 PR은 만들지 않았다. 실행: `claude` 2.1.332, `codex-cli` 0.172.0, `agy` 1.5.20, skills 1.9.1.
+
+| 방법 | 설치 | 받은 파일 | `open-pr` 한 번 | `explain-pr` 한 번 |
+| --- | --- | --- | --- | --- |
+| Claude Code marketplace | 별도 `CLAUDE_CONFIG_DIR`에 `claude plugin marketplace add 'LeeJuOh/claude-code-zero#develop'`, `claude plugin install pr-for-humans@claude-code-zero` 성공 | 플러그인 폴더 전체 | 설치된 캐시를 `--plugin-dir`로 넣었다. 캐시 경로의 `check-body.mjs`가 0으로 끝났고 가짜 `gh`로 PR 본문을 바꿨다 | 캐시 경로의 `assets/skeleton.html`을 읽고 `build-page.mjs`가 페이지를 썼다(결정 3개). 둘 다 플러그인 폴더 읽기를 허용한 뒤의 결과다(아래) |
+| Codex marketplace | `-c 'marketplaces.claude-code-zero.ref="develop"'`로 marketplace를 올리고 `codex plugin add pr-for-humans@claude-code-zero` 성공 | 플러그인 폴더 전체 | `codex exec '$open-pr'`. 캐시의 `check-body.mjs`가 `ok`. 샌드박스 안에서 `gh` 로그인이 실패해 제목과 본문을 출력했다 | `codex exec '$explain-pr'`. 캐시의 견본을 읽고 `build-page.mjs`가 페이지를 썼다. `gh`가 연결되지 않아 로컬 git만 읽었고 파일 이름에 브랜치 이름을 썼다(E5) |
+| Antigravity 하위 폴더 주소 | `agy plugin install https://github.com/LeeJuOh/claude-code-zero/tree/develop/plugins/pr-for-humans` 성공, 스킬 2개 | 플러그인 폴더 전체와 변환한 `plugin.json` | `agy -p "/open-pr"`. 설치 폴더의 `check-body.mjs`를 돌리고 가짜 `gh`로 PR 본문을 바꿨다 | `agy -p "/explain-pr"`. 설치 폴더의 견본을 읽고 `build-page.mjs`가 페이지를 썼다(결정 2개) |
+| `npx skills` | `npx skills add https://github.com/LeeJuOh/claude-code-zero/tree/develop --skill open-pr explain-pr -a claude-code -y --copy` 성공 | 스킬 폴더 둘만 | `claude -p "/open-pr"`. 검사 통과, PR 본문을 바꿨다 | `claude -p "/explain-pr"`. `.claude/skills/explain-pr`의 스크립트가 페이지를 썼다(결정 3개) |
+
+네 방법 모두 `build-page.mjs`가 자기 폴더 기준으로 `page.css`를 찾았다(D45의 추론 확인).
+
+지움. Codex는 `codex plugin remove`를 했고 marketplace는 `main`(`c5047b1`)으로 돌아갔다. Antigravity는 `agy plugin uninstall`을 했다. Claude Code는 별도 설정 폴더를 지웠다. `npx skills`는 시험 저장소째 지웠다. 실제 `~/.claude` 설정과 설치 목록, `~/.codex/config.toml`에 `pr-for-humans`가 0건이다.
+
+본 것. 고칠지는 사용자가 정한다. 고치지 않았다.
+
+- **Claude Code에서 스킬 폴더 읽기에 승인이 필요하다.** 플러그인 폴더 읽기를 허용하지 않은 첫 실행에서 `explain-pr`는 `assets/skeleton.html`을 읽지 못해 페이지를 만들지 못했고, `open-pr`는 `references/overflow.md`를 읽지 못했다(기록 `cc-explain-denied`, `cc-open-denied`). 공식 `permissions.md`(2026-11-30 받음)는 파일 읽기가 "작업 폴더와 추가한 폴더 안에서" 승인 없이 된다고 적는다. 설치된 플러그인은 그 밖에 있다. 대화형 세션에서는 승인 창이 한 번 뜨고, 물을 수 없는 실행(`claude -p`)에서는 실패한다. 실제 `~/.claude/plugins/cache` 경로에서 승인 창이 뜨는 것까지는 보지 못했다(별도 설정 폴더의 캐시로 봤다). `npx skills`로 저장소 안에 설치하면 생기지 않는다. D24가 `allowed-tools`와 `${CLAUDE_*}` 변수를 금지해서 스킬 쪽에서 미리 허용할 수 없다.
+- **페이지가 밖으로 넘어갈 수 있다 (푸시 뒤 보안 검토 훅의 지적, 확인함).** 본문에 `<meta http-equiv="refresh">`를 넣으면 스크립트가 0으로 끝나고, Chrome에서 그 페이지가 `https://example.com/`으로 넘어갔다(헤드리스 Chrome, 측정). 페이지의 `Content-Security-Policy` 줄은 이 태그를 막지 못한다. 같은 방법으로 본 `<base>`, `<form>`, `javascript:` 링크는 막혔다. S4에서 여덟째 검사를 뺀 근거("보안은 그 줄이 지킨다")가 이 태그에는 맞지 않는다. 사용자에게 "본문에 `<meta>`가 있으면 실패시킬까요? 추천은 넣기"라고 물었고 답을 기다린다.
+- Antigravity의 `open-pr` 실행이 옛 표시 줄(`More details (one-minute-pr)`)이 달린 넘침 댓글을 지웠다(가짜 `gh`). `references/overflow.md`는 `More details (open-pr)`로 시작하는 댓글만 고치라고 한다. Claude Code의 세 실행은 그 댓글을 그대로 뒀다.
+- Codex는 로그인 셸로 명령을 돌려 가짜 `gh`가 아니라 실제 `gh`를 불렀다. 샌드박스 안에서 로그인과 연결이 실패해 아무것도 쓰지 않았다.
+- 고친 `open-pr`(0.5.0의 강제 푸시 규칙과 `Why` 링크)는 네 실행에서 돌았다. 시험 저장소에 히스토리를 고쳐 쓴 브랜치와 원본 티켓이 없어서 두 규칙이 실제로 쓰이는 경우는 보지 못했다.
 
 ## 재개 (2026-11-30 다섯 번째 일시 정지)
 
