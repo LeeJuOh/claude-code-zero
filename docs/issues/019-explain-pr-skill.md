@@ -347,10 +347,13 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 
 본 것. 고칠지는 사용자가 정한다. 고치지 않았다.
 
-- **Claude Code에서 스킬 폴더 읽기에 승인이 필요하다.** 플러그인 폴더 읽기를 허용하지 않은 첫 실행에서 `explain-pr`는 `assets/skeleton.html`을 읽지 못해 페이지를 만들지 못했고, `open-pr`는 `references/overflow.md`를 읽지 못했다(기록 `cc-explain-denied`, `cc-open-denied`). 공식 `permissions.md`(2026-11-30 받음)는 파일 읽기가 "작업 폴더와 추가한 폴더 안에서" 승인 없이 된다고 적는다. 설치된 플러그인은 그 밖에 있다. 대화형 세션에서는 승인 창이 한 번 뜨고, 물을 수 없는 실행(`claude -p`)에서는 실패한다. 실제 `~/.claude/plugins/cache` 경로에서 승인 창이 뜨는 것까지는 보지 못했다(별도 설정 폴더의 캐시로 봤다). `npx skills`로 저장소 안에 설치하면 생기지 않는다. D24가 `allowed-tools`와 `${CLAUDE_*}` 변수를 금지해서 스킬 쪽에서 미리 허용할 수 없다.
+- **Claude Code에서 스킬 폴더 읽기에 승인이 필요하다.** 플러그인 폴더 읽기를 허용하지 않은 첫 실행에서 `explain-pr`는 `assets/skeleton.html`을 읽지 못해 페이지를 만들지 못했고, `open-pr`는 `references/overflow.md`를 읽지 못했다(기록 `cc-explain-denied`, `cc-open-denied`). 공식 `permissions.md`(2026-11-30 받음)는 파일 읽기가 "작업 폴더와 추가한 폴더 안에서" 승인 없이 된다고 적는다. 설치된 플러그인은 그 밖에 있다. 대화형 세션에서는 승인 창이 한 번 뜨고, 물을 수 없는 실행(`claude -p`)에서는 실패한다. 실제 설치 경로도 같다. `claude -p`로 `~/.claude/plugins/cache/claude-code-zero/toolbox/2.0.1/README.md`를 읽게 했더니 `permission_denials`에 그 읽기가 잡혔다(스킬을 부르지 않은 실행이다). 대화형 세션에서 승인 창이 뜨는 화면은 보지 못했다. `npx skills`로 저장소 안에 설치하면 생기지 않는다. D24가 `allowed-tools`와 `${CLAUDE_*}` 변수를 금지해서 스킬 쪽에서 미리 허용할 수 없다.
 - **페이지가 밖으로 넘어갈 수 있다 (푸시 뒤 보안 검토 훅의 지적, 확인함).** 본문에 `<meta http-equiv="refresh">`를 넣으면 스크립트가 0으로 끝나고, Chrome에서 그 페이지가 `https://example.com/`으로 넘어갔다(헤드리스 Chrome, 측정). 페이지의 `Content-Security-Policy` 줄은 이 태그를 막지 못한다. 같은 방법으로 본 `<base>`, `<form>`, `javascript:` 링크는 막혔다. S4에서 여덟째 검사를 뺀 근거("보안은 그 줄이 지킨다")가 이 태그에는 맞지 않는다. 사용자에게 "본문에 `<meta>`가 있으면 실패시킬까요? 추천은 넣기"라고 물었고 답을 기다린다.
 - Antigravity의 `open-pr` 실행이 옛 표시 줄(`More details (one-minute-pr)`)이 달린 넘침 댓글을 지웠다(가짜 `gh`). `references/overflow.md`는 `More details (open-pr)`로 시작하는 댓글만 고치라고 한다. Claude Code의 세 실행은 그 댓글을 그대로 뒀다.
 - Codex는 로그인 셸로 명령을 돌려 가짜 `gh`가 아니라 실제 `gh`를 불렀다. 샌드박스 안에서 로그인과 연결이 실패해 아무것도 쓰지 않았다.
+- `open-pr`의 본문 검사는 세 실행(Claude Code, `npx skills`, Antigravity)의 도구 출력에 `pr-body.md ok`로 남았고 Codex 실행에는 `body.md ok`로 남았다. 실행한 모델의 말이 아니라 스크립트 출력으로 확인했다.
+- 시험이 남긴 것. 실제 설정의 신뢰 목록(`~/.codex/config.toml`, Antigravity `trustedWorkspaces`, `~/.claude.json`)에 이번 세션의 경로가 없다.
+- 비용. 설치 확인의 `claude` 실행 여섯 번이 16.8달러다(`total_cost_usd` 합). 1부와 합치면 50.3달러다. Codex와 Antigravity 실행의 비용은 재지 않았다.
 - 고친 `open-pr`(0.5.0의 강제 푸시 규칙과 `Why` 링크)는 네 실행에서 돌았다. 시험 저장소에 히스토리를 고쳐 쓴 브랜치와 원본 티켓이 없어서 두 규칙이 실제로 쓰이는 경우는 보지 못했다.
 
 ## 재개 (2026-11-30 다섯 번째 일시 정지)
