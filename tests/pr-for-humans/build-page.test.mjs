@@ -367,6 +367,36 @@ test("place 7: escaped <style> and style= text inside shown code passes", () => 
 });
 
 
+const REFRESH = '<meta http-equiv="refresh" content="0;url=https://example.com/">';
+
+test("place 8: a <meta> tag fails", () => {
+	failsOnce(page({ tail: REFRESH }), "meta");
+});
+
+test("place 8: a <meta> tag in a form that browsers read and tag parsers skip fails", () => {
+	const forms = {
+		"upper case": REFRESH.toUpperCase(),
+		"slash after the name": REFRESH.replace("<meta ", "<meta/"),
+		"after an empty comment": `<!-->${REFRESH}-->`,
+		"after a comment closed with --!>": `<!-- note --!>${REFRESH}-->`,
+		"inside an SVG script": `<svg><script>${REFRESH}</script></svg>`,
+		"after a stray quote in a tag": `<p ">${REFRESH}<i ">text</i></p>`,
+		"not closed, at the end of the body": REFRESH.slice(0, -1),
+	};
+	for (const [name, tail] of Object.entries(forms)) {
+		const run = build(page({ tail }));
+		assert.equal(run.status, 1, `${name}: ${run.stdout}`);
+		assert.ok(run.problems.some((problem) => problem.includes("[meta]")), `${name}: ${run.stdout}`);
+		assert.ok(!fs.existsSync(run.output), `${name}: the page was written`);
+	}
+});
+
+test("place 8: escaped <meta> text inside shown code and a <metadata> element pass", () => {
+	const code = codeBlock("web/page.html", line(3, '&lt;meta http-equiv="refresh" content="0;url=/next"&gt;'));
+	passes(page({ cards: [card({ code })], tail: "<svg><metadata>export</metadata></svg>" }));
+});
+
+
 test("nonsense sentences, a low-first list, and an open low card still pass", () => {
 	const body = page({
 		entries: [entry({ id: "b", grade: "low" }), entry({ id: "a", grade: "high" })],
