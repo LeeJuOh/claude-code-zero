@@ -32,7 +32,7 @@
     {
       "name": "vision-powers",
       "source": "./plugins/vision-powers",
-      "version": "5.0.2",
+      "version": "5.0.3",
       "description": "Visualize Claude Code plugins, git diffs, and markdown docs as HTML or markdown reports with diagrams. On a capable account, HTML reports publish as claude.ai Artifacts (--local writes a local file instead). Skills: plugin-visual (plugin audit with security and architecture), diff-visual (catch up on a diff before review, with a quiz), doc-visual (diagrams per section), fact-check (verify claims against code and git history), report-manager (list, open, delete, search, refine). Reports take --format md and --lang."
     },
     {
@@ -44,7 +44,7 @@
     {
       "name": "skill-creator-pro",
       "source": "./plugins/skill-creator-pro",
-      "version": "2.1.2",
+      "version": "2.1.3",
       "description": "Create, test, and iteratively improve Claude Code skills with the official lean coaching loop, an eval harness for benchmarking with variance analysis, automated description-trigger optimization, and a user-started autonomous output-quality optimizer"
     },
     {
@@ -75,7 +75,7 @@
     {
       "name": "pr-for-humans",
       "source": "./plugins/pr-for-humans",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "description": "Two skills for the human side of code review. open-pr pushes the branch and opens a pull request whose body a human reviewer can judge in one minute. The body uses fixed sections (Why, What changed, Scope, Tradeoffs, Blast Radius, Rollback, Verification) and only evidence the agent has seen, and a bundled script fails it on a wrong section order, a missing Scope or Rollback, an HTML comment, long dashes, curly quotes, or mid-sentence colons outside code. explain-pr explains a pull request, merge request, or branch as one local HTML page of the decisions the change makes, each with a grade, its source, the author's recorded reason or a question for the author, and the code that shows it. A bundled script checks the page in eight places, including each code line against git, before it writes the file. Works in Claude Code, Codex, and Antigravity."
     }
   ]

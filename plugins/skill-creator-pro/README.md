@@ -6,7 +6,7 @@
 
 A skill can load for the right request and still give weak instructions. It can also work well when invoked by name yet never trigger from its description. Those two problems need separate tests.
 
-`skill-creator-pro` tests description triggers against sample prompts, then runs the same tasks with and without the skill so you can compare actual outputs side by side. It builds on [Anthropic's skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) and helps you decide when a hook fits better, when to retire a skill, and what to check before publishing.
+`skill-creator-pro` tests description triggers against sample prompts, then runs the same tasks with and without the skill so you can compare actual outputs side by side. It also helps you decide when a hook fits better, when to retire a skill, and what to check before publishing.
 
 ## Quick start
 
@@ -43,7 +43,7 @@ Use `/skill-creator-pro` when the skill is new, the requirements are unclear, or
 
 Use `/skill-creator-pro:auto-optimize` once a skill already works reasonably well and you have binary evaluations ready to push output quality higher. It runs the skill repeatedly in fresh subagents that never see the evaluation criteria, scores each output, inspects failures, and revises the prompt automatically while tracking scores on a live dashboard.
 
-This workflow optimizes output quality, not trigger accuracy. It is modeled on Karpathy's [autoresearch](https://github.com/karpathy/autoresearch) loop. Because it edits the skill in place and spends many model calls, Claude never launches it on its own.
+This workflow optimizes output quality, not trigger accuracy. Because it edits the skill in place and spends many model calls, Claude never launches it on its own.
 
 ## License
 
