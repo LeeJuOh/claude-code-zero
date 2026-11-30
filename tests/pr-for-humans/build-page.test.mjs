@@ -135,6 +135,10 @@ test("a body file that does not exist prints the path on stderr and exits 2", ()
 });
 
 
+test("place 1: a head commit, 'before', and 'now' above the decisions pass", () => {
+	passes(page());
+});
+
 test("place 1: a page without the head commit fails", () => {
 	failsOnce(page({ commit: "" }), "top");
 });
@@ -185,6 +189,16 @@ test("place 2: a page with no decisions and no list passes", () => {
 	passes(page({ cards: [] }).replace(/<nav[\s\S]*?<\/nav>/, ""));
 });
 
+
+test("place 3: cards graded high, medium, and low with a label and a reason pass", () => {
+	const grades = ["high", "medium", "low"];
+	passes(
+		page({
+			entries: grades.map((grade) => entry({ id: grade, grade })),
+			cards: grades.map((grade) => card({ id: grade, grade })),
+		}),
+	);
+});
 
 test("place 3: a card without a grade reason fails", () => {
 	failsOnce(page({ cards: [card({ gradeReason: "" })] }), "grade");
