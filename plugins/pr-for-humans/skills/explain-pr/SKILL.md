@@ -43,9 +43,10 @@ When unsure, pick the higher grade. Every database migration is High. The grade 
 
 - The records are the PR body, commit messages, review comments by humans, linked issues, spec documents the change edits, and code comments in the diff.
 - The source is `author` when a record states the decision, and `code` when only the code shows it. Never call a `code` decision careless.
-- Quote a reason only from a record. Do not infer one. Put a short exact quote inside your own sentence in `<q>`. A comment by a bot or an AI reviewer is not a reason.
+- Quote a reason only from a record. Do not infer one. The reason block holds the author's whole sentences and none of yours. A comment by a bot or an AI reviewer is not a reason.
 - With no reason on record, write one question for the author that points at the code location. Suggest no answer.
 - The behavior text says what happened before and what happens now, both confirmed in the code.
+- When one of your own sentences repeats a record's exact words, put those words in `<q>`.
 
 ## Page
 
