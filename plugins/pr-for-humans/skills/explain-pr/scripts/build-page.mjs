@@ -22,12 +22,19 @@ const CLASS = {
 	line: "line",
 	removed: "del",
 };
+const COPIED_TAGS = new Set(["code", "pre", "q"]);
+const INLINE_TAGS = new Set(["a", "abbr", "b", "br", "em", "i", "kbd", "mark", "s", "small", "span", "strong", "sub", "sup", "u", "var"]);
+const PROSE_MARKS = [
+	[/[–—]/, "long dash"],
+	[/[‘’“”]/, "curly quote"],
+	[/: \S/, "mid-sentence colon"],
+];
 const GRADES = ["high", "medium", "low"];
 const SOURCES = ["author", "code"];
 const COMMIT_HASH = /^[0-9a-f]{7,40}$/i;
 const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
 const RAW_TEXT_TAGS = new Set(["script", "style"]);
-const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”" };
 
 if (process.argv[2] === "--classes") {
 	console.log(Object.values(CLASS).join("\n"));
@@ -109,12 +116,13 @@ const elementsIn = (node, test, found = []) => {
 const hasClass = (name) => (element) => (element.attrs.class ?? "").split(/\s+/).includes(name);
 const withClass = (node, name) => elementsIn(node, hasClass(name));
 const rawText = (node) => node.children.map((child) => (typeof child === "string" ? child : rawText(child))).join("");
-const textOf = (node) =>
-	rawText(node).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, name) => {
+const decode = (text) =>
+	text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, name) => {
 		if (name[0] !== "#") return ENTITIES[name.toLowerCase()] ?? entity;
 		const code = name[1].toLowerCase() === "x" ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
 		return String.fromCodePoint(code);
 	});
+const textOf = (node) => decode(rawText(node));
 const filled = (node, name) => withClass(node, name).find((element) => textOf(element).trim());
 
 const root = parse(body);
@@ -197,6 +205,24 @@ for (const element of elementsIn(root, () => true)) {
 }
 
 if (/<meta(?=[\s/>]|$)/i.test(body)) fail("meta", "<meta in the body, remove it, or write &lt;meta to show it as text");
+
+const isCopied = (element) => COPIED_TAGS.has(element.tag) || hasClass(CLASS.reason)(element) || hasClass(CLASS.code)(element);
+const ownWords = (node) =>
+	node.children
+		.map((child) => {
+			if (typeof child === "string") return child.replace(/\s+/g, " ");
+			if (isCopied(child)) return " ";
+			return INLINE_TAGS.has(child.tag) ? ownWords(child) : `\n${ownWords(child)}\n`;
+		})
+		.join("");
+for (const block of decode(ownWords(root)).split("\n")) {
+	for (const [mark, name] of PROSE_MARKS) {
+		const at = block.search(mark);
+		if (at === -1) continue;
+		const near = block.slice(Math.max(0, at - 30), at + 30).trim();
+		fail("prose", `${name} near ${JSON.stringify(near)}, rewrite the sentence, or put code in <code> and an exact quote in <q>`);
+	}
+}
 
 const shown = { head: [], base: [] };
 for (const block of withClass(root, CLASS.code)) {

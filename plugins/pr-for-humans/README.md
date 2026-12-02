@@ -110,9 +110,9 @@ A decision is a choice a reviewer could answer with "do it differently". `explai
 
 When a decision has no reason on record, the reply names it. If the author writes the reason in the PR, the next run quotes that reason and drops the question.
 
-### Eight structural checks
+### Nine checks
 
-Before `explain-pr` writes the page, a bundled script checks eight rules:
+Before `explain-pr` writes the page, a bundled script checks nine rules:
 
 - The head commit and the Before and Now lines appear at the top.
 - The decision list and the cards match.
@@ -122,6 +122,9 @@ Before `explain-pr` writes the page, a bundled script checks eight rules:
 - Every code line equals that line of that file in git.
 - The body carries no styles of its own.
 - The body has no `<meta>` tag, because that tag can send the open page to another site.
+- The sentences `explain-pr` writes have no long dash, curly quote, or mid-sentence colon. Quoted reasons, `<q>` quotes, and code are exempt.
+
+`explain-pr` and `open-pr` write with the same rules for plain sentences, such as one idea in each sentence, one name for each thing, and the active voice.
 
 The script checks structure only, so it does not tell you whether a grade or a sentence is right.
 
