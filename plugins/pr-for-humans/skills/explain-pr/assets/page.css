@@ -353,10 +353,10 @@ h3 {
 @media (min-width: 60rem) {
   body {
     display: grid;
-    grid-template-columns: 13rem minmax(0, 44rem);
+    grid-template-columns: 13rem minmax(0, 1fr);
     column-gap: 48px;
-    justify-content: center;
-    max-width: none;
+    box-sizing: border-box;
+    max-width: 1360px;
   }
 
   body > * {
