@@ -61,11 +61,17 @@ Keep the body to about 40 lines. When it does not fit, read `references/overflow
 
 ## Writing rules
 
-- Short sentences, one idea each. Periods, not semicolons.
-- One name for each thing, everywhere.
-- No long dashes, curly quotes, mid-sentence colons, or bold-label lists.
-- Plain words, not "crucial", "delve", "enhance", "leverage", "robust", "seamless", or "utilize".
-- No filler, no hedging, no closing summary.
-- Active voice, with the actor named.
+These rules cover your own sentences, in any language. Copy quotes and code exactly.
+
+- Write short sentences with one idea each. End them with periods, not semicolons.
+- Use one name for each thing, everywhere.
+- Make every "it", "this", and "they" point at one obvious thing. Repeat the noun when in doubt.
+- Use the active voice and name the actor.
 - Say what the code does with a mechanism or a number, not how it feels.
-- Name a path or symbol only when it carries the change.
+- Name a path or symbol only when it carries the change, and write it in code font.
+- Use the everyday word. In English, avoid "crucial", "delve", "enhance", "leverage", "robust", "seamless", and "utilize".
+- Break up a long string of nouns.
+- Write whole sentences with their verbs and small words. Spell out arrows and abbreviations.
+- State the point directly. Leave out metaphors, "not just X, but Y", and a forced group of three.
+- Cut filler, hedging, a trailing phrase that adds no fact, and a closing summary.
+- Leave out long dashes, curly quotes, colons that join a sentence, and bold-label lists. The check script fails the first three.

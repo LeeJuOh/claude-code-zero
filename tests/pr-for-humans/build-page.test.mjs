@@ -397,6 +397,52 @@ test("place 8: escaped <meta> text inside shown code and a <metadata> element pa
 });
 
 
+const behavior = (text) => page({ tail: `<section class="area"><h2>Write the file</h2><p>${text}</p></section>` });
+
+test("place 9: a long dash, a curly quote, or a mid-sentence colon in the writer's own sentence fails", () => {
+	const marks = {
+		"en dash": "Lines 101–105 close the PR.",
+		"em dash": "The hook runs once — after the clone.",
+		"em dash entity": "The hook runs once &mdash; after the clone.",
+		"curly quote": "The hook is “optional” here.",
+		"colon": "The hook changed: it runs after the clone.",
+		"colon before a line break in the source": "The hook changed:\n\t\tit runs after the clone.",
+	};
+	for (const [name, text] of Object.entries(marks)) {
+		const run = build(behavior(text));
+		assert.equal(run.status, 1, `${name}: ${run.stdout}`);
+		assert.equal(run.problems.length, 1, `${name}: ${run.stdout}`);
+		assert.ok(run.problems[0].includes("[prose]"), `${name}: ${run.stdout}`);
+		assert.ok(!fs.existsSync(run.output), `${name}: the page was written`);
+	}
+});
+
+test("place 9: the same marks inside a quoted reason, <q>, <code>, and shown code pass", () => {
+	const copied = "fix(price): use banker’s rounding — lines 3–5";
+	const code = codeBlock("src/price.ts", line(3, `// ${copied}`), `<code class="gap">// ${copied}</code>`);
+	passes(
+		page({
+			cards: [card({ reason: `<blockquote class="reason">${copied}</blockquote>`, code })],
+			tail: `<section class="area"><h2>Write the file</h2><p>The title is <q>${copied}</q> and the flag is <code>${copied}</code>.</p></section>`,
+		}),
+	);
+});
+
+test("place 9: a colon that introduces code or ends a line passes", () => {
+	passes(behavior("Files not read: <code>package-lock.json</code>."));
+	passes(behavior("The export accepts one format:"));
+	passes(behavior('See <a href="https://example.com/a: b">the record</a> at 10:30.'));
+});
+
+test("place 6: a named entity in a shown line is compared as its character", () => {
+	const dashHead = commitFile("// a — b\n");
+	const run = passes(
+		page({ commit: commitNotice(dashHead, repoHead), cards: [card({ code: codeBlock("src/query.ts", line(1, "// a &mdash; b")) })] }),
+		repo,
+	);
+	assert.doesNotMatch(run.stdout, /not compared/);
+});
+
 test("nonsense sentences, a low-first list, and an open low card still pass", () => {
 	const body = page({
 		entries: [entry({ id: "b", grade: "low" }), entry({ id: "a", grade: "high" })],
