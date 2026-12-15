@@ -5,7 +5,7 @@
   <p class="notice commit" data-head="3fa9c1e5b7d2a4c6e8f0a1b3c5d7e9f1a2b4c6d8" data-base="7c1d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b1c3d">Head commit <code>3fa9c1e</code>. Later commits are not in this page.</p>
   <!-- Each notice below appears only when it is true. -->
   <p class="notice">This change has no PR. The page compares the branch with <code>main</code>.</p>
-  <p class="notice">The PR body and review comments were not read. Only local commits and the diff were.</p>
+  <p class="notice">The PR body and its comments were not read. Only local commits and the diff were.</p>
   <p class="notice">Files not read: <code>package-lock.json</code>.</p>
 
   <h1>Add order export API</h1>
@@ -30,13 +30,15 @@
   <h2>Read the orders</h2>
   <p>The handler loads the orders that match the request filter.</p>
 
-  <!-- data-source="author" needs a link to the record. Without a link, name the commit or the file and line in class "ref". -->
+  <!-- data-source="author" means a record states the decision, whoever wrote it. Name that record with a link, or name the commit or the file and line in class "ref". Do not say the PR author wrote it. -->
   <details class="decision" id="order-cap" data-grade="medium" open>
     <summary><span class="grade">Medium</span> <h3>Stops an export at 10,000 orders</h3></summary>
     <p class="grade-reason">Other callers of <code>loadOrders</code> get the new error too.</p>
-    <p class="source" data-source="author">Written by the author in <span class="ref">commit 3fa9c1e</span></p>
+    <p class="source" data-source="author">Found in <span class="ref">commit 3fa9c1e</span></p>
     <p class="behavior">Before, <code>loadOrders</code> returned every matching order. Now it throws above 10,000 orders and the export answers <code>422</code>. The list endpoint already limits a page to 500 orders.</p>
+    <!-- A quoted reason holds whole sentences copied from one record and nothing else. Each quote is followed by its own class "reason-source" line, with a link or class "ref". A translation or a comment goes after that line. -->
     <blockquote class="reason">Cap exports at 10k rows so one request cannot hold the worker for minutes.</blockquote>
+    <p class="reason-source">From <span class="ref">commit 3fa9c1e</span></p>
     <!-- Removed lines take class "del" and their line number in the base commit. Other lines take their line number in the head commit. -->
     <figure class="code">
       <figcaption class="file">src/orders/query.ts</figcaption>
@@ -68,9 +70,13 @@
   <details class="decision" id="csv-only" data-grade="low">
     <summary><span class="grade">Low</span> <h3>Writes CSV only</h3></summary>
     <p class="grade-reason">Reverting the code removes the format, and nothing outside the export reads it.</p>
-    <p class="source" data-source="author">Written by the author in the <a href="https://example.com/acme/shop/pull/128">PR body</a></p>
+    <p class="source" data-source="author">Found in <a href="https://example.com/acme/shop/issues/97">issue #97</a></p>
     <p class="behavior">The <code>format</code> field accepts <code>csv</code>. Any other value fails with <code>400</code>.</p>
-    <blockquote class="reason">Support asked for spreadsheets only. JSON can come later if someone needs it.</blockquote>
+    <!-- When records give different reasons for one decision, quote each with its own source. -->
+    <blockquote class="reason">Support asked for spreadsheets only.</blockquote>
+    <p class="reason-source">From <a href="https://example.com/acme/shop/issues/97">issue #97</a></p>
+    <blockquote class="reason">JSON can come later if someone needs it.</blockquote>
+    <p class="reason-source">From a <a href="https://example.com/acme/shop/pull/128#discussion_r42">review comment</a></p>
     <figure class="code">
       <figcaption class="file">src/orders/export.ts</figcaption>
       <div class="lines">
@@ -84,7 +90,7 @@
   <h2>Record the export</h2>
   <p>The handler stores who exported what.</p>
 
-  <!-- data-source="code" means the author wrote the decision down nowhere. A decision with no reason on record takes "no-reason" and a question. A decision with a reason takes no question. -->
+  <!-- data-source="code" means no record states the decision. A decision with no reason on record takes "no-reason" and a question. A decision with a reason takes no question. -->
   <details class="decision" id="export-history-table" data-grade="high" open>
     <summary><span class="grade">High</span> <h3>Adds an export history table</h3></summary>
     <p class="grade-reason">A database migration. Reverting the code leaves the table in place.</p>

@@ -1,6 +1,6 @@
 ---
 name: open-pr
-description: "Open a pull request whose body a human reviewer can judge in one minute, with seen evidence and a rollback note. Use when the user asks to open, create, or make a pull request or merge request."
+description: "Open a pull request whose body a human reviewer can judge in one minute, with recorded reasons, original links, verification evidence, and a rollback note. Use when the user asks to open, create, or make a pull request or merge request."
 compatibility: "Needs git and Node.js 18 or later. Posts with the forge CLI (such as gh or glab) when signed in, else prints the body."
 ---
 
@@ -11,11 +11,12 @@ Write for a reviewer who has the diff. When rules conflict, favor readability.
 ## Steps
 
 1. **Check the branch.** With uncommitted changes, stop and ask the user to commit. Push with an upstream even when posting is unavailable. Force-push only after a history rewrite, with `--force-with-lease`.
-2. **Collect the evidence you have seen.** Use existing results and captures. Do not run tests or record new evidence. Never invent a result.
-3. **Write the title and body** with the rules below. Save the body to a temporary file outside the repo.
-4. **Check the body.** From this skill's folder, run `node scripts/check-body.mjs <body-file>`. Fix each problem until it exits 0. A line-count warning does not block.
-5. **Post.** Find the forge from the remote URL. If its CLI is installed and signed in, create the PR, not a draft. If the branch has an open PR, replace its title and whole body. With no usable CLI, print the title and body. Do not ask for a preview.
-6. **Reply.** Give the PR link. Name each kind of needed evidence you did not find. When the user sends evidence or a change, edit the body and check it again.
+2. **Read the records.** Read the commit messages and any related tickets, issues, specs, and design documents you can access.
+3. **Collect the evidence you have seen.** Use existing results and captures. Do not run tests or record new evidence. Never invent a result.
+4. **Write the title and body** with the rules below. Save the body to a temporary file outside the repo.
+5. **Check the body.** From this skill's folder, run `node scripts/check-body.mjs <body-file>`. Fix each problem until it exits 0. A line-count warning does not block.
+6. **Post.** Find the forge from the remote URL. If its CLI is installed and signed in, create the PR, not a draft. If the branch has an open PR, replace its title and whole body. With no usable CLI, print the title and body. Do not ask for a preview.
+7. **Reply.** Give the PR link. Name each kind of needed evidence you did not find, and each important gap between the records and the change. When the user sends evidence or a change, edit the body and check it again.
 
 On a second run, rewrite the body from the whole branch. Keep old evidence that still matches the code. Include decisions from review. Then read `references/overflow.md` for an earlier overflow comment.
 
@@ -27,13 +28,15 @@ Follow the format of the repo's recent PR titles and commits. Otherwise use `typ
 
 Use these `##` sections in this order, even when the repo has a PR template. Drop a section with nothing to say, but always keep Scope and Rollback.
 
-- `## Why`. The problem and the approach, in one to three short sentences. Link the ticket, issue, or spec behind the change once, if you saw one. Otherwise say nothing.
+- `## Why`. Summarize the recorded reason in one to three short sentences. If the original is unavailable or gives no reason, use another record that explains the change. Link each original source once. Do not list commit links. Never guess why. If no record gives a reason, describe the behavior in What changed and keep only known links in Why. With no links either, drop Why.
 - `## What changed`. Show changed contracts, data structures, or settings. Use `diff` for edits to an existing structure. Show mostly new structures in full and tag code blocks with their language, such as `sql` or `json`. For new APIs, show caller code. For changes to calls, data flow, or ownership, follow `references/diagrams.md`. Omit file trees.
 - `## Scope`. One to three items on what the change covers and leaves out. With nothing to add, write "Covers the whole change."
 - `## Tradeoffs`. Only rejected alternatives a reviewer would ask about.
 - `## Blast Radius`. One or two sentences on what the change touches and one fact that makes it safe or risky, with how far you checked it, such as "checked at `app/routes.ts:12`" or "a test covers it". Claim a run-based check only when you saw its result. If unchecked, write "unproven".
 - `## Rollback`. How to undo the change, such as "Revert this commit." Name any other step, such as turning off a flag.
 - `## Verification`. One to three bullets, each a real run and its result.
+
+If the records ask for behavior that differs in an important way from what the change does, write both behaviors in Scope and in your reply. Give the cause only when a record states it. Continue posting without an extra approval step. Do not audit the whole spec.
 
 Choose the simplest visual that explains the change. Prose is enough for a simple point. Place a visual below the sentence it illustrates. Omit author lines and SHAs.
 
