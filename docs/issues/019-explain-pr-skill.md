@@ -558,3 +558,14 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 - [ ] 문서의 원칙과 기존 코드 패턴이 다르면 양쪽 근거와 이번 변경을 함께 보여준다. 문서가 낡았는지, 기존 코드가 원칙을 어겼는지는 판정하지 않는다.
 - [ ] 설계 원칙과 기존 구현 패턴을 결정 탐색의 단서로 추가한다. 관련 문서와 코드를 어디까지 읽을지는 지금처럼 모델이 판단한다.
 - [ ] 기록으로 확인한 긴급 대응 배경은 모델이 필요한 곳에 설명한다. 표시 위치를 고정하지 않는다. 장애 대응이라는 사실만으로 개별 결정의 이유를 추론하지 않는다.
+
+## 구현 설계 (2026-12-15)
+
+- [ ] 기존 파일 구조를 유지한다. 설계 원칙과 기존 코드 패턴을 살피는 기준은 [결정 탐색 지침](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L22)에 반영한다. [출처 지침](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L42)의 기존 분류는 유지한다. 문서에 적힌 원칙과 코드에서 관찰한 패턴은 카드 설명에서 구분한다.
+- [ ] [스펙 D5](../specs/019-explain-pr-skill.md#L123)와 기록의 정의를 갱신한다. `explain-pr`는 PR 본문과 접근 가능한 관련 원본을 대조한다. 연결된 이슈와 티켓, 이번 PR에서 수정하지 않은 관련 스펙과 설계 결정 기록도 읽을 수 있다. `open-pr`와는 [PR 본문과 원본 링크](017-pr-body-skill.md#L209)로 근거를 공유한다.
+- [ ] 해당 결정의 이유를 직접 설명하는 기록만 인용한다. 문서의 일반 원칙이나 기존 코드 패턴은 배경으로 설명한다. 결정 이유를 확인할 수 없으면 기존처럼 작성자에게 물을 질문을 남긴다.
+- [ ] `explain-pr`는 봇 댓글을 포함해 PR 일반 댓글과 코드 리뷰 댓글을 모두 읽는다. [`open-pr`가 본문에서 옮긴 추가 자료](../../plugins/pr-for-humans/skills/open-pr/references/overflow.md#L14)도 확인한다. 봇의 분석과 지적은 참고하되 작성자의 결정 이유로 인용하지 않는다([D23](../specs/019-explain-pr-skill.md#L131)). 댓글의 작성 주체와 활용 여부는 모델이 판단한다. 별도 봇 판별 로직은 추가하지 않는다.
+- [ ] 같은 결정의 이유가 기록마다 다르면 각각의 이유와 출처를 함께 보여준다. 어느 한쪽이 맞다고 임의로 판단하지 않는다. [pstack의 기록 대조 지침](../../references/pstack/skills/why/references/epistemics.md#L61)과 [Every의 설명 지침](../../references/compound-engineering-plugin/skills/ce-explain/references/orchestration.md#L46)을 참고했다.
+- [ ] 결정 이유를 인용할 때마다 해당 출처를 곁에 표시한다. [pstack의 인용 지침](../../references/pstack/skills/why/references/epistemics.md#L41)을 따른다. [D37의 출처 검사](../specs/019-explain-pr-skill.md#L243)를 확장해 `build-page.mjs`가 인용별 출처 누락을 검사한다. 이유 두 개 중 하나만 출처가 있는 카드는 실패하고, 둘 다 있으면 통과하는지 테스트한다. 인용이 원문과 일치하고 해당 결정을 설명하는지는 [D28](../specs/019-explain-pr-skill.md#L235)에 따라 모델이 판단한다.
+- [ ] [D8](../specs/019-explain-pr-skill.md#L129)과 [결정 카드 견본](../../plugins/pr-for-humans/skills/explain-pr/assets/skeleton.html#L37)의 출처 문구를 갱신한다. 기록과 코드의 두 분류를 유지한다. 기록이 있으면 결정을 확인한 곳을 구체적으로 표시한다. 예를 들어 기획자가 작성한 이슈라면 “이슈 #123에서 확인”으로 표시한다. PR 작성자가 직접 썼다고 단정하지 않는다.
+- [ ] [기존 평가 환경](020-shared-writing-rules.md#L39)에서 두 스킬을 연달아 검증한다. `open-pr`가 작성한 모의 PR을 그대로 두고, 대화 이력을 공유하지 않는 새 세션에서 `explain-pr`를 실행한다. 원본 기록과 PR 본문, 설명 페이지를 대조해 이유와 출처가 빠지거나 왜곡됐는지, 기록에 없는 이유가 생겼는지 확인한다. 기존 사례로 확인하지 못한 항목은 결과에 명시한다.
