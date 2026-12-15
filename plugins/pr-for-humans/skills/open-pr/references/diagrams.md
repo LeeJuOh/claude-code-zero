@@ -4,7 +4,7 @@ Draw the changed flow from the diff. If the repo, the PR, or the conversation al
 
 To make a new diagram, use the first option that works:
 
-1. Use a tool requested by the user or specified by the repo if it is available and the forge can display its output.
+1. Choose an available diagram tool whose output the forge can display, even if neither the user nor the repo names one.
 2. Otherwise, write a Mermaid diagram if the forge renders Mermaid.
 3. Otherwise, draw a text diagram in a fenced `text` block.
 

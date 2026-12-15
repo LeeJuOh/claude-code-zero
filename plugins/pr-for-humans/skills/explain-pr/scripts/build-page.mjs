@@ -15,6 +15,7 @@ const CLASS = {
 	source: "source",
 	ref: "ref",
 	reason: "reason",
+	reasonSource: "reason-source",
 	noReason: "no-reason",
 	question: "question",
 	code: "code",
@@ -124,6 +125,16 @@ const decode = (text) =>
 	});
 const textOf = (node) => decode(rawText(node));
 const filled = (node, name) => withClass(node, name).find((element) => textOf(element).trim());
+const pointsAtRecord = (element) =>
+	elementsIn(element, (child) => child.tag === "a" && (child.attrs.href ?? "").trim()).length > 0 || Boolean(filled(element, CLASS.ref));
+const sibling = (element, step) => {
+	const siblings = element.parent.children;
+	for (let at = siblings.indexOf(element) + step; at >= 0 && at < siblings.length; at += step) {
+		if (typeof siblings[at] !== "string") return siblings[at];
+		if (siblings[at].trim()) return null;
+	}
+	return null;
+};
 
 const root = parse(body);
 const problems = [];
@@ -183,10 +194,19 @@ for (const card of cards) {
 	const source = withClass(card, CLASS.source)[0];
 	if (!source || !SOURCES.includes(source.attrs["data-source"])) {
 		fail("source", `${label(card)} needs a class "${CLASS.source}" line with data-source "author" or "code"`);
-	} else if (source.attrs["data-source"] === "author") {
-		const link = elementsIn(source, (element) => element.tag === "a" && (element.attrs.href ?? "").trim())[0];
-		if (!link && !filled(source, CLASS.ref)) {
-			fail("source", `${label(card)} says the author wrote it and points at no record, add a link, or class "${CLASS.ref}" with the commit or the file and line`);
+	} else if (source.attrs["data-source"] === "author" && !pointsAtRecord(source)) {
+		fail("source", `${label(card)} has data-source "author" and points at no record, add a link, or class "${CLASS.ref}" with the commit or the file and line`);
+	}
+	for (const quote of withClass(card, CLASS.reason).filter((element) => textOf(element).trim())) {
+		const next = sibling(quote, 1);
+		if (!next || !hasClass(CLASS.reasonSource)(next) || hasClass(CLASS.source)(next) || !pointsAtRecord(next)) {
+			fail("source", `${label(card)} quotes ${JSON.stringify(textOf(quote).trim().slice(0, 40))} with no source of its own, put class "${CLASS.reasonSource}" with a link, or class "${CLASS.ref}" with the commit or the file and line, right after that quote and before any translation`);
+		}
+	}
+	for (const quoteSource of withClass(card, CLASS.reasonSource)) {
+		const previous = sibling(quoteSource, -1);
+		if (!previous || !hasClass(CLASS.reason)(previous)) {
+			fail("source", `${label(card)} has a class "${CLASS.reasonSource}" line that does not come right after a quoted reason, give each quote one source line`);
 		}
 	}
 

@@ -86,8 +86,8 @@
 
 - **D18 이미지 올리기: 한 줄만.** SKILL.md에 "이미지는 PR에 올린다. 브랜치에 커밋하지 않는다. 못 올리면 채팅에서 알린다." 한 줄만 둔다. 올리는 방법은 에이전트가 forge에 맞게 찾는다. 근거: Hugo 한 줄(S9:57), pstack "attach" 한 마디(S1:22), visual-pr·mattpocock은 언급 없음. 사실: GitHub 문서에 `gh pr create/edit --attach`가 있다(docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli, 2026-11-13 확인), 로컬 `gh` 2.95.0에는 없다(직접 확인). GitLab은 `POST /projects/:id/uploads`, 응답에 `markdown` 필드(docs.gitlab.com/api/project_markdown_uploads). 처음 케이스 표로 제안했다가 사용자가 과하다고 바로잡음. (그릴 2026-11-13)
 
-- **D19 분량과 언어: 참고 스킬 수준, 영어.** SKILL.md는 900단어 이하(스크립트 제외). 참고 스킬 분량(직접 셈): visual-pr 490(+그림 규칙 파일 406), mattpocock 568, Hugo 909, pstack PR 929, pr-lens 4,829(전용 CLI 설명서라 제외). 확정한 결정은 모두 동작하게 담는다. spec의 근거·기각 이유는 SKILL.md에 넣지 않고 규칙만 넣는다. 넘치면 규칙 문장을 줄인다. (별도 파일 금지는 D26에서 고침: 일부 경우용 내용은 별도 파일.) 언어는 영어(AGENTS.md Coding Style). (그릴 2026-11-13)
-  - 스펙 020의 D4가 900단어 상한을 없앴다(2026-12-02). 기준은 500줄이다.
+- **D19 분량과 언어: 참고 스킬 수준, 영어.** 현재 분량 기준은 [스펙 020 D4](020-shared-writing-rules.md#L48)의 500줄이다. 초기 기준은 스크립트를 제외한 900단어였다. 참고 스킬 분량(직접 셈): visual-pr 490(+그림 규칙 파일 406), mattpocock 568, Hugo 909, pstack PR 929, pr-lens 4,829(전용 CLI 설명서라 제외). 확정한 결정은 모두 동작하게 담는다. spec의 근거·기각 이유는 SKILL.md에 넣지 않고 규칙만 넣는다. 넘치면 규칙 문장을 줄인다. (별도 파일 금지는 D26에서 고침: 일부 경우용 내용은 별도 파일.) 언어는 영어(AGENTS.md Coding Style). (그릴 2026-11-13)
+  - 2026-12-02에 900단어 상한을 없앴다.
 
 - **D20 레포 PR 템플릿: 무시하고 우리 양식.** 레포에 PR 템플릿이 있어도 D2 섹션으로 쓴다. D7 섹션 검사는 언제나 돈다. 근거: 일반 PR 스킬 4개 중 3개가 자기 양식만 쓴다(visual-pr S6:51 "Do not expand the PR body beyond that template", mattpocock S8:12, pstack S1:13). 레포 템플릿을 따르는 곳은 Hugo(S9:25)와 symphony(`references/symphony/.codex/skills/push/SKILL.md:47`, 자기 레포 전용)뿐. 기각 이유: 템플릿마다 섹션이 달라 에이전트가 우리 내용을 어느 섹션에 넣을지 매번 추측한다(사용자 판단). 기각 비용: 템플릿 레포에서 필수 항목(체크박스 등)이 빠지고, CI가 본문 형식을 검사하는 레포(`references/symphony/.github/workflows/pr-description-lint.yml:38`)에서는 막힌다. 팀 레포에서 필요해지면 다시 정한다. (그릴 2026-11-13)
 
@@ -115,13 +115,17 @@
 
 - **D32 본문 언어: 정하지 않는다.** 참고 PR 스킬 6개(S1, S6, S8, S9, S10, symphony push)에 언어 규칙이 없다(grep). S4 시험 본문은 사용자 전역 지시가 한국어여도 모두 영어였다. 다른 언어가 실제로 나오면 다시 연다. (사용자 2026-11-14)
 
-- **D33 시각 자료 자동 선택 (0.2.0, D11·D15·D16 갱신).** 기존 구조의 일부 변경은 `diff`, 새 구조 전체는 해당 언어, 일반 출력 블록은 `text`로 표시한다(S6의 `references/pr_description_template.md`). 특정 설명을 보충하는 자료는 그 문장 아래에 둔다(S7·S8). 흐름 그림은 기존 그림을 재사용하고, 새 그림은 사용자나 저장소가 지정한 도구가 있고 결과를 PR에 표시할 수 있을 때 그 도구를 쓴다. 그 밖에는 Mermaid, 미지원이면 텍스트 그림 순이다. 별도 설정이나 도구 선택 질문은 없다. UI는 같은 화면 크기·영역의 전후 캡처, 움직임은 실제로 본 짧은 녹화를 쓴다(A1). 직접 조작이 중요하면 기존 HTML 데모를 링크한다.
+- **D33 시각 자료 자동 선택 (0.7.0, D11·D15·D16 갱신).** 기존 구조의 일부 변경은 `diff`, 새 구조 전체는 해당 언어, 일반 출력 블록은 `text`로 표시한다(S6의 `references/pr_description_template.md`). 특정 설명을 보충하는 자료는 그 문장 아래에 둔다(S7·S8). 흐름이 맞으면 기존 그림을 재사용한다. 새 그림이 필요하면 사용자나 저장소의 지정이 없어도 모델이 사용 가능한 도구 중 결과를 PR에 표시할 수 있는 도구를 고른다([이슈 017](../issues/017-pr-body-skill.md#L206)). 그 밖에는 Mermaid, 미지원이면 텍스트 그림 순이다. 별도 설정이나 도구 선택 질문은 없다. UI는 같은 화면 크기·영역의 전후 캡처, 움직임은 실제로 본 짧은 녹화를 쓴다(A1). 직접 조작이 중요하면 기존 HTML 데모를 링크한다.
 
 - **D34 강제 푸시: 히스토리를 고쳐 쓴 뒤에만 `--force-with-lease` (0.5.0, D29 수정).** `--force`는 쓰지 않는다. 근거: symphony `push`가 같은 규칙이다(`references/symphony/.codex/skills/push/SKILL.md:35`, `:113`). D29의 "force push는 하지 않는다"에는 적힌 이유가 없었다. 고친 까닭: 푸시한 브랜치를 리베이스한 뒤에는 스킬이 푸시하지 못했다. (사용자 2026-11-30 "우리도 푸시 with lease는 허용해도되지않나??", "고쳐")
 
-- **D35 `Why`에 원본 링크 (0.5.0, D2 보탬).** 변경이 나온 티켓, 이슈, 스펙을 에이전트가 봤으면 `Why`에 한 번 링크한다. 없으면 아무 말도 적지 않는다. 지어내지 않는다. 강제가 아니라 있을 때만이다. 근거: Warp `write-pr-description`이 세 조건을 그대로 적는다(`references/common-skills/.agents/skills/write-pr-description/SKILL.md:120-124`). HumanLayer `visual-pr`도 알고 있는 티켓과 문서 링크를 넣는다(`../llm-wiki/raw/repos/humanlayer-skills/plugins/visual-pr/skills/visual-pr/SKILL.md:40`). 따라오는 것: `explain-pr`가 연결된 이슈에서 이유를 찾으므로(스펙 019 D5) 링크가 있으면 "기록에 없음"이 줄 수 있다(추론). 에이전트가 정한 것: 자동으로 닫는 낱말(`Closes #N`)은 규칙에 넣지 않았다. (사용자 2026-11-30 "why에 관련 링크나 요구사항이나 작업 티켓?의 ssot가 잇으면 링크하게 바꾸는건 어떨까 권장을?", "고쳐")
+- **D35 기록에서 확인한 변경 이유와 원본 링크 (0.7.0, D2 보완).** PR을 쓰기 전에 커밋 메시지와 접근 가능한 관련 티켓, 이슈, 스펙, 설계 문서를 읽는다. 탐색 순서와 방법은 모델이 정한다. `explain-pr`는 이 본문과 원본 링크로 근거를 대조한다([스펙 019 D5](019-explain-pr-skill.md#L124)).
+  - `Why`에 기록으로 확인한 변경 이유를 짧게 요약하고 관련 원본 링크를 한 번씩 넣는다. 커밋 링크를 나열하지 않는다. 원본을 읽지 못했거나 원본에 이유가 없어도 다른 기록에서 확인한 이유는 쓴다.
+  - 어느 기록에도 이유가 없으면 바뀐 동작만 설명한다. `Why`에는 아는 관련 링크만 남긴다. 링크도 없으면 그 절을 뺀다.
+  - 자료를 읽다가 요구사항과 구현 사이에 중요한 차이를 발견하면 본문과 사용자 답변에 요청한 동작과 구현한 동작을 함께 적는다. 차이가 생긴 이유는 기록에 있을 때만 쓴다. 별도로 명세 전체를 검사하지 않는다. 이 차이로 게시를 멈추거나 추가 승인을 묻지 않는다([이슈 017](../issues/017-pr-body-skill.md#L209)).
+  - 0.5.0에서 참고한 Warp `write-pr-description`은 확인한 원본만 링크하도록 한다(`references/common-skills/.agents/skills/write-pr-description/SKILL.md:120-124`). HumanLayer `visual-pr`도 알고 있는 티켓과 문서 링크를 넣는다(`../llm-wiki/raw/repos/humanlayer-skills/plugins/visual-pr/skills/visual-pr/SKILL.md:40`). 따라오는 것: `explain-pr`가 연결된 이슈에서 이유를 찾으므로(스펙 019 D5) 링크가 있으면 "기록에 없음"이 줄 수 있다(추론). 에이전트가 정한 것: 자동으로 닫는 낱말(`Closes #N`)은 규칙에 넣지 않았다. (사용자 2026-11-30 "why에 관련 링크나 요구사항이나 작업 티켓?의 ssot가 잇으면 링크하게 바꾸는건 어떨까 권장을?", "고쳐")
 
-- **D34와 D35를 넣으며 900단어(D19)에 맞춘 것.** 뜻을 바꾸지 않고 문장 열두 곳을 줄였다. 뺀 규칙은 없다. `SKILL.md`는 899단어다.
+- **0.5.0 당시 D34와 D35를 넣으며 900단어에 맞춘 것.** 현재는 [스펙 020 D4](020-shared-writing-rules.md#L48)를 따른다. 뜻을 바꾸지 않고 문장 열두 곳을 줄였다. 뺀 규칙은 없다. `SKILL.md`는 당시 899단어였다.
 
 ## Open
 

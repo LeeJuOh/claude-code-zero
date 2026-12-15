@@ -257,6 +257,13 @@ h3 {
   background: var(--bg);
 }
 
+.reason-source {
+  margin: 4px 0 0;
+  padding-left: 17px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .no-reason {
   margin: 0 0 6px;
   padding-left: 14px;

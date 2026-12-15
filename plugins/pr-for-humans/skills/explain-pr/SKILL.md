@@ -1,6 +1,6 @@
 ---
 name: explain-pr
-description: "Explain a pull request to a human reviewer as one local HTML page of its decisions, each with a grade, a source, the recorded reason, and its code. Use when the user asks to explain, walk through, or understand a pull request, a merge request, or a branch. Not for review verdicts or bug hunting."
+description: "Explain a pull request to a human reviewer as one local HTML page of its decisions, each with a grade, a source, and its code. Cite each recorded reason or show a question for the author. Use when the user asks to explain, walk through, or understand a pull request, a merge request, or a branch. Not for review verdicts or bug hunting."
 compatibility: "Needs git and Node.js 18 or later. Uses the forge CLI (such as gh or glab) when signed in."
 ---
 
@@ -11,7 +11,7 @@ Show a reviewer what the change decided. Give no verdict, approval advice, or bu
 ## Steps
 
 1. **Find the change.** Use the PR, MR, or branch the user names, else the open PR of the current branch. With no PR, compare the current branch with the default branch. Fetch a commit that is not local. Leave the user's branch and working tree as they are. Done when you know the head commit, the merge base, and whether a PR exists.
-2. **Read the records and the code.** Find the forge from the remote URL. If its CLI is installed and signed in, read the PR body, review comments, and linked issues. Otherwise read local git only. Read the commit messages, every changed file, and the unchanged code a decision depends on. Done when each changed file is read or noted as not read.
+2. **Read the records and the code.** Find the forge from the remote URL. If its CLI is installed and signed in, read the PR body, general PR comments, code review comments, and linked issues and tickets. Otherwise read only what is local. Read the commit messages, every changed file, the unchanged code a decision depends on, and relevant specs and design records even if the PR leaves them unchanged. Done when each changed file is read or noted as not read.
 3. **Pick the decisions** with the rules below. Done when each has a grade, a source, and a reason or a question.
 4. **Write the body HTML.** First read `assets/skeleton.html` in this skill's folder. Use only its class names and data attributes, and follow its comments. Write your own areas, order, and sentences, with the writing rules below. Save the body to a temporary file outside the repo.
 5. **Build the page.** Stay in the repository you explain. Run `node <this skill's folder>/scripts/build-page.mjs <body-file> <page-file>`. The page file is `<temporary folder>/explain-pr/<owner>-<repo>-<PR number>.html`, with the branch name as the number when there is no PR. Fix each problem the script prints until it exits 0. If it prints "not compared", fetch that commit and run it again.
@@ -23,10 +23,10 @@ A second run writes the whole page again.
 
 A decision is a choice the reviewer could answer with "do it differently". This sentence wins over both lists.
 
-- Where to look: data shapes, storage locations and naming schemes, API contracts and error behavior, new dependencies, performance tradeoffs, how the change read its scope, patterns others will copy.
+- Where to look: data shapes, storage locations and naming schemes, API contracts and error behavior, new dependencies, performance tradeoffs, how the change read its scope, patterns others will copy, places where the change follows or departs from a written design principle or a pattern the old code repeats.
 - Usually not decisions: variable names, type cleanups, removed duplication, internal structure, import order.
 
-Include decisions the author wrote down nowhere. Leave other changes off the page. Do not cap the number of decisions.
+Include decisions no record states. Leave other changes off the page. Do not cap the number of decisions. Cover risk, architecture, a person's choice, or an urgent fix only where a decision needs it, not as fixed parts of every page.
 
 ## Grades
 
@@ -41,11 +41,17 @@ When unsure, pick the higher grade. Every database migration is High. The grade 
 
 ## Reasons and sources
 
-- The records are the PR body, commit messages, review comments by humans, linked issues, spec documents the change edits, and code comments in the diff.
-- The source is `author` when a record states the decision, and `code` when only the code shows it. Never call a `code` decision careless.
-- Quote a reason only from a record. Do not infer one. The reason block holds the author's whole sentences and none of yours. A comment by a bot or an AI reviewer is not a reason.
+- Check the PR body against the original records you can read. Include code comments in the diff and any extra material in a `More details (open-pr)` comment.
+- The source line says where you found the decision. Use `author` when a record states it, and name that record, such as "Found in issue #123". Use `code` when only the code shows the decision, and never call such a decision careless.
+- On the page and in your reply, attribute reports to the record. A comment can report a check without establishing who ran it, when it ran, or which revision it covered.
+- Quote a reason only from a record that explains this decision. Do not infer one. A reason block holds whole sentences copied from one record, and none of yours.
+- Follow each reason block with its own `reason-source` line that links the record or names it in class `ref`. Two quotes never share one line, and the card's source line does not count. A translation or a comment goes after that line.
+- When records give different reasons for one decision, quote each with its source. Do not judge which is right.
+- Read comments by bots and AI reviewers as leads, but never quote them as a reason. Judge who wrote each comment yourself.
 - With no reason on record, write one question for the author that points at the code location. Suggest no answer.
-- The behavior text says what happened before and what happens now, both confirmed in the code.
+- Show the behavior before and after from code you read. If a report and the code appear to disagree, show both and leave the cause open unless you can trace it. Describe possible effects on unseen callers as risks.
+- Distinguish a documented principle from a pattern in the earlier code. Use them as context in the behavior text. When they disagree, show both and what this change does without judging which is right.
+- Describe an urgent fix only when a record says the change was one. That fact alone does not give the reason for a decision.
 - When one of your own sentences repeats a record's exact words, put those words in `<q>`.
 
 ## Page
@@ -56,7 +62,7 @@ When unsure, pick the higher grade. Every database migration is High. The grade 
 - Areas. Order them as the work flows and name each for what it does, not for a file. Each is one sentence on what it does, then its cards, not sorted by grade.
 - Code. Show only the lines that show the decision, inside their enclosing declaration, and fold the rest. Copy each line exactly.
 - Unchanged code. State a fact about it only when the decision needs it.
-- Leave review comments off the page.
+- Do not list comments on the page. Show a comment only as a quoted reason with its source.
 
 ## Writing rules
 

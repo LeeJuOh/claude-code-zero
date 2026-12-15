@@ -43,13 +43,16 @@ const HEAD = "1".repeat(40);
 const BASE = "2".repeat(40);
 const commitNotice = (head = HEAD, base = BASE) =>
 	`<p class="notice commit" data-head="${head}" data-base="${base}">Head commit</p>`;
+const FROM_COMMIT = '<p class="reason-source">From <span class="ref">commit 3fa9c1e</span></p>';
+const FIRST = '<blockquote class="reason">One request must not hold the worker.</blockquote>';
+const REASON = FIRST + FROM_COMMIT;
 const card = ({
 	id = "order-cap",
 	grade = "medium",
 	label = '<span class="grade">Medium</span>',
 	gradeReason = '<p class="grade-reason">Other callers get a new error.</p>',
-	source = '<p class="source" data-source="code">Found in the code</p>',
-	reason = '<blockquote class="reason">One request must not hold the worker.</blockquote>',
+	source = '<p class="source" data-source="author">Found in <span class="ref">commit 3fa9c1e</span></p>',
+	reason = REASON,
 	code = "",
 } = {}) => `
 <details class="decision" id="${id}" data-grade="${grade}" open>
@@ -232,9 +235,50 @@ test("place 4: a card without a source line fails", () => {
 	failsOnce(page({ cards: [card({ source: "" })] }), "source");
 });
 
-
+const LINKED_SOURCE = '<p class="source" data-source="author">Found in the <a href="https://example.com/pull/1">PR body</a></p>';
+const SECOND = '<blockquote class="reason">Support asked for a hard limit.</blockquote>';
+const FROM_ISSUE = '<p class="reason-source">From <a href="https://example.com/issues/7">issue #7</a></p>';
 const NO_REASON = '<p class="no-reason">No reason on record.</p>';
 const QUESTION = '<p class="question">Why does the migration add this table?</p>';
+
+test("place 4: two quoted reasons, each followed by its own source, pass", () => {
+	passes(page({ cards: [card({ source: LINKED_SOURCE, reason: REASON + SECOND + FROM_ISSUE })] }));
+});
+
+for (const [name, reason] of Object.entries({
+	"the first of two quotes lacks a source": FIRST + SECOND + FROM_ISSUE,
+	"the second of two quotes lacks a source": REASON + SECOND,
+	"only the decision has a source": FIRST,
+	"the quote source has no link or reference": FIRST + '<p class="reason-source">From the PR body</p>',
+	"one quote has two source lines": REASON + FROM_ISSUE,
+	"a source follows no quote": NO_REASON + QUESTION + FROM_COMMIT,
+})) {
+	test(`place 4: fails when ${name}`, () => {
+		failsOnce(page({ cards: [card({ source: LINKED_SOURCE, reason })] }), "source");
+	});
+}
+
+test("place 4: a decision source cannot double as a quote source", () => {
+	const both = '<p class="source reason-source" data-source="author">Found in the <a href="https://example.com/pull/1">PR body</a></p>';
+	for (const line of [LINKED_SOURCE, both]) {
+		failsOnce(page({ cards: [card({ source: "", reason: FIRST + line })] }), "source");
+	}
+});
+
+test("place 4: a translation after a quote's source passes, and one between them fails", () => {
+	const translation = "<p>Translated reason.</p>";
+	passes(page({ cards: [card({ source: LINKED_SOURCE, reason: REASON + translation + SECOND + FROM_ISSUE })] }));
+	const run = build(page({ cards: [card({ source: LINKED_SOURCE, reason: FIRST + translation + FROM_COMMIT })] }));
+	assert.equal(run.status, 1, run.stdout);
+	assert.ok(run.problems.length > 0 && run.problems.every((problem) => problem.includes("[source]")), run.stdout);
+	assert.ok(!fs.existsSync(run.output), "a failed check must not write the page");
+});
+
+test("place 4: a decision found in the code needs no link", () => {
+	const source = '<p class="source" data-source="code">Found in the code</p>';
+	passes(page({ cards: [card({ source, reason: NO_REASON + QUESTION })] }));
+});
+
 
 test("place 5: 'no reason on record' with a question passes", () => {
 	passes(page({ cards: [card({ reason: NO_REASON + QUESTION })] }));
@@ -245,8 +289,7 @@ test("place 5: 'no reason on record' without a question fails", () => {
 });
 
 test("place 5: a reason with a question fails", () => {
-	const reason = '<blockquote class="reason">One request must not hold the worker.</blockquote>' + QUESTION;
-	failsOnce(page({ cards: [card({ reason })] }), "reason");
+	failsOnce(page({ cards: [card({ reason: REASON + QUESTION })] }), "reason");
 });
 
 test("place 5: a card with neither a reason nor 'no reason on record' fails", () => {
@@ -422,7 +465,7 @@ test("place 9: the same marks inside a quoted reason, <q>, <code>, and shown cod
 	const code = codeBlock("src/price.ts", line(3, `// ${copied}`), `<code class="gap">// ${copied}</code>`);
 	passes(
 		page({
-			cards: [card({ reason: `<blockquote class="reason">${copied}</blockquote>`, code })],
+			cards: [card({ reason: `<blockquote class="reason">${copied}</blockquote>${FROM_COMMIT}`, code })],
 			tail: `<section class="area"><h2>Write the file</h2><p>The title is <q>${copied}</q> and the flag is <code>${copied}</code>.</p></section>`,
 		}),
 	);
@@ -448,7 +491,7 @@ test("nonsense sentences, a low-first list, and an open low card still pass", ()
 		entries: [entry({ id: "b", grade: "low" }), entry({ id: "a", grade: "high" })],
 		cards: [
 			card({ id: "a", grade: "high", gradeReason: '<p class="grade-reason">zzz</p>' }),
-			card({ id: "b", grade: "low", reason: '<blockquote class="reason">qwerty</blockquote>' }),
+			card({ id: "b", grade: "low", reason: '<blockquote class="reason">qwerty</blockquote>' + FROM_COMMIT }),
 		],
 	});
 	passes(body);
