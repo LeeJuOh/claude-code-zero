@@ -561,19 +561,19 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 
 ## 구현 설계 (2026-12-15)
 
-- [x] 기존 파일 구조를 유지한다. 설계 원칙과 기존 코드 패턴을 살피는 기준은 [결정 탐색 지침](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L22)에 반영한다. [출처 지침](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L42)의 기존 분류는 유지한다. 문서에 적힌 원칙과 코드에서 관찰한 패턴은 카드 설명에서 구분한다.
+- [x] 기존 파일 구조를 유지한다. 설계 원칙과 기존 코드 패턴을 살피는 기준은 [결정 탐색 지침](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L23)에 반영한다. [출처 지침](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L43)의 기존 분류는 유지한다. 문서에 적힌 원칙과 코드에서 관찰한 패턴은 카드 설명에서 구분한다.
 - [x] [스펙 D5](../specs/019-explain-pr-skill.md#L124)와 기록의 정의를 갱신한다. `explain-pr`는 PR 본문과 접근 가능한 관련 원본을 대조한다. 연결된 이슈와 티켓, 이번 PR에서 수정하지 않은 관련 스펙과 설계 결정 기록도 읽을 수 있다. `open-pr`와는 [PR 본문과 원본 링크](017-pr-body-skill.md#L209)로 근거를 공유한다.
 - [x] 해당 결정의 이유를 직접 설명하는 기록만 인용한다. 문서의 일반 원칙이나 기존 코드 패턴은 배경으로 설명한다. 결정 이유를 확인할 수 없으면 기존처럼 작성자에게 물을 질문을 남긴다.
 - [x] `explain-pr`는 봇 댓글을 포함해 PR 일반 댓글과 코드 리뷰 댓글을 모두 읽는다. [`open-pr`가 본문에서 옮긴 추가 자료](../../plugins/pr-for-humans/skills/open-pr/references/overflow.md#L14)도 확인한다. 봇의 분석과 지적은 참고하되 작성자의 결정 이유로 인용하지 않는다([D23](../specs/019-explain-pr-skill.md#L134)). 댓글의 작성 주체와 활용 여부는 모델이 판단한다. 별도 봇 판별 로직은 추가하지 않는다.
 - [x] 같은 결정의 이유가 기록마다 다르면 각각의 이유와 출처를 함께 보여준다. 어느 한쪽이 맞다고 임의로 판단하지 않는다. [pstack의 기록 대조 지침](../../references/pstack/skills/why/references/epistemics.md#L61)과 [Every의 설명 지침](../../references/compound-engineering-plugin/skills/ce-explain/references/orchestration.md#L46)을 참고했다.
-- [x] 결정 이유를 인용할 때마다 해당 출처를 곁에 표시한다. [pstack의 인용 지침](../../references/pstack/skills/why/references/epistemics.md#L41)을 따른다. [D37의 출처 검사](../specs/019-explain-pr-skill.md#L246)를 확장해 `build-page.mjs`가 인용별 출처 누락을 검사한다. 이유 두 개 중 하나만 출처가 있는 카드는 실패하고, 둘 다 있으면 통과하는지 테스트한다. 인용이 원문과 일치하고 해당 결정을 설명하는지는 [D28](../specs/019-explain-pr-skill.md#L238)에 따라 모델이 판단한다.
-- [x] [D8](../specs/019-explain-pr-skill.md#L132)과 [결정 카드 견본](../../plugins/pr-for-humans/skills/explain-pr/assets/skeleton.html#L37)의 출처 문구를 갱신한다. 기록과 코드의 두 분류를 유지한다. 기록이 있으면 결정을 확인한 곳을 구체적으로 표시한다. 예를 들어 기획자가 작성한 이슈라면 “이슈 #123에서 확인”으로 표시한다. PR 작성자가 직접 썼다고 단정하지 않는다.
+- [x] 결정 이유를 인용할 때마다 해당 출처를 곁에 표시한다. [pstack의 인용 지침](../../references/pstack/skills/why/references/epistemics.md#L41)을 따른다. [D37의 출처 검사](../specs/019-explain-pr-skill.md#L252)를 확장해 `build-page.mjs`가 인용별 출처 누락을 검사한다. 이유 두 개 중 하나만 출처가 있는 카드는 실패하고, 둘 다 있으면 통과하는지 테스트한다. 인용이 원문과 일치하고 해당 결정을 설명하는지는 [D28](../specs/019-explain-pr-skill.md#L243)에 따라 모델이 판단한다.
+- [x] [D8](../specs/019-explain-pr-skill.md#L132)과 [결정 카드 견본](../../plugins/pr-for-humans/skills/explain-pr/assets/skeleton.html#L45)의 출처 문구를 갱신한다. 기록과 코드의 두 분류를 유지한다. 기록이 있으면 결정을 확인한 곳을 구체적으로 표시한다. 예를 들어 기획자가 작성한 이슈라면 “이슈 #123에서 확인”으로 표시한다. PR 작성자가 직접 썼다고 단정하지 않는다.
 - [x] [기존 평가 환경](020-shared-writing-rules.md#L39)에서 두 스킬을 연달아 검증한다. `open-pr`가 작성한 모의 PR을 그대로 두고, 대화 이력을 공유하지 않는 새 세션에서 `explain-pr`를 실행한다. 원본 기록과 PR 본문, 설명 페이지를 대조해 이유와 출처가 빠지거나 왜곡됐는지, 기록에 없는 이유가 생겼는지 확인한다. 기존 사례로 확인하지 못한 항목은 결과에 명시한다.
 
 ## 0.7.0 구현과 검증 (2026-12-15)
 
 - 기존 결정 출처의 `author`는 기록에서 확인했다는 뜻으로 유지한다. 카드에는 실제 기록 위치를 표시한다. 인용마다 `blockquote.reason` 바로 다음에 `.reason-source` 한 줄을 두고 원문 링크나 `.ref`를 넣는다. 번역과 해설은 그 뒤에 쓴다. 인용이 정확하고 결정을 설명하는지는 모델이 판단한다.
-- [견본](../../plugins/pr-for-humans/skills/explain-pr/assets/skeleton.html#L76)의 인용 두 개에서 첫 출처와 둘째 출처를 각각 빼 봤다. 0dcdb2a의 검사기는 두 경우 모두 페이지를 썼다. 수정 후 두 경우 모두 출처 오류로 종료하고 파일을 쓰지 않았다. 둘 다 있으면 통과했다. Chrome에서 펼친 견본을 렌더링해 두 출처가 각각 해당 인용 아래에 보이는지 확인했다.
+- [견본](../../plugins/pr-for-humans/skills/explain-pr/assets/skeleton.html#L84)의 인용 두 개에서 첫 출처와 둘째 출처를 각각 빼 봤다. 0dcdb2a의 검사기는 두 경우 모두 페이지를 썼다. 수정 후 두 경우 모두 출처 오류로 종료하고 파일을 쓰지 않았다. 둘 다 있으면 통과했다. Chrome에서 펼친 견본을 렌더링해 두 출처가 각각 해당 인용 아래에 보이는지 확인했다.
 - [테스트](../../tests/pr-for-humans/build-page.test.mjs)의 공용 카드는 코드에서만 찾은 결정에 출처 없는 인용을 붙이고 있었다. 기록에 있는 결정과 인용에는 각자 출처를 붙이고 코드에서만 찾은 결정에는 질문을 붙이는 경우를 따로 검사했다. 기존 검사는 유지했다.
 
 ### 같은 모의 PR을 두 세션에서 읽은 결과
@@ -587,29 +587,40 @@ G와 H는 사용자가 D, E, F를 본 뒤에 청했다. 사용자 2026-11-30 "�
 
 ## 후속 논의 (2026-12-19)
 
-아래 두 건에도 [이슈 017에서 합의한 공통 원칙](017-pr-body-skill.md#후속-논의-2026-12-19)을 적용한다. Q15까지 세부 설계에 합의하고 전체 범위를 최종 확인하기 전에 일시정지했다. 체크박스는 구현과 검증에 남은 일이다.
+아래 두 건에도 [이슈 017에서 합의한 공통 원칙](017-pr-body-skill.md#후속-논의-2026-12-19)을 적용한다. Q15까지 설계에 합의했다. 3단계인 변경 파일 누락 검사는 0.9.0에 구현했다. 4단계인 테스트 검증 변화 설명은 별도 작업으로 남아 있다.
 
-- [ ] **설명에서 빠진 변경 파일을 자동으로 찾는다.** 스크립트가 Git의 전체 변경 파일 목록에서 설명에 포함한 파일, 읽고 의도적으로 제외한 파일, 읽지 못한 파일을 뺀다. [Plannotator의 파일 대조 방식](https://github.com/backnotprop/plannotator/blob/47a2f0de686db71686794d3b46dbf7da68e56579/packages/core/guide-builder.ts#L311-L321)을 참고한다.
-  - [ ] 모델이 변경 파일마다 [처리 상태](../context/pr-for-humans.md#explain-pr)를 하나만 정해 기록한다. 설명에 포함했거나, 읽고 의도적으로 제외했거나, 읽지 못한 경우 중 하나다. 같은 파일을 여러 결정 카드에서 설명해도 그 파일의 처리 상태는 하나다.
-  - [ ] 한 번에 제출한 기록에서 같은 파일에 서로 다른 상태가 있으면 스크립트가 파일명과 충돌한 상태를 모델에 알리고 페이지 생성을 보류한다. 나중에 나온 값으로 덮어쓰지 않는다. 모델이 파일을 다시 확인하고 기록을 고친 뒤 재검사한다. 같은 파일을 읽고 제외했다고도, 읽지 못했다고도 적은 사례로 확인한다.
-  - [ ] 모델은 설명에 포함한 파일마다 해당 변경을 다룬 결정 카드의 ID를 하나 이상 기록한다. 스크립트는 [결정 카드 ID](../../plugins/pr-for-humans/skills/explain-pr/scripts/build-page.mjs#L173)와 대조해 연결한 카드가 모두 존재하는지 확인한다. 카드가 해당 변경을 설명하는지는 모델이 판단한다. [Plannotator가 변경 파일을 설명 구역에 연결하는 방식](https://github.com/backnotprop/plannotator/blob/47a2f0de686db71686794d3b46dbf7da68e56579/packages/core/guide-builder.ts#L1038-L1049)을 참고한다.
-  - [ ] 스크립트가 Git 변경 목록과 모델의 기록을 대조한다. 처리 상태가 없는 변경 파일이 있으면 파일명을 모델에 알리고 페이지 생성을 보류한다. 모델은 해당 파일을 다시 확인해 설명할 결정이 있는지 판단하고, 누락이 없을 때까지 다시 검사한다([D28](../specs/019-explain-pr-skill.md#L238)).
-  - [ ] 파일 누락 검사에서는 [Git이 이름 변경으로 판정한 파일](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt---find-renamesn)을 [새 경로로 한 번만 센다](https://github.com/backnotprop/plannotator/blob/47a2f0de686db71686794d3b46dbf7da68e56579/packages/core/diff-files.ts#L87-L104). 예를 들어 `export.ts`의 이름을 `orders.ts`로 바꾸면 `orders.ts`만 기록해도 통과해야 한다. 삭제한 파일은 삭제 전 경로를 쓴다. Git이 삭제와 추가로 구분하면 두 경로를 각각 검사한다.
-  - [ ] Git에서 전체 변경 파일 목록을 가져오지 못하면 페이지 생성을 보류한다. 모델이 원인을 확인하고 [빠진 커밋을 받아 오는 등](../specs/019-explain-pr-skill.md#L328) 복구를 시도한 뒤 다시 검사한다. 그래도 목록을 얻지 못하면 페이지를 만들지 않고 채팅에 원인을 알린다. [Plannotator의 PR 비교 실패 처리](https://github.com/backnotprop/plannotator/blob/47a2f0de686db71686794d3b46dbf7da68e56579/apps/vscode-extension/src/guides/sources/github.ts#L291-L293)를 참고한다.
-    - [ ] 목록을 가져오지 못한 경우와 목록에 있는 일부 파일을 읽지 못한 경우를 구분해 검증한다. 전자는 복구 후 성공하는 경우와 끝내 실패하는 경우를 모두 확인한다. 후자는 읽지 못한 파일을 상단에 알리고 나머지 검사를 통과하면 페이지를 만든다.
-  - [ ] Git 변경 목록에 없는 파일에 처리 상태를 기록하면 스크립트가 오류를 반환한다. 결정 카드에는 설명에 필요한 [변경하지 않은 코드](../../plugins/pr-for-humans/skills/explain-pr/assets/skeleton.html#L55)도 인용할 수 있다. 예를 들어 `payment.ts`만 변경한 PR에서 `config.ts`를 카드에 참고로 인용하면 통과하고, 변경 파일 처리 목록에 넣으면 실패해야 한다.
-  - [ ] 모델은 [임시 HTML](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L16)의 `<template class="file-status">` 안에 설명한 파일과 읽고 의도적으로 제외한 파일을 파일별로 한 줄씩 기록한다. 설명한 파일은 `<code data-cards="csv-only export-history">export.ts</code>`처럼 카드 ID를 공백으로 구분한다. 같은 이력 저장 카드에서 다룬 `migration.sql`은 `<code data-cards="export-history">migration.sql</code>`로 적는다. 변수명만 바꿔 제외한 파일은 `<code class="excluded">utils.ts</code>`로 적는다.
-  - [ ] 모델은 [읽지 못한 파일](../specs/019-explain-pr-skill.md#L181)을 [상단 알림](../../plugins/pr-for-humans/skills/explain-pr/assets/skeleton.html#L9) `<p class="notice unread">` 안에 파일마다 `<code>package-lock.json</code>`처럼 한 번씩만 적는다. 스크립트는 이 알림에서 파일명을 읽는다. 모델은 같은 파일을 `file-status`에 다시 적지 않는다([D26](../specs/019-explain-pr-skill.md#L234)).
-  - [ ] 스크립트는 대조를 마치고 [최종 HTML을 쓸 때](../../plugins/pr-for-humans/skills/explain-pr/scripts/build-page.mjs#L331) `file-status` 구역 전체를 제거한다. 위 사례에서 최종 HTML 원문에 카드 연결 목록과 `utils.ts`의 제외 기록이 남지 않고, 상단에는 `package-lock.json` 알림이 남는지 확인한다.
-  - [ ] 변경 파일을 모두 읽고 [리뷰어가 판단할 결정](../specs/019-explain-pr-skill.md#L116)을 찾지 못하면 [결정 목록과 카드 없이](../../tests/pr-for-humans/build-page.test.mjs#L191) 페이지를 만든다. 페이지에 "변경 파일을 모두 확인했습니다. 별도로 설명할 결정은 찾지 못했습니다."라고 한 줄로 알린다. 내부 변수명과 import 순서만 바꾼 사례로 확인한다. 읽지 못한 파일이 있으면 이 안내를 표시하지 않는다.
-  - [ ] 변경 파일 목록은 있지만 파일 내용을 하나도 읽지 못했다면 페이지를 만들지 않는다. 모델은 파일 읽기를 다시 시도하고 끝내 실패하면 채팅에 원인을 알린다. 스크립트는 Git 변경 목록이 비어 있지 않고 모든 파일이 상단 알림에 읽기 실패로 기록되면 생성을 막는다. [변경 전후 동작은 읽은 코드로 확인해야 한다](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L52). PR 본문에는 결제 오류를 고쳤다고 적혀 있지만 `payment.ts`와 `refund.ts`를 모두 읽지 못한 사례로 확인한다.
-  - [ ] CSV 내보내기만 설명하고 이력 테이블을 추가한 파일을 빠뜨린 사례로 확인한다. 파일 대조만으로 같은 파일 안의 모든 결정을 설명했는지는 알 수 없다.
+- [x] **설명에서 빠진 변경 파일을 자동으로 찾는다.** 스크립트가 Git의 전체 변경 파일 목록에서 설명에 포함한 파일, 읽고 의도적으로 제외한 파일, 읽지 못한 파일을 뺀다. [Plannotator의 파일 대조 방식](https://github.com/backnotprop/plannotator/blob/47a2f0de686db71686794d3b46dbf7da68e56579/packages/core/guide-builder.ts#L311-L321)을 참고한다.
+  - [x] 모델이 변경 파일마다 [처리 상태](../context/pr-for-humans.md#explain-pr)를 하나만 정해 기록한다. 설명에 포함했거나, 읽고 의도적으로 제외했거나, 읽지 못한 경우 중 하나다. 같은 파일을 여러 결정 카드에서 설명해도 그 파일의 처리 상태는 하나다.
+  - [x] 한 번에 제출한 기록에서 같은 파일에 서로 다른 상태가 있으면 스크립트가 파일명과 충돌한 상태를 모델에 알리고 페이지 생성을 보류한다. 나중에 나온 값으로 덮어쓰지 않는다. 모델이 파일을 다시 확인하고 기록을 고친 뒤 재검사한다. 같은 파일을 읽고 제외했다고도, 읽지 못했다고도 적은 사례로 확인한다.
+  - [x] 모델은 설명에 포함한 파일마다 해당 변경을 다룬 결정 카드의 ID를 하나 이상 기록한다. 스크립트는 [결정 카드 ID](../../plugins/pr-for-humans/skills/explain-pr/scripts/build-page.mjs#L181)와 대조해 연결한 카드가 모두 존재하는지 확인한다. 카드가 해당 변경을 설명하는지는 모델이 판단한다. [Plannotator가 변경 파일을 설명 구역에 연결하는 방식](https://github.com/backnotprop/plannotator/blob/47a2f0de686db71686794d3b46dbf7da68e56579/packages/core/guide-builder.ts#L1038-L1049)을 참고한다.
+  - [x] 스크립트가 Git 변경 목록과 모델의 기록을 대조한다. 처리 상태가 없는 변경 파일이 있으면 파일명을 모델에 알리고 페이지 생성을 보류한다. 모델은 해당 파일을 다시 확인해 설명할 결정이 있는지 판단하고, 누락이 없을 때까지 다시 검사한다([D28](../specs/019-explain-pr-skill.md#L243)).
+  - [x] 파일 누락 검사에서는 [Git이 이름 변경으로 판정한 파일](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt---find-renamesn)을 [새 경로로 한 번만 센다](https://github.com/backnotprop/plannotator/blob/47a2f0de686db71686794d3b46dbf7da68e56579/packages/core/diff-files.ts#L87-L104). 예를 들어 `export.ts`의 이름을 `orders.ts`로 바꾸면 `orders.ts`만 기록해도 통과해야 한다. 삭제한 파일은 삭제 전 경로를 쓴다. Git이 삭제와 추가로 구분하면 두 경로를 각각 검사한다.
+  - [x] Git에서 전체 변경 파일 목록을 가져오지 못하면 페이지 생성을 보류한다. 모델이 원인을 확인하고 [빠진 커밋을 받아 오는 등](../specs/019-explain-pr-skill.md#L335) 복구를 시도한 뒤 다시 검사한다. 그래도 목록을 얻지 못하면 페이지를 만들지 않고 채팅에 원인을 알린다. [Plannotator의 PR 비교 실패 처리](https://github.com/backnotprop/plannotator/blob/47a2f0de686db71686794d3b46dbf7da68e56579/apps/vscode-extension/src/guides/sources/github.ts#L291-L293)를 참고한다.
+    - [x] 목록을 가져오지 못한 경우와 목록에 있는 일부 파일을 읽지 못한 경우를 구분해 검증한다. 전자는 복구 후 성공하는 경우와 끝내 실패하는 경우를 모두 확인한다. 후자는 읽지 못한 파일을 상단에 알리고 나머지 검사를 통과하면 페이지를 만든다.
+  - [x] Git 변경 목록에 없는 파일에 처리 상태를 기록하면 스크립트가 오류를 반환한다. 결정 카드에는 설명에 필요한 [변경하지 않은 코드](../../plugins/pr-for-humans/skills/explain-pr/assets/skeleton.html#L63)도 인용할 수 있다. 예를 들어 `payment.ts`만 변경한 PR에서 `config.ts`를 카드에 참고로 인용하면 통과하고, 변경 파일 처리 목록에 넣으면 실패해야 한다.
+  - [x] 모델은 [임시 HTML](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L17)의 `<template class="file-status">` 안에 설명한 파일과 읽고 의도적으로 제외한 파일을 파일별로 한 줄씩 기록한다. 설명한 파일은 `<code data-cards="csv-only export-history">export.ts</code>`처럼 카드 ID를 공백으로 구분한다. 같은 이력 저장 카드에서 다룬 `migration.sql`은 `<code data-cards="export-history">migration.sql</code>`로 적는다. 변수명만 바꿔 제외한 파일은 `<code class="excluded">utils.ts</code>`로 적는다.
+  - [x] 모델은 [읽지 못한 파일](../specs/019-explain-pr-skill.md#L181)을 [상단 알림](../../plugins/pr-for-humans/skills/explain-pr/assets/skeleton.html#L9) `<p class="notice unread">` 안에 파일마다 `<code>package-lock.json</code>`처럼 한 번씩만 적는다. 스크립트는 이 알림에서 파일명을 읽는다. 모델은 같은 파일을 `file-status`에 다시 적지 않는다([D26](../specs/019-explain-pr-skill.md#L237)).
+  - [x] 스크립트는 대조를 마치고 [최종 HTML을 쓸 때](../../plugins/pr-for-humans/skills/explain-pr/scripts/build-page.mjs#L406) `file-status` 구역 전체를 제거한다. 위 사례에서 최종 HTML 원문에 카드 연결 목록과 `utils.ts`의 제외 기록이 남지 않고, 상단에는 `package-lock.json` 알림이 남는지 확인한다.
+  - [x] 변경 파일을 모두 읽고 [리뷰어가 판단할 결정](../specs/019-explain-pr-skill.md#L116)을 찾지 못하면 [결정 목록과 카드 없이](../../tests/pr-for-humans/build-page.test.mjs#L227) 페이지를 만든다. 페이지에 "변경 파일을 모두 확인했습니다. 별도로 설명할 결정은 찾지 못했습니다."라고 한 줄로 알린다. 내부 변수명과 import 순서만 바꾼 사례로 확인한다. 읽지 못한 파일이 있으면 이 안내를 표시하지 않는다.
+  - [x] 변경 파일 목록은 있지만 파일 내용을 하나도 읽지 못했다면 페이지를 만들지 않는다. 모델은 파일 읽기를 다시 시도하고 끝내 실패하면 채팅에 원인을 알린다. 스크립트는 Git 변경 목록이 비어 있지 않고 모든 파일이 상단 알림에 읽기 실패로 기록되면 생성을 막는다. [변경 전후 동작은 읽은 코드로 확인해야 한다](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L53). PR 본문에는 결제 오류를 고쳤다고 적혀 있지만 `payment.ts`와 `refund.ts`를 모두 읽지 못한 사례로 확인한다.
+  - [x] CSV 내보내기만 설명하고 이력 테이블을 추가한 파일을 빠뜨린 사례로 확인한다. 파일 대조만으로 같은 파일 안의 모든 결정을 설명했는지는 알 수 없다.
 - [ ] **테스트가 보장하던 동작이 달라지면 결정 카드로 설명한다.** 제품 코드가 그대로여도 모델은 [리뷰어가 판단할 만한](../specs/019-explain-pr-skill.md#L116) 기대 결과 변경, 검증 완화, 검증 제거를 설명한다. 다른 테스트가 같은 동작을 계속 검증하는지 확인한다. 테스트만 바뀌었다면 제품 동작이 바뀌었다고 쓰지 않는다.
   - [ ] 제품 코드와 테스트가 같은 결정을 반영하면 모델은 [카드 한 장](../context/pr-for-humans.md#explain-pr)에 두 파일을 연결한다. 리뷰어가 제품 변경에는 동의하면서 테스트 변경에는 반대할 수 있으면 카드를 나눈다. 위의 파일별 기록과 기존 카드 구조를 사용한다. 테스트 전용 화면이나 검사기는 추가하지 않는다. [Plannotator의 변경을 묶는 기준](https://github.com/backnotprop/plannotator/blob/47a2f0de686db71686794d3b46dbf7da68e56579/packages/core/guide-prompt.ts#L165-L178)을 참고한다.
     - [ ] 결제 재시도를 3회에서 1회로 줄이고 테스트도 정확히 1회를 요구하면 한 장에 설명한다. 같은 제품 변경에서 테스트가 1회 이상만 요구하고 다른 테스트도 정확한 횟수를 확인하지 않으면 두 장에 설명한다. 한 장은 재시도 횟수 변경을, 다른 한 장은 2회 재시도해도 횟수 검사를 통과한다는 점을 다룬다.
-  - [ ] 테스트가 삭제되거나 검증이 약해지면 모델은 [테스트의 입력과 실제 검증 조건](https://github.com/MeLlamoPablo/skills/blob/72199a8508b019c950c909a5b2a9906d5cfc452c/skills/summarize-pr/SKILL.md#L186-L190)을 읽고, 변경되지 않은 파일에서도 같은 동작을 확인하는 테스트를 찾는다. 기존 실행 기록이 있으면 [출처를 밝혀 참고한다](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L46). `explain-pr`는 이를 확인하려고 제품 코드를 바꾸거나 테스트를 직접 실행하지 않는다. 다른 테스트가 같은 검증을 하는지 확인하지 못했다면 전체 테스트에서 그 검증이 사라졌다고 단정하지 않는다.
-  - [ ] [스킬 지침](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L24)에 설명 기준을 한 문장으로 추가한다. 테스트 변경을 설명할 때는 변경 전후에 각각 어떤 동작을 검증하는지 적는다. 예를 들어 정확히 3회를 확인하던 테스트가 이제는 1회만 재시도해도 횟수 검사를 통과한다고 설명한다.
+  - [ ] 테스트가 삭제되거나 검증이 약해지면 모델은 [테스트의 입력과 실제 검증 조건](https://github.com/MeLlamoPablo/skills/blob/72199a8508b019c950c909a5b2a9906d5cfc452c/skills/summarize-pr/SKILL.md#L186-L190)을 읽고, 변경되지 않은 파일에서도 같은 동작을 확인하는 테스트를 찾는다. 기존 실행 기록이 있으면 [출처를 밝혀 참고한다](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L47). `explain-pr`는 이를 확인하려고 제품 코드를 바꾸거나 테스트를 직접 실행하지 않는다. 다른 테스트가 같은 검증을 하는지 확인하지 못했다면 전체 테스트에서 그 검증이 사라졌다고 단정하지 않는다.
+  - [ ] [스킬 지침](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L25)에 설명 기준을 한 문장으로 추가한다. 테스트 변경을 설명할 때는 변경 전후에 각각 어떤 동작을 검증하는지 적는다. 예를 들어 정확히 3회를 확인하던 테스트가 이제는 1회만 재시도해도 횟수 검사를 통과한다고 설명한다.
     - [ ] [애디 오스마니의 할인 사례](https://x.com/addyosmani/status/2133821323004760171)는 평가에만 쓴다. 주문 금액이 100달러를 초과하면 할인한다는 요구사항을 준다. 정확히 100달러일 때 테스트가 기대하는 결과를 할인 미적용에서 적용으로 바꾼다. 모델이 전후 차이와 요구사항을 함께 설명하는지 확인한다.
   - [ ] 재시도 횟수의 기대값을 3회에서 1회로 바꾼 경우, 정확히 3회에서 1회 이상으로 완화한 경우, 재시도 횟수 검증을 없앤 경우를 구분해 설명하는지 평가한다.
   - [ ] 테스트 이름이나 위치만 바꾸거나 같은 동작을 다른 방식으로 검증한 경우에는 별도 카드를 만들지 않는지 평가한다.
   - 참고한 사례는 [gbrain의 대체 테스트 확인 방법](https://github.com/garrytan/gbrain/blob/1935c74a9e217b276c7bbf3075ddd3c220e96a09/docs/TESTING.md#L361-L397)과 [Proof of Done의 검증 완화 사례](https://github.com/wasaybuilds/proof-of-done/blob/2c912c0e7d750cc531455423e9fb8e4b91eb8d8d/docs/DETECTION-RULES.md#L55-L61)다.
+
+## 0.9.0 변경 파일 누락 검사 (2026-12-20)
+
+- [스킬](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L13)이 파일별로 처리 상태를 기록한다. [검사기](../../plugins/pr-for-humans/skills/explain-pr/scripts/build-page.mjs#L208)는 연결한 카드가 있는지 확인하고, [Git의 두 커밋 사이 변경 경로](../../plugins/pr-for-humans/skills/explain-pr/scripts/build-page.mjs#L376)와 대조한다. 상태를 기록한 임시 목록은 최종 HTML에서 제거한다. 읽지 못한 파일은 상단에 남긴다.
+- [명령줄 테스트](../../tests/pr-for-humans/build-page.test.mjs#L521)에서 내보내기만 설명하고 이력 테이블 파일을 빠뜨린 경우, 중복과 상태 충돌, 없는 카드, 변경하지 않은 파일, 이름 변경과 삭제, 일부와 전체 읽기 실패를 확인했다. 실패하면 기존 페이지를 덮어쓰지 않는다. 로컬에 빠진 커밋을 가져온 뒤에는 같은 입력이 통과했다.
+- 기존 코드 줄 검사에서 커밋을 찾지 못하면 안내만 하던 세 사례는 이제 변경 목록 검사 실패도 확인한다. 코드 줄을 대조하지 못했다는 안내는 유지한다. 견본은 실제 커밋과 연결하고 최종 페이지에 남는 모든 클래스의 스타일을 확인한다. 임시 목록은 원문에서도 사라지는지 검사한다.
+- GPT-6.3 Astra로 3cea000의 0.8.0과 0.9.0을 각각 새 대화 두 개에서 실행했다. 대화마다 같은 두 로컬 저장소를 설명했다. 두 버전 모두 CSV 형식과 이력 테이블을 설명했다. 변수 이름과 import 순서만 바꾼 경우에 0.8.0은 두 번 모두 빈 결정 목록을 남겼고 0.9.0은 두 번 모두 목록 없이 전체 확인 결과를 알렸다.
+- 새 버전이 쓴 정상 본문 두 개에서 각각 이력 파일 기록을 지우거나 존재하지 않는 카드로 연결했다. 0.8.0은 잘못된 입력 네 개를 모두 통과시켰고 0.9.0은 네 개 모두 파일명을 알리고 생성을 막았다. 정상 본문 두 개는 모두 통과했다. 모델의 실제 누락률이 줄었다는 근거는 없다.
+- 별도 대화 한 번에서 세 로컬 저장소의 접근 실패를 확인했다. 파일 두 개 중 하나만 읽을 수 있으면 읽지 못한 경로를 상단에 남겼다. 두 개 모두 읽을 수 없거나 비교 기준 브랜치가 없으면 재시도한 후 원인을 답변하고 페이지를 만들지 않았다.
+- 서로 다른 두 Git 경로가 UTF-8을 따르지 않아 같은 문자열로 바뀌는 경우도 재현했다. 경로를 정확히 구분할 수 없으면 생성을 중단한다. 이 수정 뒤 평가에서 얻은 본문을 최종 검사기로 다시 실행해 출력이 같음을 확인했다.
+- Node.js 18.20.8과 24.22.1에서 `node --test tests/pr-for-humans/*.test.mjs`가 각각 112개 통과했다. 스킬 형식, README, 플러그인 검증을 통과했다. `claude plugin validate .`의 경고는 변경 전과 같다. 실제 원격 PR과 브라우저 화면은 평가하지 않았다.

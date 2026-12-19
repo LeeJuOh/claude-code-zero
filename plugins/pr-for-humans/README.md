@@ -124,9 +124,9 @@ The card distinguishes documented principles from patterns in earlier code. When
 
 When a decision has no reason on record, the reply names it. If the author writes the reason in the PR, the next run quotes that reason and drops the question.
 
-### Nine checks
+### Ten checks
 
-Before `explain-pr` writes the page, a bundled script checks nine rules:
+Before `explain-pr` writes the page, a bundled script checks ten rules.
 
 - The head commit and the Before and Now lines appear at the top.
 - The decision list and the cards match.
@@ -137,16 +137,22 @@ Before `explain-pr` writes the page, a bundled script checks nine rules:
 - The body carries no styles of its own.
 - The body has no `<meta>` tag, because that tag can send the open page to another site.
 - The sentences `explain-pr` writes have no long dash, curly quote, or mid-sentence colon. Quoted reasons, `<q>` quotes, and code are exempt.
+- Each file in the Git diff has one status. The agent links it to one or more decision cards, reads and excludes it, or lists it in the unread notice.
 
 `explain-pr` and `open-pr` write with the same rules for plain sentences, such as one idea in each sentence, one name for each thing, and the active voice.
 
 The script checks that each quote has a source. The agent checks the wording against the original and judges whether it explains the decision.
+
+The script checks that the linked cards exist. The agent judges whether they explain the change. The page shows unread files at the top and omits the internal file list.
+
+If the agent reads every changed file and finds no decisions, the page says so. If the file list is unavailable or every file is unreadable, the agent retries. If that fails, it reports the problem in chat and writes no page.
 
 ### Limits and behavior
 
 These limits apply on every `explain-pr` run:
 
 - `explain-pr` gives no verdict, does not look for bugs, and writes nothing to the PR.
+- Git paths must be valid UTF-8 so the script can tell file names apart.
 - The page does not follow the PR, so run `explain-pr` again after new commits.
 - The file lives in a temporary folder and can disappear on restart.
 - Your forge CLI, such as `gh` or `glab`, reads the PR. Without a forge CLI, `explain-pr` falls back to local git alone.

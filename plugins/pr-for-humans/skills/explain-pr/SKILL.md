@@ -11,10 +11,11 @@ Show a reviewer what the change decided. Give no verdict, approval advice, or bu
 ## Steps
 
 1. **Find the change.** Use the PR, MR, or branch the user names, else the open PR of the current branch. With no PR, compare the current branch with the default branch. Fetch a commit that is not local. Leave the user's branch and working tree as they are. Done when you know the head commit, the merge base, and whether a PR exists.
-2. **Read the records and the code.** Find the forge from the remote URL. If its CLI is installed and signed in, read the PR body, general PR comments, code review comments, and linked issues and tickets. Otherwise read only what is local. Read the commit messages, every changed file, the unchanged code a decision depends on, and relevant specs and design records even if the PR leaves them unchanged. Done when each changed file is read or noted as not read.
+2. **Read the records and the code.** Find the forge from the remote URL. If its CLI is installed and signed in, read the PR body, general PR comments, code review comments, and linked issues and tickets. Otherwise read only what is local. Read the commit messages, every changed file, the unchanged code a decision depends on, and relevant specs and design records even if the PR leaves them unchanged.
+   - Use `git diff --name-only -z --find-renames --ignore-submodules=none <merge-base> <head> --` from the repo root for the paths. If the list is unavailable or every file on a nonempty list is unreadable, check the cause and retry. If that fails, tell the user why and stop without a page.
 3. **Pick the decisions** with the rules below. Done when each has a grade, a source, and a reason or a question.
-4. **Write the body HTML.** First read `assets/skeleton.html` in this skill's folder. Use only its class names and data attributes, and follow its comments. Write your own areas, order, and sentences, with the writing rules below. Save the body to a temporary file outside the repo.
-5. **Build the page.** Stay in the repository you explain. Run `node <this skill's folder>/scripts/build-page.mjs <body-file> <page-file>`. The page file is `<temporary folder>/explain-pr/<owner>-<repo>-<PR number>.html`, with the branch name as the number when there is no PR. The script rejects long dashes, curly quotes, and mid-sentence colons in your own sentences. Fix each problem the script prints until it exits 0. If it prints "not compared", fetch that commit and run it again.
+4. **Write the body HTML.** First read `assets/skeleton.html` in this skill's folder. Use only its class names and data attributes, and follow its comments. Account for each changed file once. Link it to the cards that explain it, mark it as read and excluded, or name it in the unread notice. Write your own areas, order, and sentences, with the writing rules below. Save the body to a temporary file outside the repo.
+5. **Build the page.** Stay in the repository you explain. Run `node <this skill's folder>/scripts/build-page.mjs <body-file> <page-file>`. The page file is `<temporary folder>/explain-pr/<owner>-<repo>-<PR number>.html`, with the branch name as the number when there is no PR. The script rejects long dashes, curly quotes, and mid-sentence colons in your own sentences. Recheck any missing or conflicting file before you correct its status. If Git cannot list the changes, follow steps 1 and 2. Fix each problem and rerun until the script exits 0.
 6. **Open the page and reply.** Open the page in the browser. With a browser tool, look at the rendered page. Without one, say it was not checked. Give the page path. Name each decision with no reason on record, and add "Write the reason in the PR and run this again, and the question goes away."
 
 A second run writes the whole page again.
@@ -56,9 +57,9 @@ When unsure, pick the higher grade. Every database migration is High. The grade 
 
 ## Page
 
-- Notices. The head commit, then each skeleton notice that is true. Name every changed file you did not read.
+- Notices. The head commit, then each skeleton notice that is true.
 - Before and Now. One line each for the whole change. "Before" is what runs today.
-- Decision list. High first, one line each.
+- Decision list. High first, one line each. With no decisions, omit the list and cards. Only if you read every changed file, add "I read every changed file and found no decisions to explain." in the page's language.
 - Areas. Order them as the work flows and name each for what it does, not for a file. Each is one sentence on what it does, then its cards, not sorted by grade.
 - Code. Show only the lines that show the decision, inside their enclosing declaration, and fold the rest. Copy each line exactly.
 - Unchanged code. State a fact about it only when the decision needs it.

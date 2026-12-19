@@ -250,7 +250,7 @@ SKILL.md 898단어(`wc -w`, frontmatter 포함), 0.1.1에서 900단어, 0.1.2에
 
 ## 0.8.0 저장소 필수 PR 양식 (2026-12-19)
 
-[양식 선택과 검사](../../plugins/pr-for-humans/skills/open-pr/SKILL.md#L16)를 분리했다. [기본 양식 검사기](../../plugins/pr-for-humans/skills/open-pr/scripts/check-body.mjs)는 구조만 확인한다. 두 스킬의 공통 문체 지침에서 자동 검사 안내만 [설명 페이지 생성 단계](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L17)로 옮겼다.
+[양식 선택과 검사](../../plugins/pr-for-humans/skills/open-pr/SKILL.md#L16)를 분리했다. [기본 양식 검사기](../../plugins/pr-for-humans/skills/open-pr/scripts/check-body.mjs)는 구조만 확인한다. 두 스킬의 공통 문체 지침에서 자동 검사 안내만 [설명 페이지 생성 단계](../../plugins/pr-for-humans/skills/explain-pr/SKILL.md#L18)로 옮겼다.
 
 GPT-6.3 Astra로 조건마다 독립된 대화 두 개를 실행했다. 각 대화에서 같은 모의 저장소 여섯 곳에 영문 PR 본문을 작성했다. 최종 본문이 해당 양식을 지켰는지 채점하고 실제 검사 실행 기록을 따로 확인했다.
 

@@ -84,6 +84,10 @@ h3 {
   overflow-wrap: anywhere;
 }
 
+.unread code {
+  white-space: pre-wrap;
+}
+
 .commit {
   padding: 0;
   border: 0;
