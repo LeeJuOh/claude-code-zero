@@ -59,6 +59,8 @@ explain PR 128
 
 Before writing, `open-pr` reads commit messages and the related tickets, issues, specs, and design documents it can access. It describes what changed even when it cannot establish why.
 
+When you update a PR, `open-pr` reads the current body first. It keeps each reason recorded there unless the change is gone or a later record retracts that reason.
+
 If `open-pr` notices an important gap between the requirements and the code, it describes both in the PR and its reply. It explains the gap only when a record gives the reason. It continues without an extra approval step or a full audit of the requirements.
 
 ### Diagrams and UI evidence
