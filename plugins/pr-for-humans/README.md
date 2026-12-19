@@ -120,6 +120,8 @@ A decision is a choice a reviewer could answer with "do it differently". `explai
 
 `explain-pr` checks the PR body against the available records. These include commits, code comments, linked issues and tickets, and relevant specs and design decisions even when the PR leaves them unchanged. It reads general PR comments and code review comments, including extra material moved out of the PR body. It never quotes a bot's analysis as the reason for a decision.
 
+When tests change, `explain-pr` shows what they checked before and what they check now. It distinguishes a new expected result from a weaker check or a removed check. It reads related tests and existing run reports without running the tests.
+
 The card distinguishes documented principles from patterns in earlier code. When they conflict, it shows both alongside the change. A recorded emergency can explain the context without explaining each choice.
 
 When a decision has no reason on record, the reply names it. If the author writes the reason in the PR, the next run quotes that reason and drops the question.

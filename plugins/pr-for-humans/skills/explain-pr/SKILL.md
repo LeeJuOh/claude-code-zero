@@ -22,7 +22,7 @@ A second run writes the whole page again.
 
 ## Decisions
 
-A decision is a choice the reviewer could answer with "do it differently". This sentence wins over both lists.
+A decision is a choice the reviewer could answer with "do it differently". This sentence wins over both lists. Without running tests, compare what they checked before and after with what the code does, including the smallest mismatch a weaker check would miss.
 
 - Where to look: data shapes, storage locations and naming schemes, API contracts and error behavior, new dependencies, performance tradeoffs, how the change read its scope, patterns others will copy, places where the change follows or departs from a written design principle or a pattern the old code repeats.
 - Usually not decisions: variable names, type cleanups, removed duplication, internal structure, import order.
