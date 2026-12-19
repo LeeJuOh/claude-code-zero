@@ -45,7 +45,9 @@ explain PR 128
 
 ## What `open-pr` puts in a PR body
 
-`open-pr` writes these sections in order. It drops any section with nothing to say, but always keeps Scope and Rollback.
+`open-pr` uses the repository's template when the instructions require it for your PR or when skipping it would fail a check or automatically close the PR. It fits the same information into the available fields. For example, the summary can include the reason for the change.
+
+If the template is optional or the requirement is unclear, `open-pr` uses the default format below. It drops empty sections but always keeps Scope and Rollback.
 
 | Section | Content |
 | --- | --- |
@@ -59,6 +61,8 @@ explain PR 128
 
 Before writing, `open-pr` reads commit messages and the related tickets, issues, specs, and design documents it can access. It describes what changed even when it cannot establish why.
 
+When you update a PR, `open-pr` reads the current body first. It keeps each reason recorded there unless the change is gone or a later record retracts that reason.
+
 If `open-pr` notices an important gap between the requirements and the code, it describes both in the PR and its reply. It explains the gap only when a record gives the reason. It continues without an extra approval step or a full audit of the requirements.
 
 ### Diagrams and UI evidence
@@ -71,12 +75,15 @@ If `open-pr` notices an important gap between the requirements and the code, it 
 
 ### Checks and overflow
 
-Before `open-pr` posts, a bundled script checks the body and fails on these problems:
+For a required template, `open-pr` checks the body against the template and runs the repository's PR body checker when it can.
+
+For the default format, a bundled script blocks posting if it finds any of these problems.
 
 - Wrong section order, or a missing Scope or Rollback section
 - A section heading that is not in the table above, or the same heading twice
 - An HTML comment
-- Long dashes, curly quotes, or mid-sentence colons outside code
+
+In both formats, `open-pr` follows the shared writing rules without checking punctuation automatically.
 
 The body stays near 40 lines. When content overflows, `open-pr` asks whether to put the extra detail in a folded PR comment or in a document you link. On a second run for the same PR, `open-pr` rewrites that comment, or deletes it if nothing overflows. It finds the comment by its fixed first line, `More details (open-pr)`, and leaves every other comment alone.
 
@@ -86,7 +93,6 @@ Keep these limits in mind when you run `open-pr`:
 
 - You must commit your work first, because `open-pr` does not commit for you.
 - Verification uses existing evidence only, so `open-pr` does not run tests or take screenshots.
-- The fixed section layout applies everywhere, because `open-pr` does not follow the repo's PR template.
 
 ## What `explain-pr` puts on the decision page
 
@@ -114,13 +120,15 @@ A decision is a choice a reviewer could answer with "do it differently". `explai
 
 `explain-pr` checks the PR body against the available records. These include commits, code comments, linked issues and tickets, and relevant specs and design decisions even when the PR leaves them unchanged. It reads general PR comments and code review comments, including extra material moved out of the PR body. It never quotes a bot's analysis as the reason for a decision.
 
+When tests change, `explain-pr` shows what they checked before and what they check now. It distinguishes a new expected result from a weaker check or a removed check. It reads related tests and existing run reports without running the tests.
+
 The card distinguishes documented principles from patterns in earlier code. When they conflict, it shows both alongside the change. A recorded emergency can explain the context without explaining each choice.
 
 When a decision has no reason on record, the reply names it. If the author writes the reason in the PR, the next run quotes that reason and drops the question.
 
-### Nine checks
+### Ten checks
 
-Before `explain-pr` writes the page, a bundled script checks nine rules:
+Before `explain-pr` writes the page, a bundled script checks ten rules.
 
 - The head commit and the Before and Now lines appear at the top.
 - The decision list and the cards match.
@@ -131,16 +139,22 @@ Before `explain-pr` writes the page, a bundled script checks nine rules:
 - The body carries no styles of its own.
 - The body has no `<meta>` tag, because that tag can send the open page to another site.
 - The sentences `explain-pr` writes have no long dash, curly quote, or mid-sentence colon. Quoted reasons, `<q>` quotes, and code are exempt.
+- Each file in the Git diff has one status. The agent links it to one or more decision cards, reads and excludes it, or lists it in the unread notice.
 
 `explain-pr` and `open-pr` write with the same rules for plain sentences, such as one idea in each sentence, one name for each thing, and the active voice.
 
 The script checks that each quote has a source. The agent checks the wording against the original and judges whether it explains the decision.
+
+The script checks that the linked cards exist. The agent judges whether they explain the change. The page shows unread files at the top and omits the internal file list.
+
+If the agent reads every changed file and finds no decisions, the page says so. If the file list is unavailable or every file is unreadable, the agent retries. If that fails, it reports the problem in chat and writes no page.
 
 ### Limits and behavior
 
 These limits apply on every `explain-pr` run:
 
 - `explain-pr` gives no verdict, does not look for bugs, and writes nothing to the PR.
+- Git paths must be valid UTF-8 so the script can tell file names apart.
 - The page does not follow the PR, so run `explain-pr` again after new commits.
 - The file lives in a temporary folder and can disappear on restart.
 - Your forge CLI, such as `gh` or `glab`, reads the PR. Without a forge CLI, `explain-pr` falls back to local git alone.

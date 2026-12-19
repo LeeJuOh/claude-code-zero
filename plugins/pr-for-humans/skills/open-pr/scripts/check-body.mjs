@@ -46,20 +46,6 @@ for (let i = 0; i < raw.length; i++) {
 }
 
 const isHeading = (text) => text.startsWith("## ");
-const startsBlock = (text) => isHeading(text) || /^\s*([-*+]|\d+[.)])\s/.test(text);
-const maskCode = (block) =>
-	block.replace(/(?<!`)(`+)(?!`)([\s\S]*?)(?<!`)\1(?!`)/g, (span) => span.replace(/[^\n]/g, "`"));
-
-const prose = raw.map((text, i) => (kinds[i] === "prose" ? text : ""));
-for (let start = 0; start < prose.length; ) {
-	let end = start + 1;
-	if (prose[start].trim() && !isHeading(prose[start])) {
-		while (end < prose.length && prose[end].trim() && !startsBlock(prose[end])) end++;
-	}
-	const masked = maskCode(prose.slice(start, end).join("\n")).split("\n");
-	prose.splice(start, masked.length, ...masked);
-	start = end;
-}
 
 let last = -1;
 const seen = new Set();
@@ -79,13 +65,6 @@ for (let i = 0; i < raw.length; i++) {
 			last = Math.max(last, index);
 		}
 	}
-
-	const text = prose[i]
-		.replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-		.replace(/\]\([^)]*\)/g, "]");
-	if (/[–—]/.test(text)) fail(n, "long dash");
-	if (/[‘’“”]/.test(text)) fail(n, "curly quote");
-	if (/: \S/.test(text)) fail(n, "mid-sentence colon");
 }
 
 for (const section of REQUIRED) {

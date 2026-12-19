@@ -78,34 +78,32 @@ test("a duplicate section fails", () => {
 	assert.match(result.stdout, /:3: duplicate section "Why"/);
 });
 
-for (const [rule, text] of [
-	["long dash", "Revert it — done."],
-	["long dash", "Lines 1–2 change."],
-	["curly quote", "It’s safe."],
-	["curly quote", "Say “yes” to it."],
-	["mid-sentence colon", "Note: revert it."],
+for (const text of [
+	"Revert it — done.",
+	"Lines 1–2 change.",
+	"It’s safe.",
+	"Say “yes” to it.",
+	"Note: revert it.",
+	"Do these steps:\n- Revert.",
+	"Run `a —\nkey: value` now.",
+	"Run `a\n\nb — c` now.",
 ]) {
-	test(`${rule} in prose fails (${JSON.stringify(text)})`, () => {
+	test(`punctuation passes without warnings (${JSON.stringify(text)})`, () => {
 		const result = check(body(text));
-		assert.notEqual(result.status, 0);
-		assert.match(result.stdout, new RegExp(`:4: ${rule}`));
+		assert.equal(result.status, 0, result.stdout);
+		assert.match(result.stdout, /^[^\r\n]+ ok\n$/);
+		assert.equal(result.stderr, "");
 	});
 }
 
-test("long dash, curly quote, and colon inside a fenced block pass", () => {
-	const result = check(
-		body("```", "a — b", "it’s “ok”", "key: value", "```", "Revert the commit."),
-	);
+test("only a matching fence of sufficient length ends a code block", () => {
+	const result = check(lines("## Scope", "~~~~", "~~~", "## Why", "````", "## Summary", "~~~~", "## Rollback"));
 	assert.equal(result.status, 0, result.stdout);
 });
 
-test("long dash, curly quote, and colon inside inline backticks pass", () => {
-	const result = check(body("Run `a — b`, `it’s`, and `key: value`."));
+test("inline triple backticks do not hide the next heading", () => {
+	const result = check(lines("## Scope", "```example```", "## Rollback"));
 	assert.equal(result.status, 0, result.stdout);
-});
-
-test("a colon before a list passes", () => {
-	assert.equal(check(body("Do these steps:", "- Revert.")).status, 0);
 });
 
 test("## Rollback inside a code fence does not count as the section", () => {
@@ -115,35 +113,24 @@ test("## Rollback inside a code fence does not count as the section", () => {
 });
 
 test("a fence indented 4 spaces under a nested bullet is code", () => {
-	const result = check(body("- Run the check.", "  - Output.", "    ```", "    a — b", "    key: value", "    ```"));
+	const result = check(body("- Run the check.", "  - Output.", "    ```", "## Summary", "    ```"));
 	assert.equal(result.status, 0, result.stdout);
 });
 
-test("a 4-space indented block after a blank line is code", () => {
-	const result = check(body("Output below.", "", "    key: value — done", "    it’s ok"));
+test("backticks in an indented code block after a blank line do not open a fence", () => {
+	const result = check(lines("## Scope", "Output below.", "", "    example", "    ```", "## Rollback"));
 	assert.equal(result.status, 0, result.stdout);
 });
 
-test("a 4-space line right after prose is still prose", () => {
-	const result = check(body("Output below.", "    key: value"));
+test("backticks indented 4 spaces right after prose open a fence", () => {
+	const result = check(lines("## Scope", "Output below.", "    ```", "## Rollback", "    ```"));
 	assert.notEqual(result.status, 0);
-	assert.match(result.stdout, /:5: mid-sentence colon/);
+	assert.match(result.stdout, /missing section "## Rollback"/);
 });
 
 test("closing hashes on a heading are not part of the name", () => {
 	const result = check(lines("## Scope ##", "Covers it.", "## Rollback ##", "Revert the commit."));
 	assert.equal(result.status, 0, result.stdout);
-});
-
-test("inline code that spans two lines is code", () => {
-	const result = check(body("Run `a —", "key: value` now."));
-	assert.equal(result.status, 0, result.stdout);
-});
-
-test("backticks across a blank line are not one code span", () => {
-	const result = check(body("Run `a", "", "b — c` now."));
-	assert.notEqual(result.status, 0);
-	assert.match(result.stdout, /:6: long dash/);
 });
 
 for (const text of ["<!-- ## Rollback -->", "<!--", "Keep `<!--` out."]) {

@@ -6,6 +6,10 @@ import process from "node:process";
 
 const CLASS = {
 	commit: "commit",
+	notice: "notice",
+	unread: "unread",
+	fileStatus: "file-status",
+	excluded: "excluded",
 	before: "before",
 	after: "after",
 	list: "decision-list",
@@ -54,13 +58,13 @@ const body = fs.readFileSync(bodyFile, "utf8");
 const css = fs.readFileSync(new URL("../assets/page.css", import.meta.url), "utf8");
 
 function parse(html) {
-	const root = { tag: "#root", attrs: {}, children: [], parent: null, order: -1 };
+	const root = { tag: "#root", attrs: {}, children: [], parent: null };
 	const comment = /<!--[\s\S]*?(?:-->|$)|<![^>]*>/y;
 	const closeTag = /<\/([a-zA-Z][^\s>/]*)[^>]*>/y;
 	const openTag = /<([a-zA-Z][^\s>/]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/y;
 	const attribute = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 	let node = root;
-	let order = 0;
+	const elements = [];
 	let at = 0;
 	const match = (pattern) => {
 		pattern.lastIndex = at;
@@ -82,16 +86,22 @@ function parse(html) {
 			const tag = found[1].toLowerCase();
 			let open = node;
 			while (open !== root && open.tag !== tag) open = open.parent;
-			if (open !== root) node = open.parent;
+			if (open !== root) {
+				open.end = at;
+				node = open.parent;
+			}
 		} else if ((found = match(openTag))) {
 			at = openTag.lastIndex;
 			const tag = found[1].toLowerCase();
 			const attrs = {};
+			const element = { tag, attrs, children: [], parent: node, start: found.index };
 			for (const [, name, double, single, bare] of found[2].matchAll(attribute)) {
-				attrs[name.toLowerCase()] = double ?? single ?? bare ?? "";
+				const key = name.toLowerCase();
+				if (Object.hasOwn(attrs, key)) element.duplicate = key;
+				else attrs[key] = double ?? single ?? bare ?? "";
 			}
-			const element = { tag, attrs, children: [], parent: node, order: order++ };
-			node.children.push(element);
+			elements.push(element);
+			if (tag !== "template") node.children.push(element);
 			if (RAW_TEXT_TAGS.has(tag)) {
 				const end = html.toLowerCase().indexOf(`</${tag}`, at);
 				at = end === -1 ? html.length : end;
@@ -103,7 +113,7 @@ function parse(html) {
 			at += 1;
 		}
 	}
-	return root;
+	return { root, elements };
 }
 
 const elementsIn = (node, test, found = []) => {
@@ -136,10 +146,17 @@ const sibling = (element, step) => {
 	return null;
 };
 
-const root = parse(body);
+const { root, elements } = parse(body);
 const problems = [];
 const notes = [];
 const fail = (kind, message) => problems.push(`${bodyFile}: [${kind}] ${message}`);
+
+const templates = elements.filter(hasClass(CLASS.fileStatus));
+const template = templates[0];
+if (templates.length > 1) fail("files", `combine all file records in one <template class="${CLASS.fileStatus}">`);
+if (template && (template.tag !== "template" || !template.end)) {
+	fail("files", `use <template class="${CLASS.fileStatus}"> with a closing </template>`);
+}
 
 const cards = withClass(root, CLASS.card);
 const list = withClass(root, CLASS.list)[0];
@@ -147,12 +164,13 @@ const label = (card) => (card.attrs.id ? `decision #${card.attrs.id}` : `decisio
 
 const commit = withClass(root, CLASS.commit)[0];
 const head = commit?.attrs["data-head"] ?? "";
-const firstDecision = Math.min(...[list, ...cards].filter(Boolean).map((element) => element.order));
+const validHead = COMMIT_HASH.test(head);
+const firstDecision = Math.min(...[list, ...cards].filter(Boolean).map((element) => element.start));
 const atTop = (element, name) => {
-	if (element.order > firstDecision) fail("top", `class "${name}" comes after the decisions, move it to the top`);
+	if (element.start > firstDecision) fail("top", `class "${name}" comes after the decisions, move it to the top`);
 };
 if (!commit) fail("top", `no head commit, add an element with class "${CLASS.commit}" and data-head`);
-else if (!COMMIT_HASH.test(head)) fail("top", `class "${CLASS.commit}" needs data-head with the head commit hash`);
+else if (!validHead) fail("top", `class "${CLASS.commit}" needs data-head with the head commit hash`);
 else atTop(commit, CLASS.commit);
 for (const name of [CLASS.before, CLASS.after]) {
 	const element = filled(root, name);
@@ -160,30 +178,76 @@ for (const name of [CLASS.before, CLASS.after]) {
 	else atTop(element, name);
 }
 
+const cardIds = new Set();
 if (cards.length && !list) {
 	fail("list", `no decision list, add an element with class "${CLASS.list}" above the cards`);
 } else if (list) {
 	const listed = new Map();
 	for (const item of elementsIn(list, (element) => element.tag === "li")) {
 		const link = elementsIn(item, (element) => element.tag === "a" && (element.attrs.href ?? "").startsWith("#"))[0];
+		const id = link && decode(link.attrs.href.slice(1));
 		if (!link) fail("list", `a list entry has no link to its card: "${textOf(item).trim()}"`);
-		else if (listed.has(link.attrs.href.slice(1))) fail("list", `the list has ${link.attrs.href} twice`);
-		else listed.set(link.attrs.href.slice(1), item);
+		else if (listed.has(id)) fail("list", `the list has ${link.attrs.href} twice`);
+		else listed.set(id, item);
 	}
-	const ids = new Set();
 	for (const card of cards) {
-		const id = card.attrs.id;
+		const id = decode(card.attrs.id ?? "");
 		if (!id) fail("list", `${label(card)} has no id`);
-		else if (ids.has(id)) fail("list", `two cards have the id "${id}"`);
+		else if (cardIds.has(id)) fail("list", `two cards have the id "${id}"`);
 		else if (!listed.has(id)) fail("list", `${label(card)} is not in the decision list`);
 		else if (listed.get(id).attrs["data-grade"] !== card.attrs["data-grade"]) {
 			fail("list", `the list gives #${id} the grade "${listed.get(id).attrs["data-grade"]}" and its card "${card.attrs["data-grade"]}"`);
 		}
-		ids.add(id);
+		cardIds.add(id);
 	}
 	for (const id of listed.keys()) {
-		if (!ids.has(id)) fail("list", `the list links to #${id}, and no card has that id`);
+		if (!cardIds.has(id)) fail("list", `the list links to #${id}, and no card has that id`);
 	}
+}
+
+const statuses = new Map();
+function recordFile(code, unread) {
+	const file = textOf(code);
+	if (!file || !code.end || code.children.some((child) => typeof child !== "string")) {
+		fail("files", `put one plain path inside each <code>...</code>, got ${JSON.stringify(file)}`);
+		return;
+	}
+	const name = JSON.stringify(file);
+	const links = code.attrs["data-cards"];
+	const states = [];
+	if (unread) states.push("unread");
+	if (hasClass(CLASS.excluded)(code)) states.push("excluded");
+	if (links !== undefined) states.push("covered");
+	if (code.duplicate) fail("files", `${name} repeats attribute "${code.duplicate}"`);
+	if (hasClass(CLASS.unread)(code)) fail("files", `put ${name} in the unread notice, with class "unread" on the notice only`);
+	if (!states.length) fail("files", `${name} needs data-cards or class "${CLASS.excluded}"`);
+	if (states.length > 1) fail("files", `${name} has conflicting statuses (${states.join(", ")})`);
+	if (statuses.has(file)) {
+		fail("files", `${name} is recorded twice (${statuses.get(file)} and ${states.join(", ")}), give it one status`);
+	} else {
+		statuses.set(file, states[0]);
+	}
+	if (links === undefined) return;
+	const ids = decode(links).split(/\s+/).filter(Boolean);
+	if (!ids.length) fail("files", `${name} needs at least one decision ID in data-cards`);
+	for (const id of ids) {
+		if (!cardIds.has(id)) fail("files", `${name} links to #${id}, and no decision card has that id`);
+	}
+}
+for (const child of template?.children ?? []) {
+	if (typeof child === "string" && !child.trim()) continue;
+	if (child.tag !== "code") fail("files", `put only <code> file records inside class "${CLASS.fileStatus}"`);
+	else recordFile(child, false);
+}
+for (const notice of withClass(root, CLASS.unread)) {
+	if (notice.tag !== "p" || !hasClass(CLASS.notice)(notice)) {
+		fail("files", `list unread paths in <p class="${CLASS.notice} ${CLASS.unread}"> at the top`);
+		continue;
+	}
+	atTop(notice, CLASS.unread);
+	const paths = elementsIn(notice, (element) => element.tag === "code");
+	if (!paths.length) fail("files", "an unread notice needs a <code> path for each unread file");
+	for (const code of paths) recordFile(code, true);
 }
 
 for (const card of cards) {
@@ -219,7 +283,10 @@ for (const card of cards) {
 	else if (reason && question) fail("reason", `${label(card)} has a reason, so remove its question`);
 }
 
-for (const element of elementsIn(root, () => true)) {
+for (const element of elements) {
+	if (("data-cards" in element.attrs || hasClass(CLASS.excluded)(element)) && (element.tag !== "code" || element.parent !== template)) {
+		fail("files", `put data-cards and class "${CLASS.excluded}" only on <code> records in class "${CLASS.fileStatus}"`);
+	}
 	if (element.tag === "style") fail("style", "<style> element, this script adds the styles");
 	if ("style" in element.attrs) fail("style", `style attribute on <${element.tag}>`);
 }
@@ -259,42 +326,43 @@ for (const block of withClass(root, CLASS.code)) {
 	}
 }
 
-const git = (...args) => execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 28 });
-const succeeds = (...args) => {
+const git = (...args) => {
 	try {
-		git(...args);
-		return true;
+		return execFileSync("git", args, { stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 28 });
 	} catch {
-		return false;
+		return null;
 	}
 };
 const count = (lines) => `${lines.length} code line${lines.length === 1 ? "" : "s"}`;
 const hashes = { head, base: commit?.attrs["data-base"] ?? "" };
+const inRepo = git("rev-parse", "--git-dir") !== null;
+const commits = {};
+if (validHead && !inRepo) fail("files", "cannot list changed files, run this script in the Git repository for the change");
 for (const side of ["head", "base"]) {
 	const lines = shown[side];
 	const hash = hashes[side];
-	if (!lines.length) continue;
 	if (!COMMIT_HASH.test(hash)) {
-		if (side === "base") notes.push(`${count(lines)} not compared, removed lines need data-base on class "${CLASS.commit}"`);
+		if (side === "base" && validHead) fail("files", `class "${CLASS.commit}" needs data-base with the base commit hash`);
+		if (side === "base" && lines.length) notes.push(`${count(lines)} not compared, removed lines need data-base on class "${CLASS.commit}"`);
 		continue;
 	}
-	if (!succeeds("rev-parse", "--git-dir")) {
-		notes.push(`${count(lines)} not compared, this folder is not a git repository`);
+	if (!inRepo) {
+		if (lines.length) notes.push(`${count(lines)} not compared, this folder is not a git repository`);
 		continue;
 	}
-	if (!succeeds("cat-file", "-e", `${hash}^{commit}`)) {
-		notes.push(`${count(lines)} not compared, commit ${hash} is not in this repository`);
+	const id = git("rev-parse", "--verify", `${hash}^{commit}`)?.toString().trim();
+	if (!id?.startsWith(hash.toLowerCase())) {
+		if (validHead) fail("files", `cannot resolve data-${side} ${hash} to a commit, check the hash and fetch the commit`);
+		if (lines.length) notes.push(`${count(lines)} not compared, commit ${hash} is not in this repository`);
 		continue;
 	}
+	commits[side] = id;
 	const files = new Map();
 	for (const { file, number, text } of lines) {
 		if (!files.has(file)) {
-			try {
-				files.set(file, git("show", `${hash}:${file}`).split(/\r?\n/));
-			} catch {
-				files.set(file, null);
-				fail("code", `${file} is not in commit ${hash}`);
-			}
+			const content = git("show", `${id}:${file}`);
+			files.set(file, content?.toString().split(/\r?\n/));
+			if (content === null) fail("code", `${file} is not in commit ${hash}`);
 		}
 		const content = files.get(file);
 		if (!content) continue;
@@ -303,6 +371,28 @@ for (const side of ["head", "base"]) {
 		else if (actual.trimEnd() !== text) fail("code", `${file}:${number} in commit ${hash} is ${JSON.stringify(actual)}, the page shows ${JSON.stringify(text)}`);
 	}
 }
+
+function checkFiles(base, head) {
+	const diff = git("diff", "--name-only", "-z", "--find-renames", "--no-relative", "--no-ext-diff", "--ignore-submodules=none", base, head, "--");
+	if (diff === null) return fail("files", `git diff failed for ${base} and ${head}, check both commits and fetch missing objects`);
+	let paths;
+	try {
+		paths = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(diff);
+	} catch {
+		return fail("files", "cannot compare all changed files because a Git path is not valid UTF-8");
+	}
+	const changed = new Set(paths.split("\0").filter(Boolean));
+	for (const file of changed) {
+		if (!statuses.has(file)) fail("files", `missing status for ${JSON.stringify(file)}, mark it covered, excluded or unread`);
+	}
+	for (const file of statuses.keys()) {
+		if (!changed.has(file)) fail("files", `${JSON.stringify(file)} is not in the Git diff, remove its file status`);
+	}
+	if (changed.size && [...changed].every((file) => statuses.get(file) === "unread")) {
+		fail("files", "all changed files are unread, retry reading the files before building the page");
+	}
+}
+if (commits.base && commits.head) checkFiles(commits.base, commits.head);
 
 for (const note of notes) console.log(`${bodyFile}: note, ${note}`);
 for (const problem of problems) console.log(problem);
@@ -313,6 +403,7 @@ if (problems.length) {
 
 const heading = elementsIn(root, (element) => element.tag === "h1")[0];
 const title = (heading ? textOf(heading).trim() : "PR explanation").replace(/[&<>]/g, (char) => `&#${char.charCodeAt(0)};`);
+const pageBody = template ? body.slice(0, template.start) + body.slice(template.end) : body;
 fs.mkdirSync(path.dirname(path.resolve(pageFile)), { recursive: true });
 fs.writeFileSync(
 	pageFile,
@@ -328,7 +419,7 @@ ${css.trim()}
 </style>
 </head>
 <body>
-${body.trim()}
+${pageBody.trim()}
 </body>
 </html>
 `,

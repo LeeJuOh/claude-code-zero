@@ -11,6 +11,7 @@ Personal marketplace for Claude Code plugins. Plugins are developed under `plugi
 ## Working with the user
 
 - Act on a proposal only after the user approves it; a report or plan you present is not approval.
+- Before grilling the details of a skill, review existing design principles, relevant repositories and articles, and the latest official guidance for the target models, then agree on the implementation approach with the user.
 - During a grilling session, record plan changes as tasks in the spec or issue doc, and implement them after the session.
 - Remove exactly the layer the user names; ask before extending a removal to other layers.
 - Ask one question at a time, short and in plain words, with your recommended answer. This overrides skills that batch questions.

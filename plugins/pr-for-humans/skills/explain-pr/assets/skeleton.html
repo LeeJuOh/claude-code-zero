@@ -6,7 +6,7 @@
   <!-- Each notice below appears only when it is true. -->
   <p class="notice">This change has no PR. The page compares the branch with <code>main</code>.</p>
   <p class="notice">The PR body and its comments were not read. Only local commits and the diff were.</p>
-  <p class="notice">Files not read: <code>package-lock.json</code>.</p>
+  <p class="notice unread">Files not read: <code>package-lock.json</code>.</p>
 
   <h1>Add order export API</h1>
   <dl class="before-after">
@@ -16,6 +16,14 @@
     <dd class="after"><code>POST /orders/export</code> writes up to 10,000 orders to a CSV file and records each export.</dd>
   </dl>
 </header>
+
+<template class="file-status">
+  <!-- One row per changed file you read. Use its exact Git path and all matching card IDs. The script removes this template. -->
+  <code data-cards="order-cap">src/orders/query.ts</code>
+  <code data-cards="csv-only export-history-table">src/orders/export.ts</code>
+  <code data-cards="export-history-table">migrations/0042_export_history.sql</code>
+  <code class="excluded">src/orders/utils.ts</code>
+</template>
 
 <nav class="decision-list">
   <h2>Decisions</h2>

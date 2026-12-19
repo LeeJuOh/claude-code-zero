@@ -26,6 +26,10 @@ source, the behavior, the reason or a question, and the code.
 **Decision list** (결정 목록):
 The list at the top of the page, High first, one line for each decision, linked to its card.
 
+**File status** (처리 상태):
+Each changed file has one status. The model covered the file in one or more
+**decision cards**, read it and deliberately left it out, or did not read it.
+
 **Grade** (등급):
 High, Medium, or Low, set for each decision. A grade says where to read first. It is not a verdict.
 _Avoid_: severity, risk score
