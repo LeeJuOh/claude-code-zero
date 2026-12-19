@@ -14,7 +14,7 @@ Show a reviewer what the change decided. Give no verdict, approval advice, or bu
 2. **Read the records and the code.** Find the forge from the remote URL. If its CLI is installed and signed in, read the PR body, general PR comments, code review comments, and linked issues and tickets. Otherwise read only what is local. Read the commit messages, every changed file, the unchanged code a decision depends on, and relevant specs and design records even if the PR leaves them unchanged. Done when each changed file is read or noted as not read.
 3. **Pick the decisions** with the rules below. Done when each has a grade, a source, and a reason or a question.
 4. **Write the body HTML.** First read `assets/skeleton.html` in this skill's folder. Use only its class names and data attributes, and follow its comments. Write your own areas, order, and sentences, with the writing rules below. Save the body to a temporary file outside the repo.
-5. **Build the page.** Stay in the repository you explain. Run `node <this skill's folder>/scripts/build-page.mjs <body-file> <page-file>`. The page file is `<temporary folder>/explain-pr/<owner>-<repo>-<PR number>.html`, with the branch name as the number when there is no PR. Fix each problem the script prints until it exits 0. If it prints "not compared", fetch that commit and run it again.
+5. **Build the page.** Stay in the repository you explain. Run `node <this skill's folder>/scripts/build-page.mjs <body-file> <page-file>`. The page file is `<temporary folder>/explain-pr/<owner>-<repo>-<PR number>.html`, with the branch name as the number when there is no PR. The script rejects long dashes, curly quotes, and mid-sentence colons in your own sentences. Fix each problem the script prints until it exits 0. If it prints "not compared", fetch that commit and run it again.
 6. **Open the page and reply.** Open the page in the browser. With a browser tool, look at the rendered page. Without one, say it was not checked. Give the page path. Name each decision with no reason on record, and add "Write the reason in the PR and run this again, and the question goes away."
 
 A second run writes the whole page again.
@@ -79,4 +79,4 @@ These rules cover your own sentences, in any language. Copy quotes and code exac
 - Write whole sentences with their verbs and small words. Spell out arrows and abbreviations.
 - State the point directly. Leave out metaphors, "not just X, but Y", and a forced group of three.
 - Cut filler, hedging, a trailing phrase that adds no fact, and a closing summary.
-- Leave out long dashes, curly quotes, colons that join a sentence, and bold-label lists. The check script fails the first three.
+- Leave out long dashes, curly quotes, colons that join a sentence, and bold-label lists.

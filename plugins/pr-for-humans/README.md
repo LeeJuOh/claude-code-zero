@@ -45,7 +45,9 @@ explain PR 128
 
 ## What `open-pr` puts in a PR body
 
-`open-pr` writes these sections in order. It drops any section with nothing to say, but always keeps Scope and Rollback.
+`open-pr` uses the repository's template when the instructions require it for your PR or when skipping it would fail a check or automatically close the PR. It fits the same information into the available fields. For example, the summary can include the reason for the change.
+
+If the template is optional or the requirement is unclear, `open-pr` uses the default format below. It drops empty sections but always keeps Scope and Rollback.
 
 | Section | Content |
 | --- | --- |
@@ -73,12 +75,15 @@ If `open-pr` notices an important gap between the requirements and the code, it 
 
 ### Checks and overflow
 
-Before `open-pr` posts, a bundled script checks the body and fails on these problems:
+For a required template, `open-pr` checks the body against the template and runs the repository's PR body checker when it can.
+
+For the default format, a bundled script blocks posting if it finds any of these problems.
 
 - Wrong section order, or a missing Scope or Rollback section
 - A section heading that is not in the table above, or the same heading twice
 - An HTML comment
-- Long dashes, curly quotes, or mid-sentence colons outside code
+
+In both formats, `open-pr` follows the shared writing rules without checking punctuation automatically.
 
 The body stays near 40 lines. When content overflows, `open-pr` asks whether to put the extra detail in a folded PR comment or in a document you link. On a second run for the same PR, `open-pr` rewrites that comment, or deletes it if nothing overflows. It finds the comment by its fixed first line, `More details (open-pr)`, and leaves every other comment alone.
 
@@ -88,7 +93,6 @@ Keep these limits in mind when you run `open-pr`:
 
 - You must commit your work first, because `open-pr` does not commit for you.
 - Verification uses existing evidence only, so `open-pr` does not run tests or take screenshots.
-- The fixed section layout applies everywhere, because `open-pr` does not follow the repo's PR template.
 
 ## What `explain-pr` puts on the decision page
 
