@@ -1,0 +1,13 @@
+# Check the original before changing anything
+
+Read the [language guidance](language.md). Compare the requested passage with its sources. For proposed edits, judge each pair against its original. Accept identical text and faithful simplifications.
+
+**Review only.** Point to the specific problem, why the reader might stumble, and what needs clarification. An ambiguous claim is not necessarily false. Stay within the supplied evidence. Do not supply a substitute sentence, code patch or rewritten paragraph unless requested. Leave files alone.
+
+**Polish.** First identify an actual sentence defect. If the text is accurate and natural, say so briefly and stop. Even a one-sentence document can be complete. Fix typos, grammar, redundancy and awkward transitions in the requested range.
+
+The manuscript is the author's account. A fact absent from the notes may still be true. Changing an absolute claim to a relative one, narrowing a claim to the available evidence, or turning a possibility into a past event changes meaning. Keep those claims exactly as written and report gaps separately. Only explicit authorization permits changes of meaning or structure.
+
+Before saving an edit or accepting a proposed change involving quantities, identifiers, code or conditions, run `python3 -I <writing-skill-directory>/scripts/check.py 'original' 'revision'` from the current directory. For multiple pairs, append each pair to that same command. It prints one JSON line per pair. Quote each argument as literal data. Inspect flagged changes in order. Even without a flag, check which time and subject each value describes and whether the conditions still hold. Keep the original if uncertain.
+
+For pasted text, return the revision in chat. For a named file, reread it immediately before saving. Change only the requested sentences that the author has not touched. If the author changed a target, keep their version and suggest any remaining fix separately. Compare the saved passage with the original and check that surrounding text is intact. Show the revision first, then only useful before-and-after examples with brief reasons. Skip explanations for typos.

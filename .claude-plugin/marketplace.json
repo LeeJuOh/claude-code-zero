@@ -77,6 +77,12 @@
       "source": "./plugins/pr-for-humans",
       "version": "0.10.0",
       "description": "Two skills for human code review. open-pr pushes the branch and opens a pull request with a short body covering scope, rollback, and observed evidence. It follows required repository templates and checks the section order and required headings in its default format. It summarizes recorded reasons and links original sources. When rewriting a PR, it keeps reasons that still apply. It reports important gaps between requirements and code in the PR and its reply without blocking publication. It reuses diagrams or chooses a tool whose output the PR can display, with Mermaid and text as fallbacks. explain-pr checks a PR, merge request, or branch against the code and available records, including PR and review comments. It writes one local HTML page with each decision's grade, source, code, and separately sourced quotes or a question for the author. It explains which outcomes tests now expect, allow, or no longer check. It shows conflicting accounts and excludes bot interpretations as reasons. Ten checks cover the page, including a source for every quote and code lines matched against git. Each changed file must link to a decision card, be marked as read and excluded, or appear in the unread notice. Both skills share plain writing rules and work in Claude Code, Codex, and Antigravity."
+    },
+    {
+      "name": "writing",
+      "source": "./plugins/writing",
+      "version": "0.1.0",
+      "description": "writing-help recommends one next task without editing files. writing collects material, selects a direction, outlines, drafts, co-writes, reviews or polishes technical text within the requested scope. It waits for author decisions, keeps proposals separate until adoption and resumes private article records across Claude Code, Codex and Antigravity."
     }
   ]
 }
