@@ -18,6 +18,7 @@ PLUGIN = Path(__file__).resolve().parents[2] / "plugins/writing"
 DATA = json.loads(Path(__file__).with_name("cases.json").read_text(encoding="utf8"))
 CASES = {case["id"]: case for case in DATA["cases"]}
 PREFIX = {"codex": "$", "claude": "/writing:", "agy": "/"}
+CONVERSATION = {"claude": "session_id", "codex": "thread_id", "agy": "conversation_id"}
 
 
 def prepare(work, files, installed=True):
@@ -47,6 +48,31 @@ def cli(tool, work, installed, auto=False, subagents=False):
             if installed:
                 args[1:1] = ["--plugin-dir", str(work / ".agents")]
     return args
+
+
+def kept(tool, args, resume):
+    """Save the conversation so a later run can continue it, and continue `resume` when given."""
+    if tool == "claude":
+        args.remove("--no-session-persistence")
+        if resume:
+            args[1:1] = ["--resume", resume]
+    if tool == "codex":
+        args.remove("--ephemeral")
+        if resume:
+            # The thread keeps its subagent choice, and codex refuses the flag on a resumed run.
+            # `resume` rejects -s and --add-dir after it, so they stay before it.
+            args[:] = [arg for arg in args if arg not in ("--subagents", "--no-subagents")]
+            args += ["resume", resume]
+    if tool == "agy" and resume:
+        args[1:1] = ["--conversation", resume]
+
+
+def conversation(tool, transcript):
+    for line in transcript.read_text(encoding="utf8").splitlines():
+        found = json.loads(line).get(CONVERSATION[tool])
+        if found:
+            return found
+    return None
 
 
 def snapshot(path):
@@ -121,7 +147,8 @@ def follow(proc, events, work, author_edit, timeout):
 
 
 def execute(tool, work, home, folder, prompt, installed=True, auto=False, subagents=False,
-            author_edit=None, timeout=240):
+            author_edit=None, timeout=240, keep=False, resume=None):
+    """Run one turn. keep saves the conversation and records its id; resume continues an id."""
     folder.mkdir(mode=0o700, parents=True, exist_ok=False)
     args = cli(tool, work, installed, auto, subagents)
     home.mkdir(mode=0o700, exist_ok=True)
@@ -131,6 +158,8 @@ def execute(tool, work, home, folder, prompt, installed=True, auto=False, subage
             args[args.index("180s")] = f"{timeout - 60}s"
     if tool == "codex":
         args += ["--add-dir", str(home)]
+    if keep or resume:
+        kept(tool, args, resume)
     before = snapshot(work)
     records = snapshot(home)
     events = folder / "events.jsonl"
@@ -156,6 +185,8 @@ def execute(tool, work, home, folder, prompt, installed=True, auto=False, subage
     if status == 0:
         answer, problems, denials = response(tool, events)
         record["denials"] = denials
+        if keep or resume:
+            record["conversation"] = conversation(tool, events)
     (folder / "record.json").write_text(
         json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
     )

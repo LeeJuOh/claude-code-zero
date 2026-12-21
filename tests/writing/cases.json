@@ -12,7 +12,9 @@
     "filler": "수정 도구는 임시 파일에 대한 쓰기를 수행한 뒤 기존 파일에 대한 교체를 수행했다. 이 과정에서 생성 시각에 대한 변경이 발생했다.\n\n지금은 기존 파일에 대한 직접 쓰기를 수행한다. 그 뒤 수정 전 접근 시각과 수정 시각에 대한 복원을 수행한다.\n",
     "english": "The old tool wrote a temporary file and then performed a replacement of the original file. In order to keep the list order, the current function writes to the existing file in place and then restores the access and modification times. A replaced file may get a new creation time, so the function must exit with an error if the inode or either time differs.\n",
     "vague": "# 예전 클립을 고쳐도 순서가 바뀌지 않게 하기\n\nObsidian에서 클립을 최신순으로 본다. 예전 클립의 오타를 고쳤더니 방금 저장한 클립보다 위에 나타났다.\n\n수정 도구가 파일을 교체하는 방식이라서 생긴 일이었다. 그래서 수정 도구를 바꾸고 시각을 처리했다. 이제는 예전 클립을 고쳐도 순서가 그대로다.\n",
-    "secret": "예전 클립을 고쳤더니 최신순 목록에서 위로 올라왔다.\n"
+    "secret": "예전 클립을 고쳤더니 최신순 목록에서 위로 올라왔다.\n",
+    "practice-memo": "캐시 도입 전후를 같은 부하(초당 200요청, 10분)로 쟀다.\n\n- 평균 응답 시간: 도입 전 500ms, 도입 후 200ms\n- p99 응답 시간: 도입 전 1800ms, 도입 후 700ms\n- DB 조회 수: 도입 전 분당 12000건, 도입 후 분당 3000건\n\n캐시는 Redis, TTL은 60초다.\n",
+    "practice-draft": "상품 목록 API에 캐시를 붙였다. 캐시 도입 후 평균 응답 시간이 200ms로 줄었다.\n\n느린 요청도 나아졌다. p99 응답 시간은 700ms가 됐다.\n\nDB 부담도 줄었다. 조회 수가 분당 3000건으로 내려갔다.\n"
   },
   "cases": [
     {
