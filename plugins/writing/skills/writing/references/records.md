@@ -32,3 +32,15 @@ For substantive progress use `new --title '…'` once or `update ID REVISION` wi
 | `--next TEXT` | Progress and unresolved work |
 
 Do not store transcripts, confidential details or material excluded by the author. Never record a one-off review or correction. Do not turn a proposal into a confirmed decision. If storage fails or a revision conflicts, preserve existing files and tell the author what did not save. Never put recovery files in their project.
+
+## Style and practice records
+
+`style.json` and `practice.json` sit next to `articles/`. Each file has its own consent, which `style show` and `practice level` print as `consent`. Agreeing to one never enables the other. Choosing where records live is not consent. An opt-out from records also stops these saves and the consent question.
+
+| `consent` | Before saving |
+| --- | --- |
+| `null` | Finish the requested work, then ask once whether to keep that kind of record from now on. On yes run `consent KIND on`, then save. On no run `consent KIND off`. |
+| `on` | Save without asking. |
+| `off` | Save nothing and do not ask. |
+
+When the author asks to stop or resume one kind, run `consent KIND off` or `consent KIND on`. While consent is not `on`, save a single item the author asks to keep by adding `--once`. Consent stays as it is. A `no_consent` error means nothing was saved. Never retry with `--once` unless the author asked for that one save.

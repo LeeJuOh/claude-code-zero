@@ -1,3 +1,4 @@
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -62,6 +63,21 @@ class WritingSkills(unittest.TestCase):
         for path in SKILLS.rglob("*.md"):
             for target in targets(path):
                 self.assertTrue(target.is_file() and PLUGIN in target.parents, target)
+
+    def test_practice_names_the_script_choices(self):
+        spec = importlib.util.spec_from_file_location("record", SKILLS / "writing/scripts/record.py")
+        record = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(record)
+        text = (SKILLS / "writing/references/practice.md").read_text()
+        tables = {}
+        for block in text.split("\n\n"):
+            rows = [line.split("|")[1].strip() for line in block.splitlines() if line.startswith("|")]
+            if rows:
+                tables[rows[0]] = {cell.strip("`") for cell in rows[2:]}
+        self.assertEqual(tables["Type"], set(record.TYPES))
+        self.assertEqual(tables["Level"], set(record.LEVELS))
+        for result in record.RESULTS:
+            self.assertIn(f"`{result}`", text)
 
     def test_multiple_edits_keep_pair_order(self):
         script = SKILLS / "writing/scripts/check.py"
