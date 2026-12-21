@@ -46,7 +46,7 @@ def spans(text, passage):
     return found
 
 
-def place(text, before, after):
+def place(text, before, after, rerun=True):
     if before == after:
         return "same", None
     done = spans(text, after)
@@ -54,7 +54,10 @@ def place(text, before, after):
     outside = [(s, e) for s, e in found if not any(a <= s and e <= b for a, b in done)]
     if len(outside) == len(found) == 1:
         start, end = outside[0]
-        return "saved", (start, end, after.replace("\r\n", "\n").replace("\n", found[start, end]))
+        revision = after.replace("\r\n", "\n").replace("\n", found[start, end])
+        if rerun and place(text[:start] + revision + text[end:], before, after, False)[0] == "saved":
+            return "changed", None
+        return "saved", (start, end, revision)
     return "already" if done and not outside else "changed", None
 
 
