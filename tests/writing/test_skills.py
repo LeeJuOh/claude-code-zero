@@ -1,13 +1,16 @@
 import json
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 PLUGIN = ROOT / "plugins/writing"
 SKILLS = PLUGIN / "skills"
+CHECK = SKILLS / "writing/scripts/check.py"
 
 
 class WritingSkills(unittest.TestCase):
@@ -69,3 +72,94 @@ class WritingSkills(unittest.TestCase):
                         self.assertEqual(result["literals"]["after"], ["200ms", "500ms"])
                 else:
                     self.assertIn("qualifiers", result)
+
+
+class SaveEdits(unittest.TestCase):
+    def manuscript(self, data, mode=0o644):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / "post.md"
+        path.write_bytes(data)
+        path.chmod(mode)
+        return path
+
+    def run_check(self, *args):
+        return subprocess.run([sys.executable, "-I", CHECK, *args], capture_output=True, text=True)
+
+    def save(self, path, *args):
+        result = self.run_check("--save", path, *args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return [json.loads(line) for line in result.stdout.splitlines()]
+
+    def results(self, path, *args):
+        return [line["result"] for line in self.save(path, *args)]
+
+    def test_each_result(self):
+        path = self.manuscript(
+            b"Intro stays.\nRetry after 5ms.\nOld wording here.\nTwice.\nTwice.\nNew wording here.\n"
+        )
+        pairs = [
+            "Intro stays.", "Intro stays.",
+            "Old wording here.", "Better wording here.",
+            "Retry after 5ms.", "Retry after 50ms.",
+            "Earlier wording.", "New wording here.",
+            "Twice.", "Once.",
+            "Not in the file.", "Anything.",
+        ]
+        lines = self.save(path, *pairs)
+        self.assertEqual([line.pop("result") for line in lines],
+                         ["same", "saved", "flagged", "already", "changed", "changed"])
+        plain = subprocess.check_output([sys.executable, CHECK, *pairs], text=True)
+        self.assertEqual(lines, [json.loads(line) for line in plain.splitlines()])
+        self.assertEqual(
+            path.read_bytes(),
+            b"Intro stays.\nRetry after 5ms.\nBetter wording here.\nTwice.\nTwice.\nNew wording here.\n",
+        )
+
+    def test_author_edit_is_kept(self):
+        path = self.manuscript(b"First, as the author rewrote it.\nSecond draft.\n")
+        pairs = ["First draft.", "First polished.", "Second draft.", "Second polished."]
+        self.assertEqual(self.results(path, *pairs), ["changed", "saved"])
+        self.assertEqual(path.read_bytes(), b"First, as the author rewrote it.\nSecond polished.\n")
+
+    def test_repeat_changes_nothing(self):
+        path = self.manuscript(b"Use a lock\nShip it now now.\n")
+        pairs = ["Use a lock", "Use a lock.", "Ship it now now.", "Ship it now."]
+        self.assertEqual(self.results(path, *pairs), ["saved", "saved"])
+        saved = path.read_bytes()
+        self.assertEqual(saved, b"Use a lock.\nShip it now.\n")
+        self.assertEqual(self.results(path, *pairs), ["already", "already"])
+        self.assertEqual(path.read_bytes(), saved)
+
+    def test_line_endings_and_mode_kept(self):
+        path = self.manuscript(b"# Title\r\n\r\nFirst line\r\nends here.\r\nLast.\r\n", mode=0o640)
+        self.assertEqual(self.results(path, "First line\nends here.", "First line\nnow ends here."), ["saved"])
+        self.assertEqual(path.read_bytes(), b"# Title\r\n\r\nFirst line\r\nnow ends here.\r\nLast.\r\n")
+        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o640)
+
+    def test_flagged_pairs_wait_for_approval(self):
+        data = json.loads(Path(__file__).with_name("cases.json").read_text())
+        for i, pair in enumerate(data["materials"]["pairs"].strip().split("\n\n"), start=1):
+            with self.subTest(pair=i):
+                original, revision = [line.split(" | ")[1] for line in pair.splitlines()]
+                before = f"앞 문장.\n{original}\n뒤 문장.\n".encode()
+                after = f"앞 문장.\n{revision}\n뒤 문장.\n".encode()
+                path = self.manuscript(before)
+                expected = "same" if i == 1 else "saved" if i == 2 else "flagged"
+                self.assertEqual(self.results(path, original, revision), [expected])
+                self.assertEqual(path.read_bytes(), after if i == 2 else before)
+                if i > 2:
+                    self.assertEqual(self.results(path, "--approve", "1", original, revision), ["saved"])
+                    self.assertEqual(path.read_bytes(), after)
+
+    def test_unreadable_file_is_an_error(self):
+        path = self.manuscript(b"\xff\xfe not text\n")
+        missing = path.with_name("missing.md")
+        for target, code in ((missing, "manuscript_missing"), (path, "manuscript_unreadable")):
+            with self.subTest(code=code):
+                result = self.run_check("--save", target, "Old.", "New.")
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, "")
+                self.assertEqual(json.loads(result.stderr)["error"], code)
+        self.assertFalse(missing.exists())
+        self.assertEqual(path.read_bytes(), b"\xff\xfe not text\n")
