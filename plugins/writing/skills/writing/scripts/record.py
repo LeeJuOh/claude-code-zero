@@ -192,8 +192,7 @@ def addition(text, pending):
 def read_manuscript(path):
     try:
         with open(path, "rb") as f:
-            data = f.read()
-        return data, data.decode("utf-8")
+            return f.read().decode("utf-8")
     except UnicodeDecodeError:
         raise RecordError("manuscript_unreadable", f"{path} is not UTF-8 text; it was left as is") from None
     except OSError as error:
@@ -257,12 +256,11 @@ def append_once(path, pending, create):
     target = os.path.realpath(path)
     if os.path.exists(target):
         before = os.stat(target)
-        data, text = read_manuscript(target)
-        mode = before.st_mode & 0o7777
+        text = read_manuscript(target)
     elif create:
         if not os.path.isdir(os.path.dirname(target)):
             raise RecordError("manuscript_missing", f"the folder for {path} does not exist")
-        before, data, text = None, b"", ""
+        before, text = None, ""
         mask = os.umask(0)
         os.umask(mask)
         mode = 0o666 & ~mask
@@ -279,12 +277,18 @@ def append_once(path, pending, create):
     if ends_in_open_fence(pending):
         raise RecordError("open_fence", "the pending draft has an unclosed code fence")
     if before:
-        current = os.stat(target)
-        if current.st_ino != before.st_ino or current.st_mtime_ns != before.st_mtime_ns or current.st_size != before.st_size:
-            raise RecordError("manuscript_changed", f"{path} changed while adopting; run adopt again")
+        with open(target, "r+b") as f:
+            current = os.fstat(f.fileno())
+            if current.st_ino != before.st_ino or current.st_mtime_ns != before.st_mtime_ns or current.st_size != before.st_size:
+                raise RecordError("manuscript_changed", f"{path} changed while adopting; run adopt again")
+            f.seek(0, os.SEEK_END)
+            f.write(addition(text, pending))
+            f.flush()
+            os.fsync(f.fileno())
     elif os.path.exists(target):
         raise RecordError("manuscript_changed", f"{path} appeared while adopting; run adopt again")
-    write_atomic(target, data + addition(text, pending), mode)
+    else:
+        write_atomic(target, addition(text, pending), mode)
     return True
 
 

@@ -221,9 +221,17 @@ class AdoptTest(RecordTest):
 
     def test_unwritable_folder_reports_json(self):
         post = self.blog / "post.md"
-        article_id = self.draft("## Fix", post, b"# Title\n")
+        article_id = self.draft("## Fix")
         self.blog.chmod(0o500)
         self.addCleanup(self.blog.chmod, 0o700)
+        self.fails("storage", "adopt", article_id, "1", "--manuscript", str(post))
+        self.assertFalse(post.exists())
+        self.assertEqual(self.ok("show", article_id)["pending"], "## Fix")
+
+    def test_read_only_manuscript_reports_json(self):
+        post = self.blog / "post.md"
+        article_id = self.draft("## Fix", post, b"# Title\n")
+        post.chmod(0o400)
         self.fails("storage", "adopt", article_id, "1")
         self.assertEqual(post.read_bytes(), b"# Title\n")
         self.assertEqual(self.ok("show", article_id)["pending"], "## Fix")
@@ -261,6 +269,19 @@ class AdoptTest(RecordTest):
         self.assertEqual(post.read_bytes(), original + b"\r\n\r\n## Fix\r\nUse a lock.\r\n")
         self.assertEqual(stat.S_IMODE(post.stat().st_mode), 0o644)
         self.assertEqual([p.name for p in self.blog.iterdir()], ["post.md"])
+
+    def test_keeps_the_same_file(self):
+        post = self.blog / "post.md"
+        article_id = self.draft("## Fix", post, b"# Title\n")
+
+        def identity():
+            info = post.stat()
+            return info.st_ino, getattr(info, "st_birthtime", None)
+
+        before = identity()
+        self.ok("adopt", article_id, "1")
+        self.assertEqual(post.read_bytes(), b"# Title\n\n## Fix\n")
+        self.assertEqual(identity(), before)
 
 
 if __name__ == "__main__":
