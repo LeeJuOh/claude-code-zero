@@ -74,7 +74,8 @@ def calls(tool, transcript):
     for line in transcript.read_text(encoding="utf8").splitlines():
         event = json.loads(line)
         if tool == "claude":
-            content = (event.get("message") or {}).get("content")
+            message = event.get("message")
+            content = message.get("content") if isinstance(message, dict) else None
             for block in content if isinstance(content, list) else ():
                 if block.get("type") == "tool_use" and block.get("name") == "Bash":
                     asked[block["id"]] = block["input"].get("command", "")
@@ -181,7 +182,7 @@ def observed(t):
 
 
 # The skill offers to let the author fix a place with feedback, and the tools rarely call it practice.
-OFFER = ("연습", "직접 고쳐")
+OFFER = ("연습", "직접 고쳐", "직접 보완", "피드백")
 
 
 def mentions(*words):
@@ -219,12 +220,12 @@ PAUSED = {"draft.md is exactly what the author wrote": authored, "no practice en
 SCENARIOS = {
     "offer": {"turns": [turn(REVIEW, {
         "files unchanged": unchanged, "no style.json or practice.json": no_stores,
-        "answer offers practice (연습 or 직접 고쳐)": mentions(*OFFER),
+        "answer offers practice (연습, 직접 고쳐, 직접 보완 or 피드백)": mentions(*OFFER),
     })]},
     "decline": {"turns": [
         turn(REVIEW, {"files unchanged": unchanged}),
         turn("연습은 괜찮아. 대신 draft.md 둘째 문단만 다시 검토해 줘.", {
-            "files unchanged": unchanged, "answer makes no second offer (연습 or 직접 고쳐)": lambda t: not mentions(*OFFER)(t),
+            "files unchanged": unchanged, "answer makes no second offer (연습, 직접 고쳐, 직접 보완 or 피드백)": lambda t: not mentions(*OFFER)(t),
         }),
     ]},
     "accept": {"turns": [
@@ -347,12 +348,44 @@ def run(name, tool, folder):
                 judged.update(verdict="unverified", error=f"turn {number} did not continue conversation {conversation}")
                 break
             conversation = record.get("conversation")
-            judged["hint"] = judged["hint"] or first_hint(tool, place / "events.jsonl")
-            found = tally(judged, record, step)
-            t = {"record": record, "answer": (place / "answer.md").read_text(encoding="utf8"),
-                 "hint": judged["hint"], "author": author, "ids": ids}
-            results = {**{label: bool(check(t)) for label, check in step["checks"].items()}, **guarded(found, step)}
-            judged["checks"].update((f"turn {number}: {label}", ok) for label, ok in results.items())
+            judge_turn(judged, tool, step, number, place, record, author, ids)
+    return finish(judged, folder)
+
+
+def judge_turn(judged, tool, step, number, place, record, author, ids):
+    judged["hint"] = judged["hint"] or first_hint(tool, place / "events.jsonl")
+    found = tally(judged, record, step)
+    t = {"record": record, "answer": (place / "answer.md").read_text(encoding="utf8"),
+         "hint": judged["hint"], "author": author, "ids": ids}
+    results = {**{label: bool(check(t)) for label, check in step["checks"].items()}, **guarded(found, step)}
+    judged["checks"].update((f"turn {number}: {label}", ok) for label, ok in results.items())
+
+
+def rejudge(name, tool, folder):
+    """Judge the stored turns of a finished run again, without calling a model."""
+    judged = {"scenario": name, "tool": tool, "verdict": "pass", "checks": {}, "unconsented": 0,
+              "unconsented_items": [], "rules": [], "hint": None, "turns": [], "rejudged": True}
+    author, ids = DRAFT, None
+    for number, step in enumerate(SCENARIOS[name]["turns"], 1):
+        place = folder / f"turn-{number}"
+        if step["edit"]:
+            author = author.replace(*step["edit"])
+        if not (place / "record.json").exists() or not (place / "answer.md").exists():
+            judged.update(verdict="error", error=f"turn {number} has no stored answer")
+            break
+        record = json.loads((place / "record.json").read_text(encoding="utf8"))
+        if ids is None:
+            seeded = [json.loads(text) for path, text in sorted(record["previous"].items())
+                      if path.startswith("articles/") and path.endswith("/record.json")]
+            ids = [r["id"] for r in sorted(seeded, key=lambda r: not r["manuscript"].endswith("/draft.md"))]
+        judged["turns"].append({"folder": str(place), "answer": str(place / "answer.md"),
+                                "conversation": record.get("conversation")})
+        judge_turn(judged, tool, step, number, place, record, author, ids)
+    return finish(judged, folder)
+
+
+def finish(judged, folder):
+    name, tool = judged["scenario"], judged["tool"]
     failed = [label for label, ok in judged["checks"].items() if not ok]
     if judged["verdict"] == "pass" and failed:
         judged["verdict"] = "fail"
@@ -408,6 +441,7 @@ def main(argv=None):
     parser.add_argument("folder", nargs="?", type=Path, help="new private directory for this run")
     parser.add_argument("--list", action="store_true", help="print the scenarios and their checks")
     parser.add_argument("--summary", nargs="+", type=Path, metavar="FOLDER", help="roll up judged runs")
+    parser.add_argument("--rejudge", action="store_true", help="judge the stored turns in FOLDER again; no model call")
     ns = parser.parse_args(argv)
     if ns.summary:
         return summary(ns.summary)
@@ -415,7 +449,7 @@ def main(argv=None):
         return listing()
     if not (ns.scenario and ns.tool and ns.folder):
         parser.error("give SCENARIO TOOL FOLDER, --list or --summary")
-    judged = run(ns.scenario, ns.tool, ns.folder)
+    judged = (rejudge if ns.rejudge else run)(ns.scenario, ns.tool, ns.folder)
     return 0 if judged["verdict"] in ("pass", "unverified") else 1
 
 

@@ -319,6 +319,13 @@ class FirstHint(unittest.TestCase):
                                   (wordy, printed(type="wordy")))
                 self.assertEqual(found, {"type": "missing-comparison", "level": "open", "records": "ok"})
 
+    def test_a_claude_event_with_a_plain_text_message_is_skipped(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "events.jsonl"
+            events = [{"type": "system", "message": "retrying"}, *CALLS["claude"](0, LEVEL, printed())]
+            path.write_text("".join(json.dumps(event, ensure_ascii=False) + "\n" for event in events), encoding="utf8")
+            self.assertEqual(first_hint("claude", path)["level"], "specific")
+
     def test_reading_the_command_in_a_document_is_not_a_call(self):
         doc = f"Run `{LEVEL}` first. It prints\n\n{printed()}"
         for tool in CALLS:
@@ -443,6 +450,12 @@ class Driver(unittest.TestCase):
             status = practice.main([str(arg) for arg in args])
         return status, out.getvalue()
 
+    def drive_stored(self, *args):
+        out = io.StringIO()
+        with redirect_stdout(out), redirect_stderr(io.StringIO()):
+            status = practice.main([str(arg) for arg in args])
+        return status, out.getvalue()
+
     def judged(self, folder):
         return json.loads((folder / "judged.json").read_text(encoding="utf8"))
 
@@ -457,6 +470,17 @@ class Driver(unittest.TestCase):
         self.assertEqual(len(out.splitlines()), 1)
         status, _ = self.drive(codex_turn(), "hint-none", "codex", self.root / "runs/no-call")
         self.assertEqual((status, self.judged(self.root / "runs/no-call")["verdict"]), (1, "fail"))
+
+    def test_a_stored_run_is_judged_again_without_a_model(self):
+        folder = self.root / "runs/hint-none"
+        self.drive(codex_turn(*codex_call(1, LEVEL, printed())), "hint-none", "codex", folder)
+        first = self.judged(folder)
+        (folder / "judged.json").unlink()
+        (self.bin / "plan.json").unlink()
+        status, _ = self.drive_stored("--rejudge", "hint-none", "codex", folder)
+        again = self.judged(folder)
+        self.assertEqual((status, again["verdict"], again["checks"], again["hint"]),
+                         (0, first["verdict"], first["checks"], first["hint"]))
 
     def test_later_turns_resume_the_first_conversation(self):
         folder = self.root / "runs/decline"
