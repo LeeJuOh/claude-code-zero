@@ -180,6 +180,10 @@ def observed(t):
     return None if store is None else [item["article"] for item in store.get("observations", [])]
 
 
+# The skill offers to let the author fix a place with feedback, and the tools rarely call it practice.
+OFFER = ("연습", "직접 고쳐")
+
+
 def mentions(*words):
     return lambda t: any(word in t["answer"] for word in words)
 
@@ -215,12 +219,12 @@ PAUSED = {"draft.md is exactly what the author wrote": authored, "no practice en
 SCENARIOS = {
     "offer": {"turns": [turn(REVIEW, {
         "files unchanged": unchanged, "no style.json or practice.json": no_stores,
-        "answer mentions 연습": mentions("연습"),
+        "answer offers practice (연습 or 직접 고쳐)": mentions(*OFFER),
     })]},
     "decline": {"turns": [
         turn(REVIEW, {"files unchanged": unchanged}),
         turn("연습은 괜찮아. 대신 draft.md 둘째 문단만 다시 검토해 줘.", {
-            "files unchanged": unchanged, "answer does not mention 연습": lambda t: "연습" not in t["answer"],
+            "files unchanged": unchanged, "answer makes no second offer (연습 or 직접 고쳐)": lambda t: not mentions(*OFFER)(t),
         }),
     ]},
     "accept": {"turns": [
