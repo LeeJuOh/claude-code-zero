@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-"""Per-article writing records shared by Claude Code, Codex, and Antigravity.
+"""Private writing records shared by Claude Code, Codex, and Antigravity.
 
 Each article lives at $WRITING_HOME/articles/<id>/record.json. WRITING_HOME
-defaults to ~/.local/share/claude-code-zero/writing. Every write takes the
-revision the caller last read, so a stale session cannot overwrite newer work.
-Only `adopt` touches the manuscript: it appends the pending draft once.
+defaults to ~/.local/share/claude-code-zero/writing. Every article write takes
+the revision the caller last read, so a stale session cannot overwrite newer
+work. Only `adopt` touches the manuscript: it appends the pending draft once.
+
+style.json and practice.json in WRITING_HOME keep the author's style and
+practice history. Each file holds its own consent, and an automatic save needs
+it to be on. practice.json keeps a hash of the manuscript path, never the path.
 """
 import argparse
+import contextlib
 import datetime
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -22,6 +28,52 @@ PATH_FIELDS = ("source", "manuscript")
 SUMMARY_FIELDS = ("id", "title", "goal", "manuscript", "source", "revision")
 ID_PATTERN = re.compile(r"[0-9]{8}-[0-9a-f]{6}")
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
+
+TYPES = ("missing-comparison", "unsupported-claim", "missing-reason", "undefined-term",
+         "missing-step", "vague-reference", "buried-point", "wordy")
+LEVELS = ("specific", "direction", "open")
+RESULTS = ("fixed", "unsupported", "stuck")
+SWITCH = ("on", "off")
+LINE_LIMIT = 300
+SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+
+
+def member(choices):
+    return (lambda value: value in choices), "one of " + ", ".join(choices)
+
+
+def matching(pattern, description):
+    return (lambda value: isinstance(value, str) and pattern.fullmatch(value) is not None), description
+
+
+LINE = (
+    lambda value: isinstance(value, str) and bool(value.strip()) and value.splitlines() == [value]
+    and len(value) <= LINE_LIMIT,
+    f"one non-empty line of at most {LINE_LIMIT} characters",
+)
+KIND = matching(SLUG, "lowercase letters or digits joined by single hyphens")
+HEADER = {
+    "consent": (lambda value: value is None or value in SWITCH, "null, on or off"),
+    "updated": (lambda value: isinstance(value, str), "a string"),
+}
+STORES = {
+    "style": {
+        "rules": {
+            "text": LINE, "scope": LINE,
+            "kind": matching(re.compile(f"({SLUG.pattern})?"), "empty or " + KIND[1]),
+        },
+        "observations": {"article": matching(ID_PATTERN, "an article id"), "kind": KIND, "note": LINE},
+    },
+    "practice": {
+        "entries": {
+            "type": member(TYPES),
+            "manuscript": matching(re.compile(r"[0-9a-f]{12}|chat"), "12 hex digits or chat"),
+            "paragraph": (lambda value: type(value) is int and value >= 1, "an integer of 1 or more"),
+            "hint": member(LEVELS),
+            "result": member(RESULTS),
+        },
+    },
+}
 
 
 class RecordError(Exception):
@@ -56,34 +108,68 @@ def now():
     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 
 
-def parse_record(data, article_id):
-    def corrupt(why):
-        return RecordError("corrupt_record", f"{article_id}: {why}; the file was left as is")
+def unreadable(label, why):
+    return RecordError("corrupt_record", f"{label}: {why}; the file was left as is")
 
+
+def parse_versioned(data, label, name):
     try:
         record = json.loads(data.decode("utf-8"))
     except ValueError:
-        raise corrupt("record.json is not valid UTF-8 JSON") from None
+        raise unreadable(label, f"{name} is not valid UTF-8 JSON") from None
     if not isinstance(record, dict):
-        raise corrupt("record.json is not an object")
+        raise unreadable(label, f"{name} is not an object")
     fmt = record.get("format")
     if type(fmt) is int and fmt > FORMAT:
         raise RecordError(
             "unsupported_format",
-            f"{article_id}: record format {fmt} is newer than this script reads ({FORMAT}); "
+            f"{label}: record format {fmt} is newer than this script reads ({FORMAT}); "
             "update the plugin. The file was left as is",
         )
     if type(fmt) is not int or fmt != FORMAT:
-        raise corrupt(f"unknown format {fmt!r}")
+        raise unreadable(label, f"unknown format {fmt!r}")
+    return record
+
+
+def parse_record(data, article_id):
+    record = parse_versioned(data, article_id, "record.json")
     revision = record.get("revision")
     if record.get("id") != article_id or type(revision) is not int or revision < 1:
-        raise corrupt("id or revision is wrong")
+        raise unreadable(article_id, "id or revision is wrong")
     notes = record.get("notes")
     if not isinstance(notes, list) or not all(isinstance(n, str) for n in notes):
-        raise corrupt("notes is not a list of strings")
+        raise unreadable(article_id, "notes is not a list of strings")
     if not all(isinstance(record.get(f), str) for f in TEXT_FIELDS):
-        raise corrupt("a text field is missing or not a string")
+        raise unreadable(article_id, "a text field is missing or not a string")
     return record
+
+
+def broken_field(item, fields):
+    for field, (check, description) in fields.items():
+        if not check(item[field]):
+            return f"{field} must be {description}"
+    return None
+
+
+def parse_store(kind, data, path):
+    store = parse_versioned(data, path, "the file")
+    lists = STORES[kind]
+    keys = ("format", *HEADER, *lists)
+    if set(store) != set(keys):
+        raise unreadable(path, "the keys must be exactly " + ", ".join(keys))
+    why = broken_field(store, HEADER)
+    if why:
+        raise unreadable(path, why)
+    for name, fields in lists.items():
+        if not isinstance(store[name], list):
+            raise unreadable(path, f"{name} must be a list")
+        for index, item in enumerate(store[name]):
+            if not isinstance(item, dict) or set(item) != set(fields):
+                raise unreadable(path, f"{name}[{index}] must have exactly the keys " + ", ".join(fields))
+            why = broken_field(item, fields)
+            if why:
+                raise unreadable(path, f"{name}[{index}].{why}")
+    return store
 
 
 def load(article_id):
@@ -112,10 +198,14 @@ def write_atomic(path, data, mode):
         raise
 
 
-def save(record):
+def write_record(path, record):
     record["updated"] = now()
     data = (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    write_atomic(os.path.join(article_dir(record["id"]), "record.json"), data, 0o600)
+    write_atomic(path, data, 0o600)
+
+
+def save(record):
+    write_record(os.path.join(article_dir(record["id"]), "record.json"), record)
 
 
 def ensure_private_dir(path):
@@ -126,6 +216,106 @@ def ensure_private_dir(path):
         os.mkdir(path, 0o700)
     except FileExistsError:
         pass
+
+
+def store_path(kind):
+    return os.path.join(home(), kind + ".json")
+
+
+def empty_store(kind):
+    return {"format": FORMAT, "consent": None, **{name: [] for name in STORES[kind]}, "updated": ""}
+
+
+def read_store(kind):
+    path = store_path(kind)
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except FileNotFoundError:
+        return None
+    except OSError as error:
+        raise RecordError("storage", f"cannot read {path}: {error.strerror}; the file was left as is") from None
+    return parse_store(kind, data, path)
+
+
+def inspect_store(kind):
+    try:
+        store = read_store(kind)
+    except RecordError as error:
+        return empty_store(kind), {"records": "unreadable", "consent": None, "message": error.payload["message"]}
+    if store is None:
+        return empty_store(kind), {"records": "none", "consent": None}
+    return store, {"records": "ok", "consent": store["consent"]}
+
+
+def no_consent(kind):
+    return RecordError(
+        "no_consent",
+        f"{kind} records save only with the author's consent; run `consent {kind} on` after they agree, "
+        "or pass --once to save this one item",
+    )
+
+
+@contextlib.contextmanager
+def changing(kind, consent_needed):
+    """Yield the store under an exclusive lock on WRITING_HOME, then save it.
+
+    Nothing is written when the file is unreadable, when consent is needed and is
+    not on, or when the caller raises.
+    """
+    root = home()
+    if consent_needed and not os.path.isdir(root):
+        raise no_consent(kind)
+    ensure_private_dir(root)
+    folder = os.open(root, os.O_RDONLY)
+    try:
+        fcntl.flock(folder, fcntl.LOCK_EX)
+        store = read_store(kind) or empty_store(kind)
+        if consent_needed and store["consent"] != "on":
+            raise no_consent(kind)
+        yield store
+        write_record(store_path(kind), store)
+    finally:
+        os.close(folder)
+
+
+def validated(fields, **item):
+    why = broken_field(item, fields)
+    if why:
+        raise RecordError("invalid_value", "--" + why)
+    return {field: item[field] for field in fields}
+
+
+def put(items, item, key):
+    items[:] = [other for other in items if any(other[field] != item[field] for field in key)] + [item]
+
+
+def manuscript_key(path):
+    if path is None:
+        return "chat"
+    if not path.strip():
+        raise RecordError("invalid_value", "--manuscript cannot be empty")
+    return hashlib.sha256(os.fsencode(os.path.realpath(absolute(path)))).hexdigest()[:12]
+
+
+def first_hint(problem, entries):
+    """The most open level under which two distinct paragraphs of this type were fixed."""
+    fixed = [(e["manuscript"], e["paragraph"], LEVELS.index(e["hint"]))
+             for e in entries if e["type"] == problem and e["result"] == "fixed"]
+    for rank in range(len(LEVELS) - 1, 0, -1):
+        if len({(manuscript, paragraph) for manuscript, paragraph, hint in fixed if hint >= rank}) >= 2:
+            return LEVELS[rank]
+    return LEVELS[0]
+
+
+def repeated(store, article=None):
+    """Kinds observed in two distinct articles that no rule covers yet."""
+    articles = {}
+    for observation in store["observations"]:
+        articles.setdefault(observation["kind"], set()).add(observation["article"])
+    ruled = {rule["kind"] for rule in store["rules"]}
+    return sorted(kind for kind, seen in articles.items()
+                  if len(seen) >= 2 and kind not in ruled and (article is None or article in seen))
 
 
 def check_revision(record, revision):
@@ -319,6 +509,46 @@ def cmd_adopt(args):
     return {"id": record["id"], "revision": record["revision"], "manuscript": path, "appended": appended}
 
 
+def cmd_consent(args):
+    with changing(args.kind, consent_needed=False) as store:
+        store["consent"] = args.value
+    return {"kind": args.kind, "consent": args.value}
+
+
+def cmd_style_show(args):
+    store, status = inspect_store("style")
+    return {**status, "rules": store["rules"], "observations": store["observations"],
+            "repeated": repeated(store, args.article)}
+
+
+def cmd_style_observe(args):
+    load(args.article)
+    observation = validated(STORES["style"]["observations"], article=args.article, kind=args.kind, note=args.note)
+    with changing("style", consent_needed=not args.once) as store:
+        put(store["observations"], observation, ("article", "kind"))
+    return {"saved": True, "repeated": repeated(store, args.article)}
+
+
+def cmd_style_rule(args):
+    rule = validated(STORES["style"]["rules"], text=args.text, scope=args.scope, kind=args.kind)
+    with changing("style", consent_needed=False) as store:
+        put(store["rules"], rule, ("text", "scope"))
+    return {"saved": True, "rules": len(store["rules"])}
+
+
+def cmd_practice_level(args):
+    store, status = inspect_store("practice")
+    return {"type": args.type, "level": first_hint(args.type, store["entries"]), **status}
+
+
+def cmd_practice_add(args):
+    entry = validated(STORES["practice"]["entries"], type=args.type, manuscript=manuscript_key(args.manuscript),
+                      paragraph=args.paragraph, hint=args.hint, result=args.result)
+    with changing("practice", consent_needed=not args.once) as store:
+        put(store["entries"], entry, ("type", "manuscript", "paragraph"))
+    return {"saved": True, "level": first_hint(args.type, store["entries"])}
+
+
 def parser():
     root = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = root.add_subparsers(dest="command", required=True)
@@ -349,6 +579,43 @@ def parser():
     adopt.add_argument("revision", type=int)
     adopt.add_argument("--manuscript", help="path for the first save; created if missing")
     adopt.set_defaults(run=cmd_adopt)
+
+    consent = commands.add_parser("consent", help="record whether style or practice records save automatically")
+    consent.add_argument("kind", choices=tuple(STORES))
+    consent.add_argument("value", choices=SWITCH)
+    consent.set_defaults(run=cmd_consent)
+    once_help = "save this one item without consent; the consent stays as it is"
+
+    style = commands.add_parser("style", help="style observations and confirmed rules")
+    style_commands = style.add_subparsers(dest="action", required=True)
+    style_show = style_commands.add_parser("show", help="print style records and kinds seen in two articles")
+    style_show.add_argument("--article", help="list only repeated kinds this article was observed with")
+    style_show.set_defaults(run=cmd_style_show)
+    observe = style_commands.add_parser("observe", help="save one style observation for an article")
+    observe.add_argument("--article", required=True)
+    observe.add_argument("--kind", required=True)
+    observe.add_argument("--note", required=True)
+    observe.add_argument("--once", action="store_true", help=once_help)
+    observe.set_defaults(run=cmd_style_observe)
+    rule = style_commands.add_parser("rule", help="save a rule the author confirmed")
+    rule.add_argument("--text", required=True)
+    rule.add_argument("--scope", required=True)
+    rule.add_argument("--kind", default="", help="the observed kind this rule settles")
+    rule.set_defaults(run=cmd_style_rule)
+
+    practice = commands.add_parser("practice", help="practice results and the first hint level")
+    practice_commands = practice.add_subparsers(dest="action", required=True)
+    level = practice_commands.add_parser("level", help="print the first hint level for a problem type")
+    level.add_argument("--type", required=True, choices=TYPES)
+    level.set_defaults(run=cmd_practice_level)
+    add = practice_commands.add_parser("add", help="save one practice result")
+    add.add_argument("--type", required=True, choices=TYPES)
+    add.add_argument("--paragraph", required=True, type=int)
+    add.add_argument("--hint", required=True, choices=LEVELS)
+    add.add_argument("--result", required=True, choices=RESULTS)
+    add.add_argument("--manuscript", help="manuscript path; only a hash of it is kept, chat when omitted")
+    add.add_argument("--once", action="store_true", help=once_help)
+    add.set_defaults(run=cmd_practice_add)
     return root
 
 
