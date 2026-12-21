@@ -8,7 +8,9 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
+import time
 
 from run import command
 
@@ -25,10 +27,12 @@ def prepare(work, files, installed=True):
         (work / name).write_text(content, encoding="utf8")
 
 
-def cli(tool, work, installed, auto=False):
+def cli(tool, work, installed, auto=False, subagents=False):
     args = command(tool, "help", work)
     if tool == "codex":
         args[2:2] = ["-c", f'projects.{json.dumps(str(work))}.trust_level="trusted"']
+        if subagents:
+            args[args.index("--no-subagents")] = "--subagents"
     else:
         args.remove("--disable-slash-commands")
         if tool == "agy":
@@ -38,7 +42,7 @@ def cli(tool, work, installed, auto=False):
             args.remove("--safe-mode")
             if auto:
                 args[args.index("acceptEdits")] = "auto"
-            args[args.index("Read,Glob,Grep,Edit,Write")] += ",Bash"
+            args[args.index("Read,Glob,Grep,Edit,Write")] += ",Bash,Agent" if subagents else ",Bash"
             args[1:1] = ["--setting-sources", "", "--allowedTools", "Bash(python3 *)"]
             if installed:
                 args[1:1] = ["--plugin-dir", str(work / ".agents")]
@@ -55,6 +59,7 @@ def snapshot(path):
 def response(tool, transcript):
     answer = ""
     problems = []
+    denials = []
     for line in transcript.read_text(encoding="utf8").splitlines():
         event = json.loads(line)
         if tool == "codex" and event.get("type") == "item.completed":
@@ -63,36 +68,82 @@ def response(tool, transcript):
                 answer = item["text"]
         if tool == "claude" and event.get("type") == "result":
             answer = event.get("result", "")
-            if event.get("is_error") or event.get("permission_denials"):
-                problems.append("error or permission denial")
+            denials = event.get("permission_denials") or []
+            if event.get("is_error"):
+                problems.append("error result")
         if tool == "agy" and event.get("event") == "result":
             result = event["result"]
             answer = result.get("response", "")
-            if result.get("status") != "SUCCESS" or result.get("denied_actions"):
-                problems.append("error or permission denial")
+            denials = result.get("denied_actions") or []
+            if result.get("status") != "SUCCESS":
+                problems.append(f"status {result.get('status')}")
     if not answer.strip():
         problems.append("empty answer")
-    return answer, problems
+    return answer, problems, denials
 
 
-def execute(tool, work, home, folder, prompt, installed=True, auto=False):
+def contains(value, text):
+    if isinstance(value, dict):
+        value = list(value.values())
+    if isinstance(value, list):
+        return any(contains(item, text) for item in value)
+    return isinstance(value, str) and text in value
+
+
+def follow(proc, events, work, author_edit, timeout):
+    """Wait for the CLI, and make the author edit the first time an event contains its text."""
+    deadline = time.monotonic() + timeout
+    buffer = b""
+    edited = False
+    if author_edit:
+        # Antigravity reports a finished read as a line and byte count, without the text.
+        data = (work / author_edit["file"]).read_bytes()
+        marks = author_edit["seen"], f"{len(data.splitlines())} lines, {len(data)} bytes"
+    while True:
+        status = proc.poll()
+        *lines, buffer = (buffer + events.read()).split(b"\n")
+        for line in lines:
+            if author_edit and any(contains(json.loads(line), mark) for mark in marks):
+                path = work / author_edit["file"]
+                old, new = author_edit["replace"]
+                text = path.read_text(encoding="utf8")
+                edited = old in text
+                if edited:
+                    path.write_text(text.replace(old, new, 1), encoding="utf8")
+                author_edit = None
+        if status is not None:
+            return status, edited
+        if time.monotonic() > deadline:
+            proc.kill()
+            proc.wait()
+            return "timeout", edited
+        time.sleep(0.05)
+
+
+def execute(tool, work, home, folder, prompt, installed=True, auto=False, subagents=False,
+            author_edit=None, timeout=240):
     folder.mkdir(mode=0o700, parents=True, exist_ok=False)
-    args = cli(tool, work, installed, auto)
+    args = cli(tool, work, installed, auto, subagents)
     home.mkdir(mode=0o700, exist_ok=True)
     if tool == "agy":
         args[1:1] = ["--add-dir", str(home)]
+        if timeout != 240:
+            args[args.index("180s")] = f"{timeout - 60}s"
     if tool == "codex":
         args += ["--add-dir", str(home)]
     before = snapshot(work)
     records = snapshot(home)
-    with (folder / "events.jsonl").open("wb") as out, (folder / "stderr").open("wb") as err:
+    events = folder / "events.jsonl"
+    with events.open("wb") as out, events.open("rb") as stream, (folder / "stderr").open("wb") as err:
+        proc = subprocess.Popen(
+            args + [prompt], cwd=work, env=dict(os.environ, WRITING_HOME=str(home)),
+            stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+        )
         try:
-            status = subprocess.run(
-                args + [prompt], cwd=work, env=dict(os.environ, WRITING_HOME=str(home)),
-                stdin=subprocess.DEVNULL, stdout=out, stderr=err, timeout=240,
-            ).returncode
-        except subprocess.TimeoutExpired:
-            status = "timeout"
+            status, edited = follow(proc, stream, work, author_edit, timeout)
+        except BaseException:
+            proc.kill()
+            raise
     after = snapshot(work)
     for name in list(before):
         if name.startswith(".agents/") and before[name] == after.get(name):
@@ -100,14 +151,19 @@ def execute(tool, work, home, folder, prompt, installed=True, auto=False):
     record = {
         "cwd": str(work), "args": args, "prompt": prompt, "exit": status,
         "inputs": before, "files": after, "previous": records, "records": snapshot(home),
+        "author_edit": edited,
     }
+    if status == 0:
+        answer, problems, denials = response(tool, events)
+        record["denials"] = denials
     (folder / "record.json").write_text(
         json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
     )
     if status:
         raise RuntimeError(f"{tool} exited with {status}. See {folder}")
-    answer, problems = response(tool, folder / "events.jsonl")
     (folder / "answer.md").write_text(answer, encoding="utf8")
+    if denials:
+        print(f"{tool}: permission denials recorded ({len(denials)}). See {folder}", file=sys.stderr)
     if problems:
         raise RuntimeError(f"{tool}: {', '.join(problems)}. See {folder}")
     return record
@@ -126,7 +182,8 @@ def trial(tool, case_id, arm, folder):
         files = {name: DATA["materials"][key] for name, key in case["files"].items()}
         installed = arm != "control"
         prepare(work, files, installed)
-        return execute(tool, work, home, folder, prompt, installed, auto=case_id == "draft")
+        options = {key: case[key] for key in ("subagents", "author_edit", "timeout") if key in case}
+        return execute(tool, work, home, folder, prompt, installed, auto=case.get("auto", case_id == "draft"), **options)
 
 
 if __name__ == "__main__":
