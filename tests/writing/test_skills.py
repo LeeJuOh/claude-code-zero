@@ -137,6 +137,18 @@ class SaveEdits(unittest.TestCase):
         self.assertEqual(path.read_bytes(), b"# Title\r\n\r\nFirst line\r\nnow ends here.\r\nLast.\r\n")
         self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o640)
 
+    def test_save_keeps_the_same_file(self):
+        path = self.manuscript(b"Old wording here.\nLast.\n")
+
+        def identity():
+            info = path.stat()
+            return info.st_ino, getattr(info, "st_birthtime", None)
+
+        before = identity()
+        self.assertEqual(self.results(path, "Old wording here.", "New wording."), ["saved"])
+        self.assertEqual(path.read_bytes(), b"New wording.\nLast.\n")
+        self.assertEqual(identity(), before)
+
     def test_flagged_pairs_wait_for_approval(self):
         data = json.loads(Path(__file__).with_name("cases.json").read_text())
         for i, pair in enumerate(data["materials"]["pairs"].strip().split("\n\n"), start=1):

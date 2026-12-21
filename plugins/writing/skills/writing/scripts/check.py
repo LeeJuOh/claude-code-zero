@@ -4,7 +4,6 @@ import json
 import os
 import re
 import sys
-import tempfile
 
 
 LITERALS = re.compile(
@@ -57,23 +56,6 @@ def place(text, before, after, held):
     return text[:start] + after + text[end:], "saved"
 
 
-def write_atomic(path, data, mode):
-    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".tmp-")
-    try:
-        with os.fdopen(fd, "wb") as f:
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
-        os.chmod(tmp, mode)
-        os.replace(tmp, path)
-    except BaseException:
-        try:
-            os.unlink(tmp)
-        except FileNotFoundError:
-            pass
-        raise
-
-
 def save(path, pairs, flags, approved):
     target = os.path.realpath(os.path.expanduser(path))
     try:
@@ -91,10 +73,14 @@ def save(path, pairs, flags, approved):
         text, result = place(text, original, revision, bool(flag) and number not in approved)
         results.append(result)
     if "saved" in results:
-        current = os.stat(target)
-        if (current.st_ino, current.st_mtime_ns, current.st_size) != (before.st_ino, before.st_mtime_ns, before.st_size):
-            fail("manuscript_changed", f"{path} changed while saving; run the same command again")
-        write_atomic(target, text.encode("utf-8"), before.st_mode & 0o7777)
+        with open(target, "r+b") as f:
+            current = os.fstat(f.fileno())
+            if (current.st_ino, current.st_mtime_ns, current.st_size) != (before.st_ino, before.st_mtime_ns, before.st_size):
+                fail("manuscript_changed", f"{path} changed while saving; run the same command again")
+            f.write(text.encode("utf-8"))
+            f.truncate()
+            f.flush()
+            os.fsync(f.fileno())
     return results
 
 
