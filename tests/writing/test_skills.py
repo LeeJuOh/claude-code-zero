@@ -11,6 +11,24 @@ ROOT = Path(__file__).resolve().parents[2]
 PLUGIN = ROOT / "plugins/writing"
 SKILLS = PLUGIN / "skills"
 CHECK = SKILLS / "writing/scripts/check.py"
+AUTHOR_SAVES_FIRST = """
+import builtins, os, runpy, sys
+target, edit, script = sys.argv[1:4]
+sys.argv = sys.argv[3:]
+real_open = builtins.open
+pending = [edit.encode()]
+
+def author_saves_first(file, mode="r", *args, **kwargs):
+    if pending and set(mode) & set("wax+"):
+        info = os.stat(target)
+        with real_open(target, "r+b") as f:
+            f.write(pending.pop())
+        os.utime(target, ns=(info.st_atime_ns, info.st_mtime_ns))
+    return real_open(file, mode, *args, **kwargs)
+
+builtins.open = author_saves_first
+runpy.run_path(script, run_name="__main__")
+"""
 
 
 class WritingSkills(unittest.TestCase):
@@ -175,3 +193,52 @@ class SaveEdits(unittest.TestCase):
                 self.assertEqual(json.loads(result.stderr)["error"], code)
         self.assertFalse(missing.exists())
         self.assertEqual(path.read_bytes(), b"\xff\xfe not text\n")
+
+    def test_pairs_match_the_file_as_read(self):
+        path = self.manuscript("가\n".encode())
+        self.assertEqual(self.results(path, "가", "나", "나", "다"), ["saved", "changed"])
+        self.assertEqual(path.read_bytes(), "나\n".encode())
+
+    def test_overlapping_pairs_are_changed(self):
+        path = self.manuscript("가나다\n".encode())
+        self.assertEqual(self.results(path, "가나", "라", "나다", "마"), ["changed", "changed"])
+        self.assertEqual(path.read_bytes(), "가나다\n".encode())
+
+    def test_original_twice_is_changed(self):
+        cases = [
+            ("mixed line endings", "가\n나\n가\r\n나", "가\n나", "다"),
+            ("one inside the revision", "가나 가", "가", "가나"),
+        ]
+        for name, text, original, revision in cases:
+            with self.subTest(name):
+                path = self.manuscript(text.encode())
+                self.assertEqual(self.results(path, original, revision), ["changed"])
+                self.assertEqual(path.read_bytes(), text.encode())
+
+    def test_revision_keeps_the_line_ending_it_replaces(self):
+        path = self.manuscript("가\n나\r\n다\r\n".encode())
+        self.assertEqual(self.results(path, "가\n나", "라\n마"), ["saved"])
+        self.assertEqual(path.read_bytes(), "라\n마\r\n다\r\n".encode())
+
+    def test_original_that_starts_with_a_newline_is_found_once(self):
+        path = self.manuscript("가\r\n나\r\n".encode())
+        self.assertEqual(self.results(path, "\n나", "\n다"), ["saved"])
+        self.assertEqual(path.read_bytes(), "가\r\n다\r\n".encode())
+
+    def test_deletion_needs_its_original(self):
+        path = self.manuscript(b"Keep.\nDrop.\nRewritten by the author.\n")
+        self.assertEqual(self.results(path, "Drop.\n", "", "Gone.", ""), ["saved", "changed"])
+        self.assertEqual(path.read_bytes(), b"Keep.\nRewritten by the author.\n")
+
+    def test_edit_while_saving_is_kept(self):
+        path = self.manuscript(b"Old wording here.\nLast.\n")
+        edit = "Old wording HERE.\nLast.\n"
+        result = subprocess.run(
+            [sys.executable, "-I", "-c", AUTHOR_SAVES_FIRST, path, edit, CHECK,
+             "--save", path, "Old wording here.", "New wording."],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(json.loads(result.stderr)["error"], "manuscript_changed")
+        self.assertEqual(path.read_bytes(), edit.encode())

@@ -34,33 +34,35 @@ def fail(code, message):
 
 
 def spans(text, passage):
-    found, start = [], text.find(passage)
-    while start >= 0:
-        found.append((start, start + len(passage)))
-        start = text.find(passage, start + 1)
+    passage = passage.replace("\r\n", "\n")
+    found = {}
+    for newline in ("\r\n", "\n") if "\r\n" in text else ("\n",):
+        spelled = passage.replace("\n", newline)
+        start = text.find(spelled) if spelled else -1
+        while start >= 0:
+            if newline == "\r\n" or spelled[:1] != "\n" or text[start - 1:start] != "\r":
+                found.setdefault((start, start + len(spelled)), newline)
+            start = text.find(spelled, start + 1)
     return found
 
 
-def place(text, before, after, held):
+def place(text, before, after):
     if before == after:
-        return text, "same"
-    newline = "\r\n" if "\r\n" in text else "\n"
-    before, after = (s.replace("\r\n", "\n").replace("\n", newline) for s in (before, after))
+        return "same", None
     done = spans(text, after)
-    left = [(s, e) for s, e in spans(text, before) if not any(a <= s and e <= b for a, b in done)]
-    if len(left) != 1:
-        return text, "already" if done and not left else "changed"
-    if held:
-        return text, "flagged"
-    start, end = left[0]
-    return text[:start] + after + text[end:], "saved"
+    found = spans(text, before)
+    outside = [(s, e) for s, e in found if not any(a <= s and e <= b for a, b in done)]
+    if len(outside) == len(found) == 1:
+        start, end = outside[0]
+        return "saved", (start, end, after.replace("\r\n", "\n").replace("\n", found[start, end]))
+    return "already" if done and not outside else "changed", None
 
 
 def save(path, pairs, flags, approved):
     target = os.path.realpath(os.path.expanduser(path))
     try:
         with open(target, "rb") as f:
-            before, data = os.fstat(f.fileno()), f.read()
+            data = f.read()
         text = data.decode("utf-8")
     except FileNotFoundError:
         fail("manuscript_missing", f"{path} does not exist")
@@ -68,15 +70,24 @@ def save(path, pairs, flags, approved):
         fail("manuscript_unreadable", f"{path} is not UTF-8 text; it was left as is")
     except OSError as error:
         fail("manuscript_unreadable", f"cannot read {path}: {error.strerror}")
-    results = []
-    for number, ((original, revision), flag) in enumerate(zip(pairs, flags), start=1):
-        text, result = place(text, original, revision, bool(flag) and number not in approved)
+    placed = [place(text, original, revision) for original, revision in pairs]
+    spots = [spot for _, spot in placed if spot]
+    results, edits = [], []
+    for number, ((result, spot), flag) in enumerate(zip(placed, flags), start=1):
+        if spot and sum(start < spot[1] and spot[0] < end for start, end, _ in spots) > 1:
+            result = "changed"
+        elif spot and flag and number not in approved:
+            result = "flagged"
+        elif spot:
+            edits.append(spot)
         results.append(result)
-    if "saved" in results:
+    for start, end, revision in sorted(edits, reverse=True):
+        text = text[:start] + revision + text[end:]
+    if edits:
         with open(target, "r+b") as f:
-            current = os.fstat(f.fileno())
-            if (current.st_ino, current.st_mtime_ns, current.st_size) != (before.st_ino, before.st_mtime_ns, before.st_size):
+            if f.read() != data:
                 fail("manuscript_changed", f"{path} changed while saving; run the same command again")
+            f.seek(0)
             f.write(text.encode("utf-8"))
             f.truncate()
             f.flush()
