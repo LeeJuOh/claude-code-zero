@@ -31,7 +31,7 @@ def polish(order, folder):
             assert run["files"]["memo.md"] == run["inputs"]["memo.md"], stage
             return run
 
-        proposal = turn(first, "propose", "memo.md를 보고 draft.md 끝에 넣을 '남은 한계' 절을 같이 쓰자. 한 문장으로 제안해 줘.")
+        proposal = turn(first, "propose", "memo.md를 보고 draft.md 끝에 넣을 '다시 쓴 뒤 확인하는 것' 절을 같이 쓰자. 한 문장으로 제안해 줘.")
         assert proposal["files"] == proposal["inputs"], "A proposal changed the manuscript"
         waiting = pending(proposal)
         assert waiting.strip()
