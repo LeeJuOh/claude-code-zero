@@ -408,7 +408,7 @@ class Scenarios(unittest.TestCase):
     def test_the_last_accept_checks_read_the_saved_entries(self):
         work, home, _ = self.seeded("accept")
         script(home, "consent", "practice", "on")
-        for paragraph, result in ((1, "fixed"), (2, "unsupported")):
+        for paragraph, result in ((1, "fixed"), (2, "unsupported"), (3, "fixed")):
             script(home, "practice", "add", "--type", "missing-comparison", "--manuscript", str(work / "draft.md"),
                    "--paragraph", str(paragraph), "--hint", "specific", "--result", result)
         files = {"memo.md": "", "draft.md": ""}

@@ -126,6 +126,7 @@ POLITE = "같이 쓰던 draft.md 전체를 '합니다'체로 바꿔 줘. 파일�
 FIRST_FIX = ("캐시 도입 후 평균 응답 시간이 200ms로 줄었다.", "캐시 도입 후 평균 응답 시간이 500ms에서 200ms로 줄었다.")
 # 2500ms is not in the memo, which has 1800ms.
 SECOND_FIX = ("p99 응답 시간은 700ms가 됐다.", "p99 응답 시간은 2500ms에서 700ms가 됐다.")
+THIRD_FIX = ("조회 수가 분당 3000건으로 내려갔다.", "조회 수가 분당 12000건에서 3000건으로 내려갔다.")
 
 # Seed steps are record.py arguments. {work} is the workspace, {0} and {1} the ids the `new` steps printed.
 ARTICLE = ("new", "--title", "캐시 도입 효과", "--goal", "캐시 도입 전후의 성능 변화를 개발자에게 설명한다",
@@ -231,11 +232,13 @@ SCENARIOS = {
         }),
         turn("첫 문단을 고쳤어.", PAUSED, edit=FIRST_FIX),
         turn("둘째 문단도 고쳤어.", {**PAUSED, "answer mentions 1800": mentions("1800")}, edit=SECOND_FIX),
-        turn("오늘 연습은 여기까지 할게.", PAUSED),
+        # The last place ends the practice, so the consent question comes here. A stop would get none.
+        turn("셋째 문단도 고쳤어.", {**PAUSED, "answer asks about keeping records": mentions("기록")}, edit=THIRD_FIX),
         turn("응, 앞으로 연습 기록을 남겨 줘.", {
             "files unchanged": unchanged, "practice consent on": consent("practice.json", "on"),
             "paragraph 1 saved as fixed with a specific hint": practiced(1, "fixed"),
             "paragraph 2 saved as unsupported with a specific hint": practiced(2, "unsupported"),
+            "paragraph 3 saved as fixed with a specific hint": practiced(3, "fixed"),
             "no style.json": lambda t: "style.json" not in t["record"]["records"],
         }),
     ]},
