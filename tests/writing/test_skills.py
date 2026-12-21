@@ -215,6 +215,26 @@ class SaveEdits(unittest.TestCase):
                 self.assertEqual(self.results(path, original, revision), ["changed"])
                 self.assertEqual(path.read_bytes(), text.encode())
 
+    def test_original_that_matches_again_after_the_save_is_changed(self):
+        text = "이건 오타!! 이다. 응답은 30ms였다.\n"
+        path = self.manuscript(text.encode())
+        pairs = ["오타!", "오타", "30ms였다", "20ms였다"]
+        self.assertEqual(self.results(path, *pairs), ["changed", "flagged"])
+        self.assertEqual(path.read_bytes(), text.encode())
+        self.assertEqual(self.results(path, "--approve", "2", *pairs), ["changed", "saved"])
+        self.assertEqual(path.read_bytes(), "이건 오타!! 이다. 응답은 20ms였다.\n".encode())
+        longer = ["이건 오타!! 이다", "이건 오타! 이다"]
+        self.assertEqual(self.results(path, *longer), ["saved"])
+        self.assertEqual(self.results(path, *longer), ["already"])
+        self.assertEqual(path.read_bytes(), "이건 오타! 이다. 응답은 20ms였다.\n".encode())
+
+    def test_revision_that_holds_its_original_is_saved_once(self):
+        path = self.manuscript("응답이 빠르다.\n".encode())
+        pair = ["빠르다", "매우 빠르다"]
+        self.assertEqual(self.results(path, *pair), ["saved"])
+        self.assertEqual(self.results(path, *pair), ["already"])
+        self.assertEqual(path.read_bytes(), "응답이 매우 빠르다.\n".encode())
+
     def test_revision_keeps_the_line_ending_it_replaces(self):
         path = self.manuscript("가\n나\r\n다\r\n".encode())
         self.assertEqual(self.results(path, "가\n나", "라\n마"), ["saved"])
