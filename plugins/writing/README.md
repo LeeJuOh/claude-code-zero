@@ -33,7 +33,9 @@ Advice gives you one next step, a reason and a request to copy. It leaves your f
 
 Ask for material, a direction, an outline or a draft. A complete draft appears in chat unless you request a file. To co-write, name the section. Review and refine the proposal in chat, then say which version to insert. If you have no destination yet, the skill asks where to save it at that point.
 
-A review explains problems and suggests a direction. Ask for wording if you want a replacement. Polishing a named file saves sentence edits inside the requested passage and leaves accurate, natural text alone.
+A review explains problems and suggests a direction. Ask for wording if you want a replacement. Polishing a named file saves sentence edits inside the requested passage and leaves accurate, natural text alone. If you change a sentence while the skill works on it, your version stays. Asking for the same polish again leaves the file as it is.
+
+Say the article is finished, or ask for a review of the whole article, and a fresh reader that has not seen your conversation reads the manuscript. You see its one-sentence reading first, then the findings checked against your sources. Ask for fixes in the same request and a second fresh reader reads the revised text once. If your tool cannot start a reader, the skill checks the text itself and tells you so.
 
 ## Configuration
 
@@ -43,4 +45,4 @@ Records can include paths, notes, confirmed decisions, outlines, pending drafts 
 
 ## Limits
 
-Keep private records out of published directories. If two articles match, identify the one you want. Confirm the new location after moving a manuscript. Literal checks flag changes to numbers, units and identifiers. You still need to check that each value refers to the right event.
+Keep private records out of published directories. If two articles match, identify the one you want. Confirm the new location after moving a manuscript. Literal checks flag changes to numbers, units, identifiers and conditions. A flagged polish edit reaches your file only after you approve it. You still need to check that each value refers to the right event.

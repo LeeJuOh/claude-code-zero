@@ -1,6 +1,6 @@
 {
   "name": "writing",
-  "description": "writing-help recommends one next task without editing files. writing collects material, selects a direction, outlines, drafts, co-writes, reviews or polishes technical text within the requested scope. It waits for author decisions, keeps proposals separate until adoption and resumes private article records across Claude Code, Codex and Antigravity.",
+  "description": "writing-help recommends one next task without editing files. writing collects material, selects a direction, outlines, drafts, co-writes, reviews or polishes technical text within the requested scope. It keeps sentences you changed during a polish and has a fresh reader read a finished article. It waits for author decisions, keeps proposals separate until adoption and resumes private article records across Claude Code, Codex and Antigravity.",
   "author": {
     "name": "LeeJuOh"
   },
