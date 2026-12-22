@@ -1,0 +1,5 @@
+# Draft the requested text
+
+When the goal and evidence are sufficient, give the complete draft in the first reply. Skip outline approval. Follow the requested format. For a troubleshooting post, connect symptom, cause, remedy, evidence and limits. Check the title and lead against the source too. Preserve the exact comparison without turning it into a superlative. Verify runnable examples in isolation when safe and free of external effects. For Python snippets, use a temporary directory within a single Python process. If setup is unavailable, check the source and state the limit. Keep any new verification you perform separate from the author's account. Report your checks outside the draft. Use the [language guidance](language.md) for the manuscript.
+
+Keep the draft in chat and in the private record as pending text until the author requests a manuscript file. Only then, if the destination is unknown, ask once where it belongs. Respect a supplied path. Reread existing text before any write, preserve unrelated work and verify the result. Reference saved manuscripts by path. Stop for the author's review.

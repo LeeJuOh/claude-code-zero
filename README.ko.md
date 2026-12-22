@@ -17,6 +17,12 @@ https://github.com/user-attachments/assets/abb70886-6f82-474c-a956-3c89b77c4ae5
 
 스킬 · `open-pr` · `explain-pr` (Claude Code, Codex, Antigravity 지원)
 
+### [writing](plugins/writing/README.md)
+
+에이전트에게 글을 맡기면 부탁하지 않은 부분까지 고쳐 쓰기 쉽습니다. `writing`은 개요, 초안, 검토, 퇴고 중 요청한 일만 하고, 저자만 아는 이유가 필요하면 먼저 묻습니다. `writing-help`는 파일을 건드리지 않고 다음에 할 일 하나를 추천합니다.
+
+스킬 · `writing` · `writing-help` (Claude Code, Codex, Antigravity 지원)
+
 ### [codex-advisor](plugins/codex-advisor/README.md)
 
 코드를 직접 쓴 에이전트는 자기 의도에 맞춰 패치를 읽습니다. `/codex-review`를 실행하면 Codex가 다른 관점에서 코드를 리뷰합니다. 이어서 앞선 대화를 모르는 검증 에이전트가 Codex의 지적을 실제 코드와 대조해 근거가 있는지 가려냅니다.
