@@ -6,10 +6,11 @@ A fix can show what changed without explaining why you chose it. Writing asks fo
 
 ## Quick start
 
-Use Python 3.9 or later on macOS or Linux. Load the local plugin from the repository root in Claude Code.
+Use Python 3.9 or later on macOS or Linux. Install the plugin in Claude Code.
 
-```sh
-claude --plugin-dir ./plugins/writing
+```text
+/plugin marketplace add LeeJuOh/claude-code-zero
+/plugin install writing@claude-code-zero
 ```
 
 Start with your notes. Send the suggested request when you want to proceed.
@@ -57,6 +58,6 @@ Style notes and practice results each need their own consent. The skill asks onc
 
 ## Limits
 
-Keep private records out of published directories. If two articles match, identify the one you want. Confirm the new location after moving a manuscript. Literal checks flag changes to numbers, units, identifiers and conditions. A flagged polish edit reaches your file only after you approve it. You still need to check that each value refers to the right event.
+Keep private records out of published directories. If two articles match, identify the one you want. Confirm the new location after moving a manuscript. A script compares each polish edit with your original. It flags changes to numbers, units, inline code, names with underscores and some words such as `only`, `not` and `must`. A flagged edit reaches your file only after you approve it. The script misses other changes of meaning, such as a dropped `if` clause or `doesn't` turned into `does`. Compare the edited text with your original, and check that each value refers to the right event.
 
 If `style.json` or `practice.json` is damaged or comes from a newer plugin version, the skill tells you once and leaves the file as it is. It saves nothing to that file. Writing continues without style rules, and practice starts with the most specific hint.

@@ -17,6 +17,12 @@ When agents write more code, PRs grow and human review becomes the bottleneck. `
 
 Skills · `open-pr` · `explain-pr` (Claude Code, Codex, and Antigravity)
 
+### [writing](plugins/writing/README.md)
+
+Ask an agent to help with a post and it often rewrites more than you asked for. `writing` does only the step you name, such as an outline, a draft, a review or a polish, and it asks you when only you know the reason behind a choice. `writing-help` suggests one next step without touching your files.
+
+Skills · `writing` · `writing-help` (Claude Code, Codex, and Antigravity)
+
 ### [codex-advisor](plugins/codex-advisor/README.md)
 
 An agent reviewing its own patch already knows what it meant to write. Run `/codex-review` to get a second opinion from Codex. A fresh verifier without the author's conversation then checks each finding against the code to separate real issues from bad citations.
