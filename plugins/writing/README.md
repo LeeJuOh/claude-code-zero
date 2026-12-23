@@ -34,6 +34,8 @@ Advice gives you one next step, a reason and a request to copy. It leaves your f
 
 Ask for material, a direction, an outline or a draft. A complete draft appears in chat unless you request a file. To co-write, name the section. Review and refine the proposal in chat, then say which version to insert. If you have no destination yet, the skill asks where to save it at that point.
 
+For documentation of a tool, such as a usage guide, the skill picks what the reader wants from the document. It leaves out notes that serve another purpose and tells you what it left out.
+
 A review explains problems and suggests a direction. Ask for wording if you want a replacement. Polishing a named file saves sentence edits inside the requested passage and leaves accurate, natural text alone. If you change a sentence while the skill works on it, your version stays. Asking for the same polish again leaves the file as it is.
 
 Say the article is finished, or ask for a review of the whole article, and a fresh reader that has not seen your conversation reads the manuscript. You see its one-sentence reading first, then the findings checked against your sources. Ask for fixes in the same request and a second fresh reader reads the revised text once. If your tool cannot start a reader, the skill checks the text itself and tells you so.
