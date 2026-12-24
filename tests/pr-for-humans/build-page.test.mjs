@@ -679,7 +679,7 @@ test("place 10: after the missing commit becomes available the same input passes
 	assert.ok(!fs.existsSync(run.output));
 });
 
-test("place 10: a page without decisions keeps its message and omits the excluded paths", () => {
+test("place 10: a page without decisions keeps its message and folds the excluded paths", () => {
 	const base = commitFiles({ "utils.ts": "const x = 0;\n" });
 	const head = commitFiles({ "utils.ts": "const count = 0;\n" });
 	const message = "I read every changed file and found no decisions to explain.";
@@ -687,7 +687,28 @@ test("place 10: a page without decisions keeps its message and omits the exclude
 		.replace(/<nav[\s\S]*?<\/nav>/, "");
 	const written = fs.readFileSync(passes(body).output, "utf8");
 	assert.ok(written.includes(message));
-	assert.doesNotMatch(written, /utils\.ts|<template|<nav|<details/);
+	assert.doesNotMatch(written, /<template|<nav|<details class="decision"/);
+	assert.match(written, /<details class="notice">\s*<summary>Files read and excluded \(1\)<\/summary>\s*<ul><li><code>utils\.ts<\/code><\/li><\/ul>\s*<\/details>/);
+	assert.ok(written.indexOf("<details") < written.indexOf("<h1>"));
+});
+
+test("place 10: excluded paths and the translated label are plain text, even before the notices", () => {
+	const base = git("rev-parse", "HEAD");
+	const head = commitFiles({ "src/<b>& file.ts": "a\n", "demo.ts": "b\n", "raw.bin": "c\n" });
+	const rows = statuses(excluded("src/&lt;b&gt;&amp; file.ts"), excluded("demo.ts"))
+		.replace('class="file-status"', 'class="file-status" data-excluded-label="읽고 제외한 파일 &lt;i&gt;"');
+	const notice = unread("raw.bin");
+	const written = fs.readFileSync(passes(rows + page({ commit: commitNotice(head, base) + notice })).output, "utf8");
+	assert.match(written, /<summary>읽고 제외한 파일 &lt;i&gt; \(2\)<\/summary>/);
+	assert.match(written, /<ul><li><code>src\/&lt;b&gt;&amp; file\.ts<\/code><\/li><li><code>demo\.ts<\/code><\/li><\/ul>/);
+	assert.equal(written.split("raw.bin").length, 2);
+	assert.ok(written.indexOf(notice) < written.indexOf("<details"));
+	assert.ok(written.indexOf("<details") < written.indexOf("<h1>"));
+});
+
+test("place 10: without exclusions the page has no file disclosure", () => {
+	const written = fs.readFileSync(passes(exportPage([covered("export.ts")], unread("migration.sql"))).output, "utf8");
+	assert.doesNotMatch(written, /<details class="notice"|Files read and excluded/);
 });
 
 
@@ -708,13 +729,14 @@ const sampleHead = commitFiles({
 });
 const sample = skeleton.replace(/data-head="\w+"/, `data-head="${sampleHead}"`).replace(/data-base="\w+"/, `data-base="${sampleBase}"`);
 
-test("the skeleton passes all checks and only the unread notice remains on the page", () => {
+test("the skeleton keeps the unread warning above the folded list and drops internal records", () => {
 	const run = passes(sample);
 	assert.equal(run.problems.length, 0, run.stdout);
 	assert.doesNotMatch(run.stdout, /not compared/);
 	const written = fs.readFileSync(run.output, "utf8");
 	assert.match(written, /<p class="notice unread">Files not read: <code>package-lock.json<\/code>/);
-	assert.doesNotMatch(written, /file-status|data-cards|utils\.ts|class="excluded"/);
+	assert.match(written, /package-lock\.json<\/code>\.<\/p>\s*<details class="notice">\s*<summary>Files read and excluded \(1\)<\/summary>\s*<ul><li><code>src\/orders\/utils\.ts<\/code><\/li><\/ul>/);
+	assert.doesNotMatch(written, /file-status|data-cards|class="excluded"/);
 });
 
 test("every class the skeleton renders has a rule in page.css", () => {

@@ -84,8 +84,18 @@ h3 {
   overflow-wrap: anywhere;
 }
 
-.unread code {
+.unread code,
+details.notice code {
   white-space: pre-wrap;
+}
+
+details.notice > summary {
+  cursor: pointer;
+}
+
+details.notice > ul {
+  margin: 8px 0 0;
+  padding-inline-start: 1.25rem;
 }
 
 .commit {

@@ -51,15 +51,15 @@ If the template is optional or the requirement is unclear, `open-pr` uses the de
 
 | Section | Content |
 | --- | --- |
-| Why | The recorded reason in one to three sentences, with each original document linked once. With no known reason, only the links remain. With neither, the section disappears. |
+| Why | The recorded reason, usually in one to three sentences, with each original document linked once. With no known reason, only the links remain. With neither, the section disappears. |
 | What changed | The changed contracts, data structures, settings, or flows, as a focused `diff`, a full code example tagged with its language, or a flow diagram. |
 | Scope | What the change covers and what it leaves out. Always present. |
 | Tradeoffs | Rejected alternatives a reviewer would ask about. |
 | Blast Radius | What the change touches, the fact that makes it safe or risky, and how far that was checked. |
 | Rollback | How to undo the change. Always present. |
-| Verification | One to three real runs and their output. |
+| Verification | Results from actual runs, usually in one to three items. |
 
-Before writing, `open-pr` reads commit messages and the related tickets, issues, specs, and design documents it can access. It describes what changed even when it cannot establish why.
+Before writing, `open-pr` reads commit messages and the related tickets, issues, specs, and design documents it can access. It also uses reasons you give directly in the current conversation. It describes what changed even when it cannot establish why.
 
 When you update a PR, `open-pr` reads the current body first. It keeps each reason recorded there unless the change is gone or a later record retracts that reason.
 
@@ -75,6 +75,12 @@ If `open-pr` notices an important gap between the requirements and the code, it 
 
 ### Checks and overflow
 
+After drafting a new PR or an update, `open-pr` asks a fresh subagent to describe the change from the full diff and surrounding code. The subagent starts without the writing conversation and is told to skip the PR, draft, and commit messages. It points to the code and flags anything it could not verify.
+
+`open-pr` checks differences against the code and fixes mistakes and important omissions. If it cannot run an independent check, it checks the draft itself, continues posting, and tells you in its reply.
+
+The target of 40 lines and the suggested section lengths leave room for important facts, including failed checks. After the independent check, `open-pr` trims repetition and checks the final body.
+
 For a required template, `open-pr` checks the body against the template and runs the repository's PR body checker when it can.
 
 For the default format, a bundled script blocks posting if it finds any of these problems.
@@ -83,9 +89,9 @@ For the default format, a bundled script blocks posting if it finds any of these
 - A section heading that is not in the table above, or the same heading twice
 - An HTML comment
 
-In both formats, `open-pr` follows the shared writing rules without checking punctuation automatically.
+In both formats, `open-pr` follows the shared writing rules without checking punctuation automatically. Before posting, it checks the title, body, quotes, and attachments for secrets and private information.
 
-The body stays near 40 lines. When content overflows, `open-pr` asks whether to put the extra detail in a folded PR comment or in a document you link. On a second run for the same PR, `open-pr` rewrites that comment, or deletes it if nothing overflows. It finds the comment by its fixed first line, `More details (open-pr)`, and leaves every other comment alone.
+For extra detail such as full logs, `open-pr` asks whether to use a folded PR comment or a document you link. On a second run for the same PR, `open-pr` rewrites that comment, or deletes it if nothing overflows. It finds the comment by its fixed first line, `More details (open-pr)`, and leaves every other comment alone.
 
 ### What `open-pr` does not do
 
@@ -101,6 +107,7 @@ Keep these limits in mind when you run `open-pr`:
 | Part | Content |
 | --- | --- |
 | Notices | The head commit the page was built from. Extra lines note a missing PR, unreadable PR body and comments, or unread changed files. |
+| Files read and excluded | When the agent leaves files out of the explanation, a folded list below the notices shows how many. Expand it to see the paths. |
 | Before and Now | One line each on what ran before the change and what runs now. |
 | Decision list | Every decision, High first, linked to its card. |
 | Areas | The body, split in the order the work flows. Each area holds the cards for its decisions. |
@@ -114,15 +121,19 @@ A decision is a choice a reviewer could answer with "do it differently". `explai
 | Grade | High, Medium, or Low, with one sentence on why. High means a code revert alone does not undo the change, or the change touches a sensitive place such as permissions or payments. A grade sets reading order. It is not a verdict. |
 | Source | Where the decision appears, such as a specific issue or commit, or a note that only the code shows it. |
 | Behavior | What happened before and what happens now. |
-| Reason | Whole sentences from a record that directly explains the decision. Each quote has its own source. If the records disagree, the card shows each account. |
+| Reason | Whole sentences that state the problem, goal, or constraint behind the decision. Each quote has its own source. If the records disagree, the card shows each account. |
 | Question | Shown only when no reason is on record. One question for the author that points at the code. |
 | Code | The lines that show the decision, with file names and line numbers. Low decisions start folded. |
+
+`explain-pr` uses the project instructions your agent has loaded. When the PR changes an instruction file, it also checks the versions at the merge base and the PR head. A decision touching a path marked sensitive in either version gets a High grade.
 
 `explain-pr` checks the PR body against the available records. These include commits, code comments, linked issues and tickets, and relevant specs and design decisions even when the PR leaves them unchanged. It reads general PR comments and code review comments, including extra material moved out of the PR body. It never quotes a bot's analysis as the reason for a decision.
 
 When tests change, `explain-pr` shows what they checked before and what they check now. It distinguishes a new expected result from a weaker check or a removed check. It reads related tests and existing run reports without running the tests.
 
 The card distinguishes documented principles from patterns in earlier code. When they conflict, it shows both alongside the change. A recorded emergency can explain the context without explaining each choice.
+
+Restating the change leaves the reason open. For example, a commit that says to keep files for one week tells you what changed. A requirement to recover files until the next weekly backup explains why.
 
 When a decision has no reason on record, the reply names it. If the author writes the reason in the PR, the next run quotes that reason and drops the question.
 
@@ -145,7 +156,7 @@ Before `explain-pr` writes the page, a bundled script checks ten rules.
 
 The script checks that each quote has a source. The agent checks the wording against the original and judges whether it explains the decision.
 
-The script checks that the linked cards exist. The agent judges whether they explain the change. The page shows unread files at the top and omits the internal file list.
+The script checks that the linked cards exist. The agent judges whether they explain the change. Unread files stay visible above the folded list.
 
 If the agent reads every changed file and finds no decisions, the page says so. If the file list is unavailable or every file is unreadable, the agent retries. If that fails, it reports the problem in chat and writes no page.
 

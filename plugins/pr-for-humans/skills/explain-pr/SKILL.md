@@ -35,7 +35,8 @@ Ask two questions in order.
 
 1. Does reverting the code alone restore the old state, and is the place not sensitive? If either is no, the grade is High.
    - A revert does not restore database schemas and migrations, deleted data, public APIs and file formats, or outward actions such as payments and sent mail.
-   - Sensitive places are authentication, permissions, payments, personal data, secrets, infrastructure and CI settings, and any path the project's instruction files (`CLAUDE.md`, `AGENTS.md`) call sensitive.
+   - Sensitive places are authentication, permissions, payments, personal data, secrets, infrastructure and CI settings, and any path the project's instructions call sensitive.
+   - Use the project instructions already loaded. For each instruction file the change touches, also read its contents at the merge base and head wherever it exists, without switching branches. A path marked sensitive on either side makes the decision High, even if the change removes the designation.
 2. Does behavior change outside the feature this change builds? Yes is Medium, such as shared code, a new dependency, error behavior, or a pattern others will copy. No is Low.
 
 When unsure, pick the higher grade. Every database migration is High. The grade reason is one sentence. For a path the project names, write "a path the project marks as sensitive". A grade sets reading order, not a verdict.
@@ -45,7 +46,7 @@ When unsure, pick the higher grade. Every database migration is High. The grade 
 - Check the PR body against the original records you can read. Include code comments in the diff and any extra material in a `More details (open-pr)` comment.
 - The source line says where you found the decision. Use `author` when a record states it, and name that record, such as "Found in issue #123". Use `code` when only the code shows the decision, and never call such a decision careless.
 - On the page and in your reply, attribute reports to the record. A comment can report a check without establishing who ran it, when it ran, or which revision it covered.
-- Quote a reason only from a record that explains this decision. Do not infer one. A reason block holds whole sentences copied from one record, and none of yours.
+- Quote a reason only when a record states the problem, goal, or constraint that led to this decision. A restatement of the change, even as a goal or in different units, counts only as a source for what changed. Do not infer a reason. A reason block holds whole sentences copied from one record, and none of yours.
 - Follow each reason block with its own `reason-source` line that links the record or names it in class `ref`. Two quotes never share one line, and the card's source line does not count. A translation or a comment goes after that line.
 - When records give different reasons for one decision, quote each with its source. Do not judge which is right.
 - Read comments by bots and AI reviewers as leads, but never quote them as a reason. Judge who wrote each comment yourself.
@@ -57,7 +58,7 @@ When unsure, pick the higher grade. Every database migration is High. The grade 
 
 ## Page
 
-- Notices. The head commit, then each skeleton notice that is true.
+- Notices. The head commit, then each skeleton notice that is true. The script folds the files you read and excluded below the notices. Supply the label in the page's language and record each path only once.
 - Before and Now. One line each for the whole change. "Before" is what runs today.
 - Decision list. High first, one line each. With no decisions, omit the list and cards. Only if you read every changed file, add "I read every changed file and found no decisions to explain." in the page's language.
 - Areas. Order them as the work flows and name each for what it does, not for a file. Each is one sentence on what it does, then its cards, not sorted by grade.
