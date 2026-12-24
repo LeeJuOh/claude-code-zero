@@ -17,8 +17,9 @@
   </dl>
 </header>
 
-<template class="file-status">
-  <!-- One row per changed file you read. Use its exact Git path and all matching card IDs. The script removes this template. -->
+<template class="file-status" data-excluded-label="Files read and excluded">
+  <!-- Translate the label into the page's language. The script adds the count and folds excluded paths below the notices, then removes this template. -->
+  <!-- One row per changed file you read. Use its exact Git path and all matching card IDs. -->
   <code data-cards="order-cap">src/orders/query.ts</code>
   <code data-cards="csv-only export-history-table">src/orders/export.ts</code>
   <code data-cards="export-history-table">migrations/0042_export_history.sql</code>

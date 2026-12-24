@@ -11,15 +11,20 @@ Write for a reviewer who has the diff. Within the chosen format, favor readabili
 ## Steps
 
 1. **Check the branch.** With uncommitted changes, stop and ask the user to commit. Push with an upstream even when posting is unavailable. Force-push only after a history rewrite, with `--force-with-lease`.
-2. **Read the records.** If this branch has an open PR, read its body first. Read the commit messages and any related tickets, issues, specs, and design documents you can access.
+2. **Read the records.** If this branch has an open PR, read its body first. Read the commit messages and any related tickets, issues, specs, and design documents you can access. A reason the user gave directly in this conversation also counts as a record.
 3. **Collect the evidence you have seen.** Use existing results and captures. Do not run tests or record new evidence. Never invent a result.
 4. **Choose the format.** Read the repo's instructions, PR templates, and relevant workflows. Use the repo's template if the instructions require it for this PR or if skipping it would fail a check or automatically close this PR. Otherwise use the default format below.
-5. **Write the title and body** with the rules below. Save the body to a temporary file outside the repo.
-6. **Check the body.** Fix any errors and check again.
+5. **Draft the title and body.** Include everything the reviewer needs before trimming for length. Save the body to a temporary file outside the repo.
+6. **Get an independent account of the change.** After saving the draft, start a fresh subagent without the parent conversation on every new PR and update. Explicitly turn off history inheritance if the tool offers it.
+   - Give it the merge base with the PR's target branch and the head commit. Send only those commit IDs and this task:
+     > Read the full diff between these commits, including changed tests and documents, and the surrounding code needed to understand it. Do not look up the PR, drafts, conversations, commit messages, issues, or separate design records. Describe what changed and where the code shows it. Mention any part you could not verify. Do not edit files or run tests.
+   - Wait for the result. Check disagreements and changes missing from either account against the code. Correct errors and important omissions in the draft. Keep recorded reasons even when the code alone cannot explain them.
+   - If you cannot run an independent subagent, check the draft against the code yourself, continue posting, and tell the user in your reply that the independent check was unavailable.
+7. **Trim and check the final body.** Follow the length guidance below. Fix any errors and check again.
    - Required template. Compare the body with the template and run the repo's PR body checker if you can.
    - Default format. From this skill's folder, run `node scripts/check-body.mjs <body-file>` to check the structure. A line-count warning does not block.
-7. **Post.** Find the forge from the remote URL. If its CLI is installed and signed in, create the PR, not a draft. If the branch has an open PR, replace its title and whole body. With no usable CLI, print the title and body. Do not ask for a preview.
-8. **Reply.** Give the PR link. Name each kind of needed evidence you did not find, and each important gap between the records and the change. When the user sends evidence or a change, edit the body and check it again.
+8. **Post.** Before posting, check the title, body, quotes, and attachments for secrets and private information. Find the forge from the remote URL. If its CLI is installed and signed in, create the PR, not a draft. If the branch has an open PR, replace its title and whole body. With no usable CLI, print the title and body. Do not ask for a preview.
+9. **Reply.** Give the PR link. Name each kind of needed evidence you did not find, and each important gap between the records and the change. When the user sends evidence or a change, repeat the draft, independent check, and final checks before updating the PR.
 
 On a second run, rewrite the body from the whole branch. Keep each reason from the previous body unless the change it explains is gone or a later record retracts the reason. Keep old evidence that still matches the code. Include decisions from review. Then read `references/overflow.md` for an earlier overflow comment.
 
@@ -31,7 +36,7 @@ Follow the format of the repo's recent PR titles and commits. Otherwise use `typ
 
 For a required template, follow its headings, order, and required fields. Fit the guidance below into the available fields. For example, put the reason in the summary if there is no field for it.
 
-For the default format, use these `##` sections in this order. Drop a section with nothing to say, but always keep Scope and Rollback.
+For the default format, use these `##` sections in this order. Drop a section with nothing to say, but always keep Scope and Rollback. Sentence and item counts are targets. Keep every fact that could change the reviewer's decision.
 
 - `## Why`. Summarize the recorded reasons in one to three short sentences. If the original is unavailable or gives no reason, use another record that explains the change. Link each original source once. Cite it only for reasons it gives. Do not list commit links. Never guess why. If no record gives a reason, describe the behavior in What changed and keep only known links in Why. With no links either, drop Why.
 - `## What changed`. Show changed contracts, data structures, or settings. Use `diff` for edits to an existing structure. Show mostly new structures in full and tag code blocks with their language, such as `sql` or `json`. For new APIs, show caller code. For changes to calls, data flow, or ownership, follow `references/diagrams.md`. Omit file trees.
@@ -65,7 +70,7 @@ Upload images to the PR, never to the branch. If you cannot, say so in the reply
 
 ## Length
 
-Keep the body to about 40 lines. When it does not fit, read `references/overflow.md`.
+Aim for about 40 lines. Cut repetition first. For extra detail such as full logs, read `references/overflow.md`. Keep the key facts in the body even if it runs longer, including failed checks.
 
 ## Writing rules
 

@@ -401,9 +401,30 @@ if (problems.length) {
 	process.exit(1);
 }
 
+const escapeText = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const heading = elementsIn(root, (element) => element.tag === "h1")[0];
 const title = (heading ? textOf(heading).trim() : "PR explanation").replace(/[&<>]/g, (char) => `&#${char.charCodeAt(0)};`);
-const pageBody = template ? body.slice(0, template.start) + body.slice(template.end) : body;
+
+function renderFileStatus() {
+	if (!template) return body;
+	const page = body.slice(0, template.start) + body.slice(template.end);
+	const items = [];
+	for (const [file, status] of statuses) {
+		if (status === "excluded") items.push(`<li><code>${escapeText(file)}</code></li>`);
+	}
+	if (!items.length) return page;
+
+	const label = decode(template.attrs["data-excluded-label"] ?? "").trim() || "Files read and excluded";
+	const list = `<details class="notice">
+  <summary>${escapeText(label)} (${items.length})</summary>
+  <ul>${items.join("")}</ul>
+</details>`;
+	const warning = withClass(root, CLASS.unread).at(-1);
+	const position = warning?.end ?? heading?.start ?? commit.end ?? 0;
+	const offset = position > template.start ? position - (template.end - template.start) : position;
+	return page.slice(0, offset) + "\n" + list + "\n" + page.slice(offset);
+}
+const pageBody = renderFileStatus();
 fs.mkdirSync(path.dirname(path.resolve(pageFile)), { recursive: true });
 fs.writeFileSync(
 	pageFile,

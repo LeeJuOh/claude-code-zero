@@ -1,8 +1,6 @@
 # Overflow
 
-Overflow is content that the reviewer can use but that does not fit in a body of about 40 lines. Examples are full command output, extra performance numbers, and long tables.
-
-Keep the main point in the body, such as the key diagram and the primary number. Move the rest out of the body.
+Move only supporting detail out of the body, such as full command output, extra performance numbers, and long tables. Keep the main point in the body, including the key diagram, primary number, and any important failure. Exceeding 40 lines alone does not mean there is overflow.
 
 Ask the user where the overflow goes, and wait for the answer:
 
