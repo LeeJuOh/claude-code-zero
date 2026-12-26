@@ -64,7 +64,7 @@ Select evidence with this table. Omit the table itself.
 | New API or feature | The code a caller writes to use it. |
 | Other changes needing comparison | A small before-and-after table or diagram. |
 
-Copy output exactly. Use backticks or a fenced block (`text` for plain output). Mark cuts with `…`. If a row's evidence or one side of it is missing, write "not found" in Verification, not "not done".
+Copy output exactly. Use backticks or a fenced block (`text` for plain output). Mark cuts with `…`. If a row's evidence or one side of it is missing, write "not found" in Verification, not "not done". If a record or this conversation says a check was skipped or only partly done, say so once, in one sentence beside the result it limits. Never guess a limit.
 
 Upload images to the PR, never to the branch. If you cannot, say so in the reply.
 

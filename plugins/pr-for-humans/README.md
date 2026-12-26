@@ -4,7 +4,7 @@
 
 ## Why you need it
 
-When agents write more code, pull requests and merge requests grow and human review becomes the bottleneck. [`open-pr`](#what-open-pr-puts-in-a-pr-body) keeps the description short and shows why the change matters, what it affects, and how it was checked. It includes the scope and a way to undo the change, and says when verification evidence is missing.
+When agents write more code, pull requests and merge requests grow and human review becomes the bottleneck. [`open-pr`](#what-open-pr-puts-in-a-pr-body) keeps the description short and shows why the change matters, what it affects, and how it was checked. It includes the scope and a way to undo the change, and says when verification evidence is missing or the records show a check was only partly done.
 
 A short description does not help with a PR someone else opened. Agents write more code and machines check whether it works, so humans must find the direction and decisions across every file. [`explain-pr`](#what-explain-pr-puts-on-the-decision-page) reads the PR for you and lays the decisions out on one local page, each next to the code that shows it.
 
@@ -57,7 +57,7 @@ If the template is optional or the requirement is unclear, `open-pr` uses the de
 | Tradeoffs | Rejected alternatives a reviewer would ask about. |
 | Blast Radius | What the change touches, the fact that makes it safe or risky, and how far that was checked. |
 | Rollback | How to undo the change. Always present. |
-| Verification | Results from actual runs, usually in one to three items. |
+| Verification | Results from actual runs, usually in one to three items. When a record or your message says a check was skipped or only partly done, the body says so once, next to the result it limits. |
 
 Before writing, `open-pr` reads commit messages and the related tickets, issues, specs, and design documents it can access. It also uses reasons you give directly in the current conversation. It describes what changed even when it cannot establish why.
 
